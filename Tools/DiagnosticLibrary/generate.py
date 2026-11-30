@@ -297,7 +297,7 @@ def write_issue_page(entry: dict[str, object], all_entries: list[dict[str, objec
                      if is_guidance else "PitMedic checks the information on your PC against this problem. It offers a repair only when the required checks match.")
     if user_requested:
         aside_heading = "Start this check in PitMedic"
-        aside_summary = ("In Home, open Windows repair tools and choose this action. PitMedic asks for your approval and saves the result."
+        aside_summary = ("Open Home, choose Windows repair tools, and select this action. PitMedic asks for your approval and saves the result."
                          if product == "Windows" else "Open the simulator page, choose Repair Tools, then Verify Steam files. PitMedic asks for your approval before sending the request to Steam.")
     if entry["id"] == "windows-thermal-limiting":
         aside_heading = "Review your thermal report"
