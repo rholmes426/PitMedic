@@ -4,19 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>rFactor 2 crashes or exits unexpectedly — rFactor 2 | PitMedic</title>
-  <meta name="description" content="How PitMedic detects and safely responds to rfactor 2 crashes or exits unexpectedly in rFactor 2." />
+  <meta name="description" content="When rFactor 2 closes unexpectedly, a trace log can show what it was doing alongside any Windows crash event or dump." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://pitmedic.com/diagnostic-library/rfactor2-trace-log/" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="PitMedic" />
   <meta property="og:title" content="rFactor 2 crashes or exits unexpectedly — rFactor 2 | PitMedic" />
-  <meta property="og:description" content="How PitMedic detects and safely responds to rfactor 2 crashes or exits unexpectedly in rFactor 2." />
+  <meta property="og:description" content="When rFactor 2 closes unexpectedly, a trace log can show what it was doing alongside any Windows crash event or dump." />
   <meta property="og:url" content="https://pitmedic.com/diagnostic-library/rfactor2-trace-log/" />
   <meta property="og:image" content="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" />
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
   <link rel="stylesheet" href="/styles.css?v=20261115-design" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"rFactor 2"}]},{"@type":"TechArticle","headline":"rFactor 2: rFactor 2 crashes or exits unexpectedly","description":"How PitMedic detects and safely responds to rfactor 2 crashes or exits unexpectedly in rFactor 2.","url":"https://pitmedic.com/diagnostic-library/rfactor2-trace-log/","dateModified":"2026-11-17","author":{"@type":"Organization","name":"PitMedic Project"},"about":"rFactor 2"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"rFactor 2"}]},{"@type":"TechArticle","headline":"rFactor 2: rFactor 2 crashes or exits unexpectedly","description":"When rFactor 2 closes unexpectedly, a trace log can show what it was doing alongside any Windows crash event or dump.","url":"https://pitmedic.com/diagnostic-library/rfactor2-trace-log/","dateModified":"2026-11-30","author":{"@type":"Organization","name":"PitMedic Project"},"about":"rFactor 2"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#pitmedic-content">Skip to content</a>
@@ -32,15 +32,15 @@
       <span class="section-kicker">Diagnostic guidance</span>
       <p class="library-product">rFactor 2</p>
       <h1>rFactor 2 crashes or exits unexpectedly</h1>
-      <p>If rFactor 2 exits unexpectedly, Windows may record an application fault or save a crash dump. A trace can add context about what the simulator was doing.</p>
-      <div class="issue-status"><span>Guided diagnosis</span><span>Guidance</span><span>Evidence reviewed 2026-11-17</span><span>Guide updated 2026-11-17</span></div>
+      <p>When rFactor 2 closes unexpectedly, a trace log can show what it was doing alongside any Windows crash event or dump.</p>
+      <div class="issue-status"><span>Guided diagnosis</span><span>Guidance</span><span>Evidence reviewed 2026-11-17</span><span>Guide updated 2026-11-30</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
-        <section class="diagnostic-card diagnostic-guide"><h2>Checks and expected results</h2><p>Studio 397 documents optional trace logging. PitMedic keeps recent trace files written during the monitored session with the local finding when it can locate the running client.</p>
-          <h3>Before you repair it</h3><ul class="guide-checks"><li>Record the approximate time and whether the problem occurs at startup, while loading a car or track, or during driving.</li><li>Try to reproduce it once with a stock car and track. Compare the result with the original combination.</li><li>Check whether the finding includes a recent trace. If more detail is needed, enable tracing for one reproduction.</li></ul>
-          <h3>How to confirm the result</h3><p>Compare the trace, crash dump, and Windows event against the same incident time. A problem that reliably follows one car or track narrows the investigation.</p>
-          <h3>Repair limits and when to stop</h3><p>A trace line alone does not confirm a crash or justify a repair. PitMedic does not change Steam launch options, remove mods, or reset the profile.</p>
+        <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2><p>Studio 397 provides optional trace logging. If PitMedic can locate the running client, it saves recent trace files from the monitored session with the local finding.</p>
+          <h3>Before you start</h3><ul class="guide-checks"><li>Record the approximate time and whether the problem occurs at startup, while loading a car or track, or during driving.</li><li>Try to reproduce it once with a stock car and track. Compare the result with the original combination.</li><li>Check whether the finding includes a recent trace. If more detail is needed, enable tracing for one reproduction.</li></ul>
+          <h3>Check the result</h3><p>Compare the trace, crash dump, and Windows event from the same incident. If the failure consistently follows one car or track, start by checking that content.</p>
+          <h3>Limits and when to stop</h3><p>A trace line alone does not confirm a crash or justify a repair. PitMedic does not change Steam launch options, remove mods, or reset the profile.</p>
         </section>
 <section class="diagnostic-card diagnostic-guide">
           <h2>Manual steps without PitMedic</h2>
@@ -49,9 +49,9 @@
           <h3>Official instructions</h3><ul><li><a href="https://docs.studio-397.com/pages/viewpage.action?pageId=86638877">Studio 397: Diagnosing issues using logging</a></li></ul>
         </section>        <section class="diagnostic-card"><h2>When to consider this guidance</h2><p>Use this guide for an unexpected rFactor 2 exit, especially one that repeats while loading the same car or track.</p></section>
         <section class="diagnostic-card"><h2>Suggested manual checks</h2><p>Use Studio 397&#x27;s trace logging options when more evidence is needed. Compare the saved trace with the exit time, Windows events and any crash dump. Test with known-good content to help isolate the failure.</p><div class="safety-note"><strong>Repair safety</strong><span>Guidance only / logging options are user-controlled</span></div></section>
-        <section class="diagnostic-card"><h2>Verification sources</h2><p>PitMedic prioritizes vendor documentation and labels community findings separately.</p><ul class="source-list"><li><div><strong>Diagnosing issues using logging</strong><span>Studio 397 · Official source</span><p>Documents the trace launch arguments, log location and crash reporting.</p></div><a href="https://docs.studio-397.com/pages/viewpage.action?pageId=86638877" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
+        <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list"><li><div><strong>Diagnosing issues using logging</strong><span>Studio 397 · Official source</span><p>Documents the trace launch arguments, log location and crash reporting.</p></div><a href="https://docs.studio-397.com/pages/viewpage.action?pageId=86638877" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
       </div>
-      <aside class="library-aside"><h2>Compare your symptoms</h2><p>This is version-specific guidance for manual review. It does not add automatic detection or a repair action.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.0.0.14/PitMedic-Setup-x64.exe">Download v1.0.0.14</a><a class="button button-secondary" href="/diagnostic-library/">Browse all diagnostics</a><small>Free and open source · Windows 10/11</small></aside>
+      <aside class="library-aside"><h2>Compare your symptoms</h2><p>Check the version and symptoms before following this advice. These are manual checks; PitMedic does not detect or repair this issue automatically.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.0.0.14/PitMedic-Setup-x64.exe">Download v1.0.0.14</a><a class="button button-secondary" href="/diagnostic-library/">Browse all diagnostics</a><small>Free and open source · Windows 10/11</small></aside>
     </div>
     <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for rFactor 2</h2><div><a href="/diagnostic-library/rfactor2-steam-content/"><strong>rFactor 2 missing or damaged Steam game files</strong><span>Approval required</span></a></div></nav>
   </article>

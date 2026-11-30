@@ -4,19 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Broken display or startup settings — Assetto Corsa Competizione | PitMedic</title>
-  <meta name="description" content="How PitMedic detects and safely responds to broken display or startup settings in Assetto Corsa Competizione." />
+  <meta name="description" content="Saved display settings can stop ACC from starting properly or showing its window." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://pitmedic.com/diagnostic-library/acc-game-user-settings/" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="PitMedic" />
   <meta property="og:title" content="Broken display or startup settings — Assetto Corsa Competizione | PitMedic" />
-  <meta property="og:description" content="How PitMedic detects and safely responds to broken display or startup settings in Assetto Corsa Competizione." />
+  <meta property="og:description" content="Saved display settings can stop ACC from starting properly or showing its window." />
   <meta property="og:url" content="https://pitmedic.com/diagnostic-library/acc-game-user-settings/" />
   <meta property="og:image" content="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" />
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
   <link rel="stylesheet" href="/styles.css?v=20261115-design" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Assetto Corsa Competizione"}]},{"@type":"TechArticle","headline":"Assetto Corsa Competizione: Broken display or startup settings","description":"How PitMedic detects and safely responds to broken display or startup settings in Assetto Corsa Competizione.","url":"https://pitmedic.com/diagnostic-library/acc-game-user-settings/","dateModified":"2026-09-29","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Assetto Corsa Competizione"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Assetto Corsa Competizione"}]},{"@type":"TechArticle","headline":"Assetto Corsa Competizione: Broken display or startup settings","description":"Saved display settings can stop ACC from starting properly or showing its window.","url":"https://pitmedic.com/diagnostic-library/acc-game-user-settings/","dateModified":"2026-11-30","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Assetto Corsa Competizione"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#pitmedic-content">Skip to content</a>
@@ -32,21 +32,21 @@
       <span class="section-kicker">Simulator repair</span>
       <p class="library-product">Assetto Corsa Competizione</p>
       <h1>Broken display or startup settings</h1>
-      <p>ACC can fail to display or start correctly when saved display settings are unusable.</p>
-      <div class="issue-status"><span>Automatic repair available</span><span>Active</span><span>Evidence reviewed 2026-09-03</span><span>Guide updated 2026-09-29</span></div>
+      <p>Saved display settings can stop ACC from starting properly or showing its window.</p>
+      <div class="issue-status"><span>Automatic repair available</span><span>Active</span><span>Evidence reviewed 2026-09-03</span><span>Guide updated 2026-11-30</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
-        <section class="diagnostic-card diagnostic-guide"><h2>Checks and expected results</h2>
-          <h3>Before you repair it</h3><ul class="guide-checks"><li>Check the current ACC log for GameUserSettings.ini, resolution, or fullscreen failure evidence.</li><li>Close Assetto Corsa Competizione and preserve GameUserSettings.ini before removing its active copy.</li><li>Note the settings you will need to re-enter and change only the identified file or files.</li></ul>
-          <h3>How to confirm the result</h3><p>Relaunch Assetto Corsa Competizione, review the rebuilt settings, and repeat the original action. Confirm that the menu appears and the chosen resolution/fullscreen mode works. If it does not help, keep the new evidence and use the backup to restore the previous configuration with the simulator closed.</p>
-          <h3>Repair limits and when to stop</h3><p>This resets display/startup settings, not controller profiles, game packages, or graphics drivers.</p>
+        <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>
+          <h3>Before you start</h3><ul class="guide-checks"><li>Check the current ACC log for GameUserSettings.ini, resolution, or fullscreen failure evidence.</li><li>Close Assetto Corsa Competizione and preserve GameUserSettings.ini before removing its active copy.</li><li>Write down the settings you will need to enter again. Change only the files named in this check.</li></ul>
+          <h3>Check the result</h3><p>Reopen ACC and review the rebuilt settings. Check that the menu appears and your resolution and fullscreen mode work. If the problem remains, save the new log and restore the backup with ACC closed.</p>
+          <h3>Limits and when to stop</h3><p>This resets display/startup settings, not controller profiles, game packages, or graphics drivers.</p>
         </section>
-        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>ACC log evidence names GameUserSettings.ini, resolution, or fullscreen configuration near a startup/display failure.</p><h3>Signals PitMedic may recognize</h3><ul class="signal-list"><li><code>GameUserSettings.ini</code></li><li><code>resolution</code></li><li><code>fullscreen</code></li></ul></section>
-        <section class="diagnostic-card"><h2>Built-in response</h2><p>Back up and remove only GameUserSettings.ini so ACC can regenerate clean display and startup settings.</p><div class="safety-note"><strong>Repair safety</strong><span>Automatic / reversible / one-click</span></div></section>
-        <section class="diagnostic-card"><h2>Verification sources</h2><p>PitMedic prioritizes vendor documentation and labels community findings separately.</p><ul class="source-list"><li><div><strong>Assetto Corsa Competizione support forum</strong><span>Kunos Simulazioni · Official source</span><p>Kunos directs ACC troubleshooting through simulator logs and configuration evidence before broader recovery actions.</p></div><a href="https://www.assettocorsa.net/forum/index.php?forums/acc-troubleshooting.79/" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
+        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>ACC log evidence names GameUserSettings.ini, resolution, or fullscreen configuration near a startup/display failure.</p><h3>Error messages PitMedic checks for</h3><ul class="signal-list"><li><code>GameUserSettings.ini</code></li><li><code>resolution</code></li><li><code>fullscreen</code></li></ul></section>
+        <section class="diagnostic-card"><h2>What PitMedic does</h2><p>Back up and remove only GameUserSettings.ini so ACC can regenerate clean display and startup settings.</p><div class="safety-note"><strong>Repair safety</strong><span>Automatic / reversible / one-click</span></div></section>
+        <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list"><li><div><strong>Assetto Corsa Competizione support forum</strong><span>Kunos Simulazioni · Official source</span><p>Kunos directs ACC troubleshooting through simulator logs and configuration evidence before broader recovery actions.</p></div><a href="https://www.assettocorsa.net/forum/index.php?forums/acc-troubleshooting.79/" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
       </div>
-      <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic compares the evidence on your PC with this record. It only offers a repair when the relevant conditions are present.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.0.0.14/PitMedic-Setup-x64.exe">Download v1.0.0.14</a><a class="button button-secondary" href="/simulators/assetto-corsa-competizione/">View Assetto Corsa Competizione coverage</a><small>Free and open source · Windows 10/11</small></aside>
+      <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic checks the information on your PC against this problem. It offers a repair only when the required checks match.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.0.0.14/PitMedic-Setup-x64.exe">Download v1.0.0.14</a><a class="button button-secondary" href="/simulators/assetto-corsa-competizione/">Support for Assetto Corsa Competizione</a><small>Free and open source · Windows 10/11</small></aside>
     </div>
     <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for Assetto Corsa Competizione</h2><div><a href="/diagnostic-library/acc-engine-config/"><strong>Unreal Engine or graphics configuration failure</strong><span>Automatic repair available</span></a><a href="/diagnostic-library/acc-controls/"><strong>Damaged controller or wheel configuration</strong><span>Approval required</span></a><a href="/diagnostic-library/acc-ffb/"><strong>Invalid or damaged force-feedback settings</strong><span>Approval required</span></a><a href="/diagnostic-library/acc-trueforce/"><strong>Logitech TrueForce or manufacturer-library conflict</strong><span>Approval required</span></a></div></nav>
   </article>

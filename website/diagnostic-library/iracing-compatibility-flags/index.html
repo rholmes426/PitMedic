@@ -4,19 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Failed CreateProcessAsUser / incompatible Windows compatibility override — iRacing | PitMedic</title>
-  <meta name="description" content="How PitMedic detects and safely responds to failed createprocessasuser / incompatible windows compatibility override in iRacing." />
+  <meta name="description" content="Windows compatibility settings or a forced administrator setting can interfere with iRacing&#x27;s normal launch." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://pitmedic.com/diagnostic-library/iracing-compatibility-flags/" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="PitMedic" />
   <meta property="og:title" content="Failed CreateProcessAsUser / incompatible Windows compatibility override — iRacing | PitMedic" />
-  <meta property="og:description" content="How PitMedic detects and safely responds to failed createprocessasuser / incompatible windows compatibility override in iRacing." />
+  <meta property="og:description" content="Windows compatibility settings or a forced administrator setting can interfere with iRacing&#x27;s normal launch." />
   <meta property="og:url" content="https://pitmedic.com/diagnostic-library/iracing-compatibility-flags/" />
   <meta property="og:image" content="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" />
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
   <link rel="stylesheet" href="/styles.css?v=20261115-design" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"iRacing"}]},{"@type":"TechArticle","headline":"iRacing: Failed CreateProcessAsUser / incompatible Windows compatibility override","description":"How PitMedic detects and safely responds to failed createprocessasuser / incompatible windows compatibility override in iRacing.","url":"https://pitmedic.com/diagnostic-library/iracing-compatibility-flags/","dateModified":"2026-09-29","author":{"@type":"Organization","name":"PitMedic Project"},"about":"iRacing"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"iRacing"}]},{"@type":"TechArticle","headline":"iRacing: Failed CreateProcessAsUser / incompatible Windows compatibility override","description":"Windows compatibility settings or a forced administrator setting can interfere with iRacing's normal launch.","url":"https://pitmedic.com/diagnostic-library/iracing-compatibility-flags/","dateModified":"2026-11-30","author":{"@type":"Organization","name":"PitMedic Project"},"about":"iRacing"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#pitmedic-content">Skip to content</a>
@@ -32,21 +32,21 @@
       <span class="section-kicker">Simulator repair</span>
       <p class="library-product">iRacing</p>
       <h1>Failed CreateProcessAsUser / incompatible Windows compatibility override</h1>
-      <p>Forced administrator or legacy compatibility settings can interfere with iRacing’s supported launch path. Inspect only the executables involved in the failed launch.</p>
-      <div class="issue-status"><span>Automatic repair available</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-09-29</span></div>
+      <p>Windows compatibility settings or a forced administrator setting can interfere with iRacing&#x27;s normal launch. Check the executables used by the failed launch before changing those settings.</p>
+      <div class="issue-status"><span>Automatic repair available</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-11-30</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
-        <section class="diagnostic-card diagnostic-guide"><h2>Checks and expected results</h2>
-          <h3>Before you repair it</h3><ul class="guide-checks"><li>Capture CreateProcessAsUser or the exact launch error if present.</li><li>Check Compatibility settings on the actual iRacing executables and compare them with the shortcut paths.</li><li>Preserve the current settings before removing only the administrator or legacy compatibility overrides implicated by the failure.</li></ul>
-          <h3>How to confirm the result</h3><p>Relaunch through the usual supported UI path and retry a test session. If the failure is unchanged, retain the before-and-after settings for further diagnosis.</p>
-          <h3>Repair limits and when to stop</h3><p>This is a targeted compatibility change, not a blanket instruction to run Steam or Windows applications as administrator. Other applications’ compatibility settings remain outside the repair.</p>
+        <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>
+          <h3>Before you start</h3><ul class="guide-checks"><li>Capture CreateProcessAsUser or the exact launch error if present.</li><li>Check Compatibility settings on the actual iRacing executables and compare them with the shortcut paths.</li><li>Preserve the current settings before removing only the administrator or legacy compatibility overrides implicated by the failure.</li></ul>
+          <h3>Check the result</h3><p>Relaunch through the usual supported UI path and retry a test session. If the failure is unchanged, retain the before-and-after settings for further diagnosis.</p>
+          <h3>Limits and when to stop</h3><p>This is a targeted compatibility change, not a blanket instruction to run Steam or Windows applications as administrator. Other applications’ compatibility settings remain outside the repair.</p>
         </section>
-        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>Launch log reports CreateProcessAsUser failure or Windows compatibility mode/admin override is applied to iRacing executables.</p><h3>Signals PitMedic may recognize</h3><ul class="signal-list"><li><code>CreateProcessAsUser</code></li><li><code>compatibility mode</code></li><li><code>RUNASADMIN</code></li></ul></section>
-        <section class="diagnostic-card"><h2>Built-in response</h2><p>Back up AppCompat registry values and remove only Run-as-administrator/legacy Windows compatibility tokens for iRacing executables.</p><div class="safety-note"><strong>Repair safety</strong><span>Reversible / one-click</span></div></section>
-        <section class="diagnostic-card"><h2>Verification sources</h2><p>PitMedic prioritizes vendor documentation and labels community findings separately.</p><ul class="source-list"><li><div><strong>Failed CreateProcessAsUser error</strong><span>iRacing Support · Official source</span><p>Official guidance recommends removing the Run as administrator compatibility setting from iRacingSim64DX11.exe.</p></div><a href="https://support.iracing.com/support/solutions/articles/31000162005-failed-createprocessasuser-error" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
+        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>Launch log reports CreateProcessAsUser failure or Windows compatibility mode/admin override is applied to iRacing executables.</p><h3>Error messages PitMedic checks for</h3><ul class="signal-list"><li><code>CreateProcessAsUser</code></li><li><code>compatibility mode</code></li><li><code>RUNASADMIN</code></li></ul></section>
+        <section class="diagnostic-card"><h2>What PitMedic does</h2><p>Back up AppCompat registry values and remove only Run-as-administrator/legacy Windows compatibility tokens for iRacing executables.</p><div class="safety-note"><strong>Repair safety</strong><span>Reversible / one-click</span></div></section>
+        <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list"><li><div><strong>Failed CreateProcessAsUser error</strong><span>iRacing Support · Official source</span><p>Official guidance recommends removing the Run as administrator compatibility setting from iRacingSim64DX11.exe.</p></div><a href="https://support.iracing.com/support/solutions/articles/31000162005-failed-createprocessasuser-error" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
       </div>
-      <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic compares the evidence on your PC with this record. It only offers a repair when the relevant conditions are present.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.0.0.14/PitMedic-Setup-x64.exe">Download v1.0.0.14</a><a class="button button-secondary" href="/simulators/iracing/">View iRacing coverage</a><small>Free and open source · Windows 10/11</small></aside>
+      <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic checks the information on your PC against this problem. It offers a repair only when the required checks match.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.0.0.14/PitMedic-Setup-x64.exe">Download v1.0.0.14</a><a class="button button-secondary" href="/simulators/iracing/">Support for iRacing</a><small>Free and open source · Windows 10/11</small></aside>
     </div>
     <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for iRacing</h2><div><a href="/diagnostic-library/iracing-socket-connection/"><strong>Connection Error 10057, 10035 or 10054</strong><span>Approval required</span></a><a href="/diagnostic-library/iracing-spotter-loading-error-63/"><strong>Loading Error 63 while loading a spotter sound</strong><span>Approval required</span></a><a href="/diagnostic-library/iracing-helper-service/"><strong>iRacing Helper Service stopped / UI cannot launch</strong><span>Automatic repair available</span></a><a href="/diagnostic-library/iracing-ui-cache/"><strong>iRacing UI black/white screen, frozen UI, or stale Electron cache</strong><span>Automatic repair available</span></a></div></nav>
   </article>
