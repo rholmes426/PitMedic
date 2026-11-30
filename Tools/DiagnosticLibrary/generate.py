@@ -25,7 +25,7 @@ RELEASE_VERSION = RELEASE_VERSION_MATCH.group(1)
 LOGO_URL = "https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png"
 # Date of the last editorial change to the collection page itself. Individual
 # guide dates also advance its sitemap entry when the collection changes.
-INDEX_MODIFIED = "2026-11-06"
+INDEX_MODIFIED = "2026-11-30"
 
 GAME_SLUGS = {
     "Windows": "windows",
@@ -293,12 +293,12 @@ def write_issue_page(entry: dict[str, object], all_entries: list[dict[str, objec
     editorial = PUBLIC_CONTENT.get(str(entry["id"]), {})
     user_requested = editorial.get("user_requested", False)
     aside_heading = "Compare your symptoms" if is_guidance else "Let PitMedic check it"
-    aside_summary = ("This is version-specific guidance for manual review. It does not add automatic detection or a repair action."
-                     if is_guidance else "PitMedic compares the evidence on your PC with this record. It only offers a repair when the relevant conditions are present.")
+    aside_summary = ("Check the version and symptoms before following this advice. These are manual checks; PitMedic does not detect or repair this issue automatically."
+                     if is_guidance else "PitMedic checks the information on your PC against this problem. It offers a repair only when the required checks match.")
     if user_requested:
         aside_heading = "Start this check in PitMedic"
-        aside_summary = ("Open Home, choose Windows repair tools and select the matching action. PitMedic asks for approval and records the result."
-                         if product == "Windows" else "Open the simulator page and choose Repair Tools, then Verify Steam files. PitMedic asks for approval before it hands the request to Steam.")
+        aside_summary = ("In Home, open Windows repair tools and choose this action. PitMedic asks for your approval and saves the result."
+                         if product == "Windows" else "Open the simulator page, choose Repair Tools, then Verify Steam files. PitMedic asks for your approval before sending the request to Steam.")
     if entry["id"] == "windows-thermal-limiting":
         aside_heading = "Review your thermal report"
         aside_summary = "After the simulator closes, open its page and review Last Session. Thermal monitoring is silent during the race."
@@ -310,8 +310,8 @@ def write_issue_page(entry: dict[str, object], all_entries: list[dict[str, objec
         aside_summary = "Open Home and review Windows & Network Health. Findings appear automatically without interrupting the race."
     display_issue = str(editorial.get("heading") or display_issue)
     description = str(editorial.get("description") or (
-        f"How PitMedic detects and performs a controlled recovery after a {product} crash or stale process."
-        if is_companion else f"How PitMedic detects and safely responds to {issue.lower()} in {product}."
+        f"Help with a {product} crash or a process left running. See the restart steps and what stays unchanged."
+        if is_companion else f"Help with {issue.lower()} in {product}. See what PitMedic checks and how it can respond."
     ))
     crumb_html, crumb_schema = breadcrumbs([
         ("Home", "/"),
@@ -336,12 +336,12 @@ def write_issue_page(entry: dict[str, object], all_entries: list[dict[str, objec
     source_items = "".join(
         f'''<li><div><strong>{esc(ref["title"])}</strong><span>{esc(ref["source"])} · {"Official source" if ref["official"] else "Community evidence"}</span><p>{esc(ref["note"])}</p></div><a href="{esc(ref["url"])}" target="_blank" rel="noreferrer">Open source</a></li>'''
         for ref in entry["references"]
-    ) or '<li><div><strong>PitMedic recovery policy</strong><span>First-party implementation record</span><p>This recovery is documented by the behavior built into PitMedic.</p></div></li>'
+    ) or '<li><div><strong>PitMedic recovery policy</strong><span>PitMedic implementation</span><p>These steps describe what PitMedic does.</p></div></li>'
     signals = "".join(f"<li><code>{esc(item)}</code></li>" for item in entry.get("signatures", []))
     steps = "".join(f"<li>{esc(item)}</li>" for item in entry.get("steps", []))
-    details = f'<h3>Signals PitMedic may recognize</h3><ul class="signal-list">{signals}</ul>' if signals else ""
+    details = f'<h3>Error messages PitMedic checks for</h3><ul class="signal-list">{signals}</ul>' if signals else ""
     if steps:
-        details += f'<h3>Controlled recovery sequence</h3><ol class="repair-steps">{steps}</ol>'
+        details += f'<h3>Restart steps</h3><ol class="repair-steps">{steps}</ol>'
     entry_by_id = {str(item["id"]): item for item in all_entries}
     editorial_related = [entry_by_id[item_id] for item_id in editorial.get("related", []) if item_id in entry_by_id]
     related = editorial_related or [item for item in all_entries if item["id"] != entry["id"] and (
@@ -352,8 +352,8 @@ def write_issue_page(entry: dict[str, object], all_entries: list[dict[str, objec
         for item in related
     )
     sim_slug = GAME_SLUGS.get(product)
-    product_link = f'<a class="button button-secondary" href="/simulators/{sim_slug}/">View {esc(product)} coverage</a>' if sim_slug else '<a class="button button-secondary" href="/diagnostic-library/">Browse all diagnostics</a>'
-    intro = str(editorial.get("intro") or "PitMedic contains a dedicated diagnostic record for this problem, including the evidence required before it recommends a repair.")
+    product_link = f'<a class="button button-secondary" href="/simulators/{sim_slug}/">Support for {esc(product)}</a>' if sim_slug else '<a class="button button-secondary" href="/diagnostic-library/">Browse all diagnostics</a>'
+    intro = str(editorial.get("intro") or "PitMedic checks for this problem before recommending a repair.")
     meaning = str(editorial.get("meaning") or "")
     checks = editorial.get("checks", [])
     result = str(editorial.get("result") or "")
@@ -361,10 +361,10 @@ def write_issue_page(entry: dict[str, object], all_entries: list[dict[str, objec
     if meaning or checks or result:
         checks_html = "".join(f"<li>{esc(item)}</li>" for item in checks)
         meaning_html = f"<p>{esc(meaning)}</p>" if meaning != intro else ""
-        explanation_html = f'''        <section class="diagnostic-card diagnostic-guide"><h2>Checks and expected results</h2>{meaning_html}
-          <h3>Before you repair it</h3><ul class="guide-checks">{checks_html}</ul>
-          <h3>How to confirm the result</h3><p>{esc(result)}</p>
-          <h3>Repair limits and when to stop</h3><p>{esc(editorial.get("limits", ""))}</p>
+        explanation_html = f'''        <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>{meaning_html}
+          <h3>Before you start</h3><ul class="guide-checks">{checks_html}</ul>
+          <h3>Check the result</h3><p>{esc(result)}</p>
+          <h3>Limits and when to stop</h3><p>{esc(editorial.get("limits", ""))}</p>
         </section>
 '''
     examples_html = ""
@@ -384,10 +384,10 @@ def write_issue_page(entry: dict[str, object], all_entries: list[dict[str, objec
     for example in editorial.get("examples", []):
         examples_html += f'''<section class="diagnostic-card diagnostic-example">
           <h2>{esc(example["title"])}</h2>
-          <p class="example-label">Verified automated regression test · {esc(example["verified"])}</p>
+          <p class="example-label">Automated regression test passed · {esc(example["verified"])}</p>
           <h3>Test setup</h3><p>{esc(example["setup"])}</p>
-          <h3>Observed result</h3><p>{esc(example["outcome"])}</p>
-          <h3>What this establishes</h3><p>{esc(example["scope"])}</p>
+          <h3>Test result</h3><p>{esc(example["outcome"])}</p>
+          <h3>What this test covers</h3><p>{esc(example["scope"])}</p>
           <p class="example-evidence"><a href="{esc(example["source"])}">Read the test source</a> · <a href="{esc(example["validation"])}">View the passing Windows test run</a></p>
         </section>'''
     body = f'''
@@ -402,9 +402,9 @@ def write_issue_page(entry: dict[str, object], all_entries: list[dict[str, objec
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
-{explanation_html}{manual_html}        <section class="diagnostic-card"><h2>{"When to consider this guidance" if is_guidance else "When to use this check" if user_requested else "How PitMedic recognizes it"}</h2><p>{esc(entry["detection"])}</p>{details}</section>
-        <section class="diagnostic-card"><h2>{"Suggested manual checks" if is_guidance else "Built-in response"}</h2><p>{esc(entry["repair"])}</p><div class="safety-note"><strong>Repair safety</strong><span>{esc(entry["safety"])}</span></div></section>
-{examples_html}        <section class="diagnostic-card"><h2>Verification sources</h2><p>PitMedic prioritizes vendor documentation and labels community findings separately.</p><ul class="source-list">{source_items}</ul></section>
+{explanation_html}{manual_html}        <section class="diagnostic-card"><h2>{"When to consider this guidance" if is_guidance else "When to use this check" if user_requested else "How PitMedic recognizes it"}</h2><p>{esc(editorial.get("detection", entry["detection"]))}</p>{details}</section>
+        <section class="diagnostic-card"><h2>{"Suggested manual checks" if is_guidance else "What PitMedic does"}</h2><p>{esc(editorial.get("repair", entry["repair"]))}</p><div class="safety-note"><strong>Repair safety</strong><span>{esc(entry["safety"])}</span></div></section>
+{examples_html}        <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list">{source_items}</ul></section>
       </div>
       <aside class="library-aside"><h2>{esc(aside_heading)}</h2><p>{esc(aside_summary)}</p><a class="button button-primary" href="{RELEASE_URL}">Download v{RELEASE_VERSION}</a>{product_link}<small>Free and open source · Windows 10/11</small></aside>
     </div>
@@ -571,8 +571,8 @@ def write_index(entries: list[dict[str, object]], destination: Path) -> None:
     <header class="directory-hero">
       <span class="section-kicker">Fixes built into PitMedic</span>
       <h1>Diagnostic Library</h1>
-      <p>These guides cover the repairs and checks built into PitMedic. The app detects supported issues and performs available fixes for you.</p>
-      <div class="directory-download"><a class="button button-primary" href="{RELEASE_URL}">Download PitMedic</a><span>Windows 10/11 · Repairs and guided checks clearly labeled below</span></div>
+      <p>PitMedic detects supported problems and offers the fixes described here. Each guide explains what the app does and which checks you need to do yourself.</p>
+      <div class="directory-download"><a class="button button-primary" href="{RELEASE_URL}">Download PitMedic</a><span>Windows 10/11 · App repairs and manual checks are marked below</span></div>
     </header>
     <form class="directory-search" role="search" onsubmit="return false">
       <label class="directory-search-label" for="library-search">Search {len(entries)} troubleshooting guides</label>
@@ -583,7 +583,7 @@ def write_index(entries: list[dict[str, object]], destination: Path) -> None:
     <div class="directory-groups">{"".join(sections)}
     </div>
     <p class="directory-empty" id="library-empty" hidden>No guides found. Try a different error message or clear your search.</p>
-    <p class="directory-note">Each guide explains what to check and which repairs are available.</p>
+    <p class="directory-note">Open a guide to see the checks, available repairs, and limits.</p>
   </section>
   <script>
     (() => {{

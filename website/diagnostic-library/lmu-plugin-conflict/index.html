@@ -4,19 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Third-party plugin conflict — Le Mans Ultimate | PitMedic</title>
-  <meta name="description" content="How PitMedic detects and safely responds to third-party plugin conflict in Le Mans Ultimate." />
+  <meta name="description" content="Check plugins if LMU started crashing after you enabled one, or if the current trace reports a plugin failure. Back up the settings so you can undo the test." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://pitmedic.com/diagnostic-library/lmu-plugin-conflict/" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="PitMedic" />
   <meta property="og:title" content="Third-party plugin conflict — Le Mans Ultimate | PitMedic" />
-  <meta property="og:description" content="How PitMedic detects and safely responds to third-party plugin conflict in Le Mans Ultimate." />
+  <meta property="og:description" content="Check plugins if LMU started crashing after you enabled one, or if the current trace reports a plugin failure. Back up the settings so you can undo the test." />
   <meta property="og:url" content="https://pitmedic.com/diagnostic-library/lmu-plugin-conflict/" />
   <meta property="og:image" content="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" />
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
   <link rel="stylesheet" href="/styles.css?v=20261115-design" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Le Mans Ultimate"}]},{"@type":"TechArticle","headline":"Le Mans Ultimate: Third-party plugin conflict","description":"How PitMedic detects and safely responds to third-party plugin conflict in Le Mans Ultimate.","url":"https://pitmedic.com/diagnostic-library/lmu-plugin-conflict/","dateModified":"2026-09-29","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Le Mans Ultimate"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Le Mans Ultimate"}]},{"@type":"TechArticle","headline":"Le Mans Ultimate: Third-party plugin conflict","description":"Check plugins if LMU started crashing after you enabled one, or if the current trace reports a plugin failure. Back up the settings so you can undo the test.","url":"https://pitmedic.com/diagnostic-library/lmu-plugin-conflict/","dateModified":"2026-11-30","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Le Mans Ultimate"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#pitmedic-content">Skip to content</a>
@@ -32,21 +32,21 @@
       <span class="section-kicker">Simulator repair</span>
       <p class="library-product">Le Mans Ultimate</p>
       <h1>Third-party plugin conflict</h1>
-      <p>An LMU plugin may be involved when crashes begin after enabling it or the current trace identifies a plugin failure. Test that connection with a reversible change.</p>
-      <div class="issue-status"><span>Automatic repair available</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-09-29</span></div>
+      <p>Check plugins if LMU started crashing after you enabled one, or if the current trace reports a plugin failure. Back up the settings so you can undo the test.</p>
+      <div class="issue-status"><span>Automatic repair available</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-11-30</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
-        <section class="diagnostic-card diagnostic-guide"><h2>Checks and expected results</h2>
-          <h3>Before you repair it</h3><ul class="guide-checks"><li>Record recently enabled plugins and the point at which LMU fails.</li><li>Check the trace for plugin-related failure evidence and rule out a more specific content or hardware fault.</li><li>Close LMU and back up CustomPluginVariables.JSON before temporarily disabling plugin entries.</li></ul>
-          <h3>How to confirm the result</h3><p>Repeat the same session with the suspect plugin disabled. If it works, re-enable entries individually to narrow the conflict; keep the original configuration available.</p>
-          <h3>Repair limits and when to stop</h3><p>A plugin name in a normal log line is not proof of a fault. Disabling plugins can remove their features during the test and does not repair the plugin itself.</p>
+        <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>
+          <h3>Before you start</h3><ul class="guide-checks"><li>Record recently enabled plugins and the point at which LMU fails.</li><li>Check the trace for plugin-related failure evidence and rule out a more specific content or hardware fault.</li><li>Close LMU and back up CustomPluginVariables.JSON before temporarily disabling plugin entries.</li></ul>
+          <h3>Check the result</h3><p>Repeat the same session with the suspect plugin disabled. If it works, re-enable entries individually to narrow the conflict; keep the original configuration available.</p>
+          <h3>Limits and when to stop</h3><p>A plugin name in a normal log line is not proof of a fault. Disabling plugins can remove their features during the test and does not repair the plugin itself.</p>
         </section>
-        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>Crash occurs with plugin-related trace evidence or after enabling a known plugin; no stronger hardware/content fault is present.</p><h3>Signals PitMedic may recognize</h3><ul class="signal-list"><li><code>CustomPluginVariables</code></li><li><code>plugin</code></li></ul></section>
-        <section class="diagnostic-card"><h2>Built-in response</h2><p>Back up CustomPluginVariables.JSON and temporarily disable plugin entries, then retest.</p><div class="safety-note"><strong>Repair safety</strong><span>Reversible / one-click</span></div></section>
-        <section class="diagnostic-card"><h2>Verification sources</h2><p>PitMedic prioritizes vendor documentation and labels community findings separately.</p><ul class="source-list"><li><div><strong>Common Fixes</strong><span>Le Mans Ultimate Support · Official source</span><p>Official guidance says some plugins cause crashes and describes disabling them.</p></div><a href="https://guide.lemansultimate.com/hc/en-gb/articles/13260585473551-Common-Fixes" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
+        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>Crash occurs with plugin-related trace evidence or after enabling a known plugin; no stronger hardware/content fault is present.</p><h3>Error messages PitMedic checks for</h3><ul class="signal-list"><li><code>CustomPluginVariables</code></li><li><code>plugin</code></li></ul></section>
+        <section class="diagnostic-card"><h2>What PitMedic does</h2><p>Back up CustomPluginVariables.JSON and temporarily disable plugin entries, then retest.</p><div class="safety-note"><strong>Repair safety</strong><span>Reversible / one-click</span></div></section>
+        <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list"><li><div><strong>Common Fixes</strong><span>Le Mans Ultimate Support · Official source</span><p>Official guidance says some plugins cause crashes and describes disabling them.</p></div><a href="https://guide.lemansultimate.com/hc/en-gb/articles/13260585473551-Common-Fixes" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
       </div>
-      <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic compares the evidence on your PC with this record. It only offers a repair when the relevant conditions are present.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.0.0.14/PitMedic-Setup-x64.exe">Download v1.0.0.14</a><a class="button button-secondary" href="/simulators/le-mans-ultimate/">View Le Mans Ultimate coverage</a><small>Free and open source · Windows 10/11</small></aside>
+      <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic checks the information on your PC against this problem. It offers a repair only when the required checks match.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.0.0.14/PitMedic-Setup-x64.exe">Download v1.0.0.14</a><a class="button button-secondary" href="/simulators/le-mans-ultimate/">Support for Le Mans Ultimate</a><small>Free and open source · Windows 10/11</small></aside>
     </div>
     <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for Le Mans Ultimate</h2><div><a href="/diagnostic-library/lmu-controller-config/"><strong>Wheel, pedal or button configuration no longer works</strong><span>Approval required</span></a><a href="/diagnostic-library/lmu-content-corruption/"><strong>Installed track or vehicle content cannot be read/decompressed</strong><span>Approval required</span></a><a href="/diagnostic-library/lmu-shader-cache/"><strong>Stale/corrupt shader cache or loading failure</strong><span>Automatic repair available</span></a><a href="/diagnostic-library/lmu-startup-config/"><strong>Startup / black-screen / early initialization failure</strong><span>Automatic repair available</span></a></div></nav>
   </article>

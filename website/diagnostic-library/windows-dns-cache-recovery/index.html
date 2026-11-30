@@ -4,19 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Windows name resolution fails or uses a stale DNS cache — Windows | PitMedic</title>
-  <meta name="description" content="How PitMedic detects and safely responds to windows name resolution fails or uses a stale dns cache in Windows." />
+  <meta name="description" content="If Windows cannot look up a service&#x27;s hostname, an old or cached failed DNS lookup may be part of the problem." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://pitmedic.com/diagnostic-library/windows-dns-cache-recovery/" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="PitMedic" />
   <meta property="og:title" content="Windows name resolution fails or uses a stale DNS cache — Windows | PitMedic" />
-  <meta property="og:description" content="How PitMedic detects and safely responds to windows name resolution fails or uses a stale dns cache in Windows." />
+  <meta property="og:description" content="If Windows cannot look up a service&#x27;s hostname, an old or cached failed DNS lookup may be part of the problem." />
   <meta property="og:url" content="https://pitmedic.com/diagnostic-library/windows-dns-cache-recovery/" />
   <meta property="og:image" content="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" />
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
   <link rel="stylesheet" href="/styles.css?v=20261115-design" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Windows"}]},{"@type":"TechArticle","headline":"Windows: Windows name resolution fails or uses a stale DNS cache","description":"How PitMedic detects and safely responds to windows name resolution fails or uses a stale dns cache in Windows.","url":"https://pitmedic.com/diagnostic-library/windows-dns-cache-recovery/","dateModified":"2026-11-26","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Windows"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Windows"}]},{"@type":"TechArticle","headline":"Windows: Windows name resolution fails or uses a stale DNS cache","description":"If Windows cannot look up a service's hostname, an old or cached failed DNS lookup may be part of the problem.","url":"https://pitmedic.com/diagnostic-library/windows-dns-cache-recovery/","dateModified":"2026-11-30","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Windows"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#pitmedic-content">Skip to content</a>
@@ -32,21 +32,21 @@
       <span class="section-kicker">Windows repair</span>
       <p class="library-product">Windows</p>
       <h1>Windows name resolution fails or uses a stale DNS cache</h1>
-      <p>A failed service hostname lookup can involve stale or negative local Windows DNS data.</p>
-      <div class="issue-status"><span>Approval required</span><span>Active</span><span>Evidence reviewed 2026-11-26</span><span>Guide updated 2026-11-26</span></div>
+      <p>If Windows cannot look up a service&#x27;s hostname, an old or cached failed DNS lookup may be part of the problem.</p>
+      <div class="issue-status"><span>Approval required</span><span>Active</span><span>Evidence reviewed 2026-11-26</span><span>Guide updated 2026-11-30</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
-        <section class="diagnostic-card diagnostic-guide"><h2>Checks and expected results</h2><p>PitMedic offers an explicit Windows resolver-cache refresh. The Windows DNS cache fills again from normal lookups.</p>
-          <h3>Before you repair it</h3><ul class="guide-checks"><li>Check whether the problem is limited to a hostname and whether other services connect.</li><li>Close running simulators, let updates finish, select Refresh Windows DNS cache and approve.</li></ul>
-          <h3>How to confirm the result</h3><p>Review the command result and try the original hostname or service again.</p>
-          <h3>Repair limits and when to stop</h3><p>This clears only the local resolver cache. It preserves DNS servers, adapters and firewall configuration. An outage, VPN issue or general packet loss requires separate diagnosis.</p>
+        <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2><p>PitMedic can clear the local Windows DNS cache with your approval. Windows rebuilds it as apps look up addresses.</p>
+          <h3>Before you start</h3><ul class="guide-checks"><li>Check whether the problem is limited to a hostname and whether other services connect.</li><li>Close running simulators, let updates finish, select Refresh Windows DNS cache and approve.</li></ul>
+          <h3>Check the result</h3><p>Review the command result and try the original hostname or service again.</p>
+          <h3>Limits and when to stop</h3><p>This clears the local cache only. DNS servers, network adapters, and firewall settings stay unchanged. Outages, VPN problems, and packet loss need separate checks.</p>
         </section>
-        <section class="diagnostic-card"><h2>When to use this check</h2><p>Explicitly select DNS cache refresh in Windows repair tools if a service hostname fails to resolve and stale client-cache evidence is suspected.</p></section>
-        <section class="diagnostic-card"><h2>Built-in response</h2><p>Request the built-in ipconfig DNS resolver-cache refresh with approval. Record result, then retry the same hostname or service. DNS servers, adapters and security configuration stay intact.</p><div class="safety-note"><strong>Repair safety</strong><span>Ask first / transient Windows resolver cache</span></div></section>
-        <section class="diagnostic-card"><h2>Verification sources</h2><p>PitMedic prioritizes vendor documentation and labels community findings separately.</p><ul class="source-list"><li><div><strong>ipconfig</strong><span>Microsoft Learn · Official source</span><p>Documents flushing the Windows client resolver cache.</p></div><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" target="_blank" rel="noreferrer">Open source</a></li><li><div><strong>Troubleshooting DNS clients</strong><span>Microsoft Learn · Official source</span><p>Distinguishes DNS cache from DNS server and network connectivity failures.</p></div><a href="https://learn.microsoft.com/en-us/windows-server/networking/dns/troubleshoot/troubleshoot-dns-client" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
+        <section class="diagnostic-card"><h2>When to use this check</h2><p>Select Refresh Windows DNS cache in Windows repair tools if a service hostname will not resolve and an old local lookup may be involved.</p></section>
+        <section class="diagnostic-card"><h2>What PitMedic does</h2><p>With approval, PitMedic uses ipconfig to refresh the DNS resolver cache and records the result. Try the same hostname or service again. DNS servers, adapters, and security settings stay unchanged.</p><div class="safety-note"><strong>Repair safety</strong><span>Ask first / transient Windows resolver cache</span></div></section>
+        <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list"><li><div><strong>ipconfig</strong><span>Microsoft Learn · Official source</span><p>Documents flushing the Windows client resolver cache.</p></div><a href="https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/ipconfig" target="_blank" rel="noreferrer">Open source</a></li><li><div><strong>Troubleshooting DNS clients</strong><span>Microsoft Learn · Official source</span><p>Distinguishes DNS cache from DNS server and network connectivity failures.</p></div><a href="https://learn.microsoft.com/en-us/windows-server/networking/dns/troubleshoot/troubleshoot-dns-client" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
       </div>
-      <aside class="library-aside"><h2>Start this check in PitMedic</h2><p>Open Home, choose Windows repair tools and select the matching action. PitMedic asks for approval and records the result.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.0.0.14/PitMedic-Setup-x64.exe">Download v1.0.0.14</a><a class="button button-secondary" href="/simulators/windows/">View Windows coverage</a><small>Free and open source · Windows 10/11</small></aside>
+      <aside class="library-aside"><h2>Start this check in PitMedic</h2><p>In Home, open Windows repair tools and choose this action. PitMedic asks for your approval and saves the result.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.0.0.14/PitMedic-Setup-x64.exe">Download v1.0.0.14</a><a class="button button-secondary" href="/simulators/windows/">Support for Windows</a><small>Free and open source · Windows 10/11</small></aside>
     </div>
     <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for Windows</h2><div><a href="/diagnostic-library/windows-integrity-check/"><strong>Check Windows system file integrity</strong><span>Guided diagnosis</span></a><a href="/diagnostic-library/windows-system-file-integrity/"><strong>Repair confirmed Windows component or system file corruption</strong><span>Approval required</span></a><a href="/diagnostic-library/windows-audio-service-recovery/"><strong>Windows audio services are stopped</strong><span>Approval required</span></a><a href="/diagnostic-library/windows-time-sync/"><strong>Incorrect Windows clock or time synchronization</strong><span>Approval required</span></a></div></nav>
   </article>

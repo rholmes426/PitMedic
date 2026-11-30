@@ -12,6 +12,9 @@ python Tools/KnowledgeScout/knowledge_scout.py --validate-only
 Every existing record has practical checks, an expected outcome, and repair limits.
 Keep these consistent with the app's actual implementation. Website explanations
 do not enable a repair, change detection, or authorize a lifecycle transition.
+Optional `detection` and `repair` fields provide website-only wording for those
+sections. Keep them consistent with the app-owned behavior; they do not change
+the public diagnostic database, matching rules, or repair implementation.
 Retain the existing vendor citations and distinguish diagnostic clues from proven
 causes. Expected outcomes describe what a reader should check, not measured success
 rates or guarantees.

@@ -4,19 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Browser cache / Error 503 / UI loading problem — RaceRoom Racing Experience | PitMedic</title>
-  <meta name="description" content="How PitMedic detects and safely responds to browser cache / error 503 / ui loading problem in RaceRoom Racing Experience." />
+  <meta name="description" content="RaceRoom&#x27;s built-in browser can fail while the game is still running." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://pitmedic.com/diagnostic-library/raceroom-browser-cache/" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="PitMedic" />
   <meta property="og:title" content="Browser cache / Error 503 / UI loading problem — RaceRoom Racing Experience | PitMedic" />
-  <meta property="og:description" content="How PitMedic detects and safely responds to browser cache / error 503 / ui loading problem in RaceRoom Racing Experience." />
+  <meta property="og:description" content="RaceRoom&#x27;s built-in browser can fail while the game is still running." />
   <meta property="og:url" content="https://pitmedic.com/diagnostic-library/raceroom-browser-cache/" />
   <meta property="og:image" content="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" />
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
   <link rel="stylesheet" href="/styles.css?v=20261115-design" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"RaceRoom Racing Experience"}]},{"@type":"TechArticle","headline":"RaceRoom Racing Experience: Browser cache / Error 503 / UI loading problem","description":"How PitMedic detects and safely responds to browser cache / error 503 / ui loading problem in RaceRoom Racing Experience.","url":"https://pitmedic.com/diagnostic-library/raceroom-browser-cache/","dateModified":"2026-09-29","author":{"@type":"Organization","name":"PitMedic Project"},"about":"RaceRoom Racing Experience"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"RaceRoom Racing Experience"}]},{"@type":"TechArticle","headline":"RaceRoom Racing Experience: Browser cache / Error 503 / UI loading problem","description":"RaceRoom's built-in browser can fail while the game is still running.","url":"https://pitmedic.com/diagnostic-library/raceroom-browser-cache/","dateModified":"2026-11-30","author":{"@type":"Organization","name":"PitMedic Project"},"about":"RaceRoom Racing Experience"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#pitmedic-content">Skip to content</a>
@@ -32,28 +32,28 @@
       <span class="section-kicker">Simulator repair</span>
       <p class="library-product">RaceRoom Racing Experience</p>
       <h1>Browser cache / Error 503 / UI loading problem</h1>
-      <p>RaceRoom’s embedded browser can fail while the simulator process is still running. A local BrowserData reset may help damaged browser state, but an HTTP 503 can also be a service-side failure.</p>
-      <div class="issue-status"><span>Automatic repair available</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-09-29</span></div>
+      <p>RaceRoom&#x27;s built-in browser can fail while the game is still running. Resetting BrowserData may help damaged local data, but a 503 error can also come from RaceRoom&#x27;s servers.</p>
+      <div class="issue-status"><span>Automatic repair available</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-11-30</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
-        <section class="diagnostic-card diagnostic-guide"><h2>Checks and expected results</h2>
-          <h3>Before you repair it</h3><ul class="guide-checks"><li>Record the exact browser error and whether the rest of RaceRoom remains responsive.</li><li>Check RaceRoom’s official service information before resetting local data for a 503.</li><li>If current evidence supports damaged local browser state, close RaceRoom and preserve BrowserData before clearing it.</li></ul>
-          <h3>How to confirm the result</h3><p>Relaunch and revisit the same browser screen. If a service outage persists, a rebuilt local cache will not resolve it; retain the error and retry when the service is available.</p>
-          <h3>Repair limits and when to stop</h3><p>A BrowserData directory opened log line is normal. The 503 detector identifies a failure, not its root cause; cache clearing cannot repair RaceRoom’s servers.</p>
+        <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>
+          <h3>Before you start</h3><ul class="guide-checks"><li>Record the exact browser error and whether the rest of RaceRoom remains responsive.</li><li>Check RaceRoom’s official service information before resetting local data for a 503.</li><li>If current evidence supports damaged local browser state, close RaceRoom and preserve BrowserData before clearing it.</li></ul>
+          <h3>Check the result</h3><p>Relaunch and revisit the same browser screen. If a service outage persists, a rebuilt local cache will not resolve it; retain the error and retry when the service is available.</p>
+          <h3>Limits and when to stop</h3><p>A BrowserData directory opened log line is normal. The 503 detector identifies a failure, not its root cause; cache clearing cannot repair RaceRoom’s servers.</p>
         </section>
-        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>RaceRoom reports Error 503, CEF/browser loading errors, or the browser UI fails while the game process remains otherwise functional.</p><h3>Signals PitMedic may recognize</h3><ul class="signal-list"><li><code>503</code></li><li><code>BrowserData</code></li><li><code>CEF</code></li><li><code>browser cache</code></li></ul></section>
-        <section class="diagnostic-card"><h2>Built-in response</h2><p>Back up and clear BrowserData cache/state so RaceRoom can rebuild its embedded browser data.</p><div class="safety-note"><strong>Repair safety</strong><span>Automatic / reversible / one-click</span></div></section>
+        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>RaceRoom reports Error 503, CEF/browser loading errors, or the browser UI fails while the game process remains otherwise functional.</p><h3>Error messages PitMedic checks for</h3><ul class="signal-list"><li><code>503</code></li><li><code>BrowserData</code></li><li><code>CEF</code></li><li><code>browser cache</code></li></ul></section>
+        <section class="diagnostic-card"><h2>What PitMedic does</h2><p>Back up and clear BrowserData cache/state so RaceRoom can rebuild its embedded browser data.</p><div class="safety-note"><strong>Repair safety</strong><span>Automatic / reversible / one-click</span></div></section>
 <section class="diagnostic-card diagnostic-example">
           <h2>Normal initialization text is not a fault</h2>
-          <p class="example-label">Verified automated regression test · 2026-09-28</p>
+          <p class="example-label">Automated regression test passed · 2026-09-28</p>
           <h3>Test setup</h3><p>Synthetic lines included Loading Video.VideoSettings profile, ShaderCache initialized successfully, and BrowserData directory opened.</p>
-          <h3>Observed result</h3><p>Those normal lines produced no fault match. A separate HTTP 503 Service Unavailable line remained detectable for RaceRoom.</p>
-          <h3>What this establishes</h3><p>This verifies log matching only. Recognizing a 503 does not prove that clearing local browser data will fix a server-side failure.</p>
+          <h3>Test result</h3><p>Those normal lines produced no fault match. A separate HTTP 503 Service Unavailable line remained detectable for RaceRoom.</p>
+          <h3>What this test covers</h3><p>This verifies log matching only. Recognizing a 503 does not prove that clearing local browser data will fix a server-side failure.</p>
           <p class="example-evidence"><a href="https://github.com/rholmes426/PitMedic/blob/6faed4256d39b9067f8f0ccfdd08a09a2feea1e1/Source/PitMedic.ReleaseTests/Program.cs">Read the test source</a> · <a href="https://github.com/rholmes426/PitMedic/actions/runs/36379079203/job/108790897664">View the passing Windows test run</a></p>
-        </section>        <section class="diagnostic-card"><h2>Verification sources</h2><p>PitMedic prioritizes vendor documentation and labels community findings separately.</p><ul class="source-list"><li><div><strong>ERROR 503. How to fix?</strong><span>RaceRoom Steam Community · Community evidence</span><p>Recent RaceRoom discussion identifies Documents\My Games\SimBin\RaceRoom Racing Experience\BrowserData as the browser cache location and reports cache clearing or file verification as successful fixes.</p></div><a href="https://steamcommunity.com/app/211500/discussions/1/587308261888346216/" target="_blank" rel="noreferrer">Open source</a></li><li><div><strong>dash.exe overlay / BrowserData</strong><span>KW Studios Forum · Community evidence</span><p>KW Studios community support also points to the RaceRoom BrowserData folder when troubleshooting browser/HUD state.</p></div><a href="https://forum.kw-studios.com/index.php?threads%2Fdash-exe-overlay.20491%2F=" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
+        </section>        <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list"><li><div><strong>ERROR 503. How to fix?</strong><span>RaceRoom Steam Community · Community evidence</span><p>Recent RaceRoom discussion identifies Documents\My Games\SimBin\RaceRoom Racing Experience\BrowserData as the browser cache location and reports cache clearing or file verification as successful fixes.</p></div><a href="https://steamcommunity.com/app/211500/discussions/1/587308261888346216/" target="_blank" rel="noreferrer">Open source</a></li><li><div><strong>dash.exe overlay / BrowserData</strong><span>KW Studios Forum · Community evidence</span><p>KW Studios community support also points to the RaceRoom BrowserData folder when troubleshooting browser/HUD state.</p></div><a href="https://forum.kw-studios.com/index.php?threads%2Fdash-exe-overlay.20491%2F=" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
       </div>
-      <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic compares the evidence on your PC with this record. It only offers a repair when the relevant conditions are present.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.0.0.14/PitMedic-Setup-x64.exe">Download v1.0.0.14</a><a class="button button-secondary" href="/simulators/raceroom/">View RaceRoom Racing Experience coverage</a><small>Free and open source · Windows 10/11</small></aside>
+      <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic checks the information on your PC against this problem. It offers a repair only when the required checks match.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.0.0.14/PitMedic-Setup-x64.exe">Download v1.0.0.14</a><a class="button button-secondary" href="/simulators/raceroom/">Support for RaceRoom Racing Experience</a><small>Free and open source · Windows 10/11</small></aside>
     </div>
     <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for RaceRoom Racing Experience</h2><div><a href="/diagnostic-library/raceroom-graphics-config/"><strong>Broken graphics / resolution configuration</strong><span>Automatic repair available</span></a><a href="/diagnostic-library/raceroom-shader-cache/"><strong>Shader cache corruption</strong><span>Automatic repair available</span></a><a href="/diagnostic-library/raceroom-user-config/"><strong>Damaged RaceRoom user configuration</strong><span>Approval required</span></a><a href="/diagnostic-library/raceroom-steam-content/"><strong>Missing or damaged Steam game files</strong><span>Approval required</span></a></div></nav>
   </article>

@@ -4,19 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>VRS DirectForce Crash &amp; Stale Process Recovery | PitMedic</title>
-  <meta name="description" content="How PitMedic detects and performs a controlled recovery after a VRS DirectForce crash or stale process." />
+  <meta name="description" content="If the VRS configuration app crashes or leaves a process running, PitMedic can restart it." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://pitmedic.com/diagnostic-library/companion-vrs-clean-recovery/" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="PitMedic" />
   <meta property="og:title" content="VRS DirectForce Crash &amp; Stale Process Recovery | PitMedic" />
-  <meta property="og:description" content="How PitMedic detects and performs a controlled recovery after a VRS DirectForce crash or stale process." />
+  <meta property="og:description" content="If the VRS configuration app crashes or leaves a process running, PitMedic can restart it." />
   <meta property="og:url" content="https://pitmedic.com/diagnostic-library/companion-vrs-clean-recovery/" />
   <meta property="og:image" content="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" />
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
   <link rel="stylesheet" href="/styles.css?v=20261115-design" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"VRS DirectForce"}]},{"@type":"TechArticle","headline":"VRS DirectForce: VRS DirectForce crash or stale-process recovery","description":"How PitMedic detects and performs a controlled recovery after a VRS DirectForce crash or stale process.","url":"https://pitmedic.com/diagnostic-library/companion-vrs-clean-recovery/","dateModified":"2026-09-29","author":{"@type":"Organization","name":"PitMedic Project"},"about":"VRS DirectForce"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"VRS DirectForce"}]},{"@type":"TechArticle","headline":"VRS DirectForce: VRS DirectForce crash or stale-process recovery","description":"If the VRS configuration app crashes or leaves a process running, PitMedic can restart it.","url":"https://pitmedic.com/diagnostic-library/companion-vrs-clean-recovery/","dateModified":"2026-11-30","author":{"@type":"Organization","name":"PitMedic Project"},"about":"VRS DirectForce"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#pitmedic-content">Skip to content</a>
@@ -32,21 +32,21 @@
       <span class="section-kicker">Companion software repair</span>
       <p class="library-product">VRS DirectForce</p>
       <h1>VRS DirectForce crash or stale-process recovery</h1>
-      <p>A confirmed VRS DirectForce application fault or leftover process can justify a controlled restart. First separate an app failure from a device, driver, or firmware issue.</p>
-      <div class="issue-status"><span>Approval required</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-09-29</span></div>
+      <p>If the VRS configuration app crashes or leaves a process running, PitMedic can restart it. Confirm the fault is in the app before investigating the device, driver, or firmware.</p>
+      <div class="issue-status"><span>Approval required</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-11-30</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
-        <section class="diagnostic-card diagnostic-guide"><h2>Checks and expected results</h2>
-          <h3>Before you repair it</h3><ul class="guide-checks"><li>Close every supported simulator and save any work in the companion app.</li><li>Confirm it is the VRS configuration application that failed, rather than a simulator-only input problem.</li><li>Do not restart device software during firmware flashing or while an update’s completion is uncertain.</li><li>Check the installed executable location before relaunching; retain the exact crash time and message if the app fails again.</li></ul>
-          <h3>How to confirm the result</h3><p>VRS DirectForce should relaunch from its validated installed location and remain running. Check device visibility and expected controls before entering a session. If the app closes again, preserve the new error for vendor support.</p>
-          <h3>Repair limits and when to stop</h3><p>This recovery does not flash firmware, replace drivers, recalibrate devices, or remove wheel profiles. Remaining open for the verification interval does not prove long-term stability or solve every device-detection issue.</p>
+        <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>
+          <h3>Before you start</h3><ul class="guide-checks"><li>Close every supported simulator and save any work in the companion app.</li><li>Confirm it is the VRS configuration application that failed, rather than a simulator-only input problem.</li><li>Do not restart device software during firmware flashing or while an update’s completion is uncertain.</li><li>Check the installed executable location before relaunching; retain the exact crash time and message if the app fails again.</li></ul>
+          <h3>Check the result</h3><p>Check that the VRS app reopens from its checked installation path and stays running. Confirm the device is visible and the controls work before entering a session. If the app closes again, save the new error for the manufacturer&#x27;s support team.</p>
+          <h3>Limits and when to stop</h3><p>This restart leaves firmware, drivers, calibration, and wheel profiles unchanged. Staying open during the brief check does not prove long-term stability or solve every device-detection problem.</p>
         </section>
-        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>Confirmed configuration-app crash or stale-process recovery</p><h3>Controlled recovery sequence</h3><ol class="repair-steps"><li>Confirm every supported simulator is closed</li><li>Close the remaining VRS configuration-app process</li><li>Relaunch the validated VRS executable</li><li>Verify that the VRS app remains running</li></ol></section>
-        <section class="diagnostic-card"><h2>Built-in response</h2><p>PitMedic closes only the VRS configuration-app process, relaunches the validated installed app, and verifies that it stays running.</p><div class="safety-note"><strong>Repair safety</strong><span>Ask first / controlled restart</span></div></section>
-        <section class="diagnostic-card"><h2>Verification sources</h2><p>PitMedic prioritizes vendor documentation and labels community findings separately.</p><ul class="source-list"><li><div><strong>VRS DirectForce Pro</strong><span>Virtual Racing School · Official source</span><p>VRS provides the supported DirectForce configuration software and current hardware guidance.</p></div><a href="https://vrs.racing/hardware" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
+        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>Confirmed configuration-app crash or stale-process recovery</p><h3>Restart steps</h3><ol class="repair-steps"><li>Confirm every supported simulator is closed</li><li>Close the remaining VRS configuration-app process</li><li>Relaunch the validated VRS executable</li><li>Verify that the VRS app remains running</li></ol></section>
+        <section class="diagnostic-card"><h2>What PitMedic does</h2><p>PitMedic closes only the VRS configuration-app process, relaunches the validated installed app, and verifies that it stays running.</p><div class="safety-note"><strong>Repair safety</strong><span>Ask first / controlled restart</span></div></section>
+        <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list"><li><div><strong>VRS DirectForce Pro</strong><span>Virtual Racing School · Official source</span><p>VRS provides the supported DirectForce configuration software and current hardware guidance.</p></div><a href="https://vrs.racing/hardware" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
       </div>
-      <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic compares the evidence on your PC with this record. It only offers a repair when the relevant conditions are present.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.0.0.14/PitMedic-Setup-x64.exe">Download v1.0.0.14</a><a class="button button-secondary" href="/diagnostic-library/">Browse all diagnostics</a><small>Free and open source · Windows 10/11</small></aside>
+      <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic checks the information on your PC against this problem. It offers a repair only when the required checks match.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.0.0.14/PitMedic-Setup-x64.exe">Download v1.0.0.14</a><a class="button button-secondary" href="/diagnostic-library/">Browse all diagnostics</a><small>Free and open source · Windows 10/11</small></aside>
     </div>
     <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>Other companion software recoveries</h2><div><a href="/diagnostic-library/companion-moza-clean-recovery/"><strong>Recover MOZA Pit House</strong><span>Approval required</span></a><a href="/diagnostic-library/companion-simucube-clean-recovery/"><strong>Recover Simucube True Drive</strong><span>Approval required</span></a><a href="/diagnostic-library/companion-fanatec-process-recovery/"><strong>Recover Fanatec software</strong><span>Approval required</span></a><a href="/diagnostic-library/companion-logitech-ghub-service-recovery/"><strong>Recover Logitech G HUB</strong><span>Approval required</span></a></div></nav>
   </article>
