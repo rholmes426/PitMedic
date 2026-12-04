@@ -12,7 +12,7 @@ describe("metric drilldowns and search freshness",()=>{
     const fetcher=vi.spyOn(globalThis,'fetch').mockImplementation(async(input,init)=>{
       const url=new URL(String(input));
       expect(url.pathname).toBe('/v1/website-details');
-      expect(url.searchParams.get('start')).toBe('2026-09-09');
+      expect(['2026-09-09','2026-08-11']).toContain(url.searchParams.get('start'));
       expect(url.searchParams.get('end')).toBe('2026-09-09');
       expect(url.searchParams.get('page')).toBe('/guide/');
       expect(new Headers(init?.headers).get('Authorization')).toBe('Basic test');
@@ -24,6 +24,8 @@ describe("metric drilldowns and search freshness",()=>{
     expect(html).not.toContain('<script>');
     expect(html).toContain('source=%3Cscript%3E');
     expect(html).toContain('Exact external referring-page URLs are not collected');
+    expect(html).toContain('Page views each day');
+    expect(fetcher).toHaveBeenCalledTimes(2);
     fetcher.mockRestore();
   });
   it.each([true, false])("requests yesterday and identifies settled dates (metadata present: %s)",async(withMetadata)=>{

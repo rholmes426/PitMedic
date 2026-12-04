@@ -67,3 +67,31 @@ existing GitHub rate-limit retry and stale-cache behavior is retained, with a
 durable last-verified total as fallback after edge-cache eviction. Apply migration
 `0006_github_download_snapshots.sql` before deploying the dashboard (the existing
 analytics deployment workflow applies all migrations first).
+
+## Clickable daily graphs
+
+Numbers in Overview, App usage, Website & search, and their dimension breakdowns
+open a private daily graph. Hover or focus a point for its value; expand the
+table for exact values and changes from the previous calendar day. Date filters
+and selected dimensions stay attached to the graph. A single-day selection
+includes the preceding 29 days for context. Other chosen ranges are preserved.
+
+App graphs include daily active profiles, first launches, the rolling 30-day
+first-launch total, rolling daily averages, month-to-date reach, active versions,
+and cumulative/daily/rolling GitHub download counts. Website graphs cover views,
+engaged-view counts and engagement rates, organic entries, installer clicks, and
+internal navigation, including page/source/device/country/product filters.
+Google graphs cover clicks, impressions, CTR, and daily average position with
+page/query/country/device filters. Undefined rates and pending Google days stay
+blank. Percentage changes are expressed in percentage points.
+
+Monthly unique reach and active-version histories cannot be reconstructed from
+daily counts. Migration `0007_usage_dashboard_snapshots.sql` adds aggregate-only
+daily snapshots, refreshed by the existing hourly cron and dashboard requests.
+Each day retains its last observed month-to-date totals and version/channel/
+installation breakdown; no identifiers are added. Prior snapshot dates remain
+unavailable. Monthly counters reset at month boundaries. Apply the migration
+before deploying the dashboard; the analytics deployment workflow does this.
+
+Charts are rendered on the server as inline SVG and HTML. They require no chart
+CDN, client scripts, new browser permissions, or changes to the private login.

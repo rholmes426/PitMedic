@@ -1,4 +1,8 @@
 import { renderDownloadPanel } from "./download-panel";
+import { appDetailUrl, appMetricUrl } from "./app-metric-details";
+import { metricLink } from "./metric-details";
+import { dailyChartStyles } from "./daily-chart";
+import { saveUsageSnapshot } from "./usage-snapshots";
 import type { DownloadHistory } from "./download-history";
 import { downloadDescription, type GitHubDownloadData } from "./github-downloads";
 
@@ -113,6 +117,7 @@ export async function loadDashboardData(
     (sum, point) => sum + point.activeInstallations,
     0,
   );
+  await saveUsageSnapshot(db, now);
 
   return {
     firstLaunches: Number(results[3]?.results[0]?.total ?? 0),
@@ -161,17 +166,19 @@ export function renderDashboard(
     </section>
 
     <section class="cards six" aria-label="Current usage totals">
-      ${metricCard("First launches", data.firstLaunches, "Last 30 days · opted-in new profiles")}
-      ${metricCard("Today", data.today, "Daily active · UTC · partial day")}
-      ${metricCard("This month", data.thisMonth, "Month to date · UTC")}
-      ${metricCard("30-day average", data.thirtyDayAverage, "Daily active installations")}
-      ${metricCard("Current versions", data.currentVersions, "Versions active this month")}
+      ${metricCard("First launches", data.firstLaunches, "Last 30 days · opted-in new profiles", appMetricUrl('first-launches', generatedAt))}
+      ${metricCard("Today", data.today, "Daily active · UTC · partial day", appMetricUrl('active', generatedAt))}
+      ${metricCard("This month", data.thisMonth, "Month to date · UTC", appMetricUrl('monthly', generatedAt))}
+      ${metricCard("30-day average", data.thirtyDayAverage, "Daily active installations", appMetricUrl('average', generatedAt))}
+      ${metricCard("Current versions", data.currentVersions, "Versions active this month", appMetricUrl('versions', generatedAt))}
       ${metricCard(
         "GitHub downloads",
         downloads.available ? downloads.totalDownloads : "—",
         downloadDescription(downloads),
+        appMetricUrl('github-total', generatedAt),
       )}
     </section>
+    <p class="data-note">Click a number to see its daily graph and changes.</p>
 
     ${renderDownloadPanel(history)}
 
@@ -190,7 +197,7 @@ export function renderDashboard(
 
     <section class="panel breakdown">
       <div class="panel-head"><div><span class="eyebrow">${escapeHtml(latestMonth)}</span><h2>Version and installation breakdown</h2></div><span class="aggregate">AGGREGATED ONLY</span></div>
-      ${renderBreakdown(data.currentMonthBreakdown)}
+      ${renderBreakdown(data.currentMonthBreakdown, generatedAt)}
     </section>
 
     <footer><strong>No personal data.</strong> This dashboard never reads or displays rotating tokens, IP addresses, diagnostics, findings, repairs, simulator activity, or hardware details.</footer>
@@ -279,9 +286,10 @@ function metricCard(
   label: string,
   value: number | string,
   description: string,
+  href: string,
 ): string {
   const displayValue = typeof value === "number" ? formatNumber(value) : value;
-  return `<article class="metric"><span>${escapeHtml(label)}</span><strong>${escapeHtml(displayValue)}</strong><small>${escapeHtml(description)}</small></article>`;
+  return `<article class="metric"><span>${escapeHtml(label)}</span><strong>${metricLink(displayValue, href)}</strong><small>${escapeHtml(description)}</small></article>`;
 }
 
 function renderBars(points: TrendPoint[], periodType: "day" | "month"): string {
@@ -292,19 +300,21 @@ function renderBars(points: TrendPoint[], periodType: "day" | "month"): string {
   return `<div class="bars">${points
     .map((point) => {
       const width = (point.activeInstallations / maximum) * 100;
-      return `<div class="bar-row"><span>${escapeHtml(formatPeriod(point.period, periodType))}</span><div class="track"><i style="width:${width.toFixed(2)}%"></i></div><strong>${escapeHtml(formatNumber(point.activeInstallations))}</strong></div>`;
+      const start = periodType === 'month' ? `${point.period}-01` : point.period;
+      const end = periodType === 'month' ? new Date(Date.UTC(Number(point.period.slice(0,4)), Number(point.period.slice(5,7)), 0)).toISOString().slice(0,10) : point.period;
+      return `<div class="bar-row"><span>${escapeHtml(formatPeriod(point.period, periodType))}</span><div class="track"><i style="width:${width.toFixed(2)}%"></i></div><strong>${metricLink(point.activeInstallations, appDetailUrl(periodType === 'month' ? 'monthly' : 'active', start, end))}</strong></div>`;
     })
     .join("")}</div>`;
 }
 
-function renderBreakdown(rows: UsageBreakdown[]): string {
+function renderBreakdown(rows: UsageBreakdown[], now: Date): string {
   if (rows.length === 0)
     return `<div class="empty"><strong>No opted-in activity yet.</strong><span>Counts appear after users choose to share usage counts.</span></div>`;
 
   return `<div class="table-wrap"><table><thead><tr><th>Version</th><th>Channel</th><th>Installation</th><th>Active</th></tr></thead><tbody>${rows
     .map(
       (row) =>
-        `<tr><td>${escapeHtml(row.appVersion)}</td><td><span class="tag">${escapeHtml(row.channel)}</span></td><td>${escapeHtml(row.installType)}</td><td class="number">${escapeHtml(formatNumber(row.activeInstallations))}</td></tr>`,
+        `<tr><td>${escapeHtml(row.appVersion)}</td><td><span class="tag">${escapeHtml(row.channel)}</span></td><td>${escapeHtml(row.installType)}</td><td class="number">${metricLink(row.activeInstallations, appMetricUrl('monthly', now, { version: row.appVersion, channel: row.channel, installation: row.installType }))} <small>${metricLink('Daily activity', appMetricUrl('active', now, { version: row.appVersion, channel: row.channel, installation: row.installType }))}</small></td></tr>`,
     )
     .join("")}</tbody></table></div>`;
 }
@@ -354,6 +364,7 @@ function escapeHtml(value: string): string {
 }
 
 export const dashboardStyles = `
+${dailyChartStyles}
 a.metric-link{color:inherit;text-decoration:underline;text-decoration-color:#ee7739;text-underline-offset:4px}a.metric-link:hover{color:#d75715}a.metric-link:focus-visible{outline:3px solid #e96c26;outline-offset:4px}
 
 :root{color-scheme:light;--navy:#0d2b49;--navy2:#133b61;--orange:#f47a20;--ink:#112a42;--muted:#65788b;--line:#dbe4ec;--soft:#f3f6f9;--white:#fff}

@@ -1,4 +1,6 @@
 import { renderMetricDetails, InvalidDetailRequest } from "./metric-details";
+import { renderAppMetricDetails } from "./app-metric-details";
+import { saveUsageSnapshot } from "./usage-snapshots";
 import {
   dashboardStyles,
   loadDashboardData,
@@ -96,6 +98,7 @@ export default {
       url.pathname !== APP_PATH &&
       url.pathname !== WEBSITE_PATH &&
       url.pathname !== "/website/details" &&
+      url.pathname !== "/app/details" &&
       url.pathname !== "/app/downloads.csv"
     ) {
       return new Response("Not found", {
@@ -115,7 +118,9 @@ export default {
         }) });
       }
       let html: string;
-      if (url.pathname === "/website/details") {
+      if (url.pathname === "/app/details") {
+        html = await renderAppMetricDetails(url, env.DB, generatedAt, dashboardStyles);
+      } else if (url.pathname === "/website/details") {
         html = await renderMetricDetails(url, env, generatedAt, WEBSITE_DASHBOARD_STYLES);
       } else if (url.pathname === APP_PATH) {
         const [usage, tracked] = await Promise.all([
@@ -167,6 +172,9 @@ export default {
     }
   },
   async scheduled(controller, env, ctx): Promise<void> {
+    ctx.waitUntil(saveUsageSnapshot(env.DB, new Date(controller.scheduledTime)).catch(() =>
+      console.error(JSON.stringify({ event: 'usage_snapshot_failed' })),
+    ));
     // Public download snapshots run independently of the Search Console sync.
     ctx.waitUntil(loadTrackedDownloads(env.DB, new Date(controller.scheduledTime)).then(
       () => undefined,

@@ -62,6 +62,7 @@ beforeEach(async () => {
     env.DB.prepare("DELETE FROM monthly_rollup"),
     env.DB.prepare("DELETE FROM web_daily_events"),
     env.DB.prepare("DELETE FROM github_download_snapshots"),
+    env.DB.prepare("DELETE FROM usage_dashboard_snapshots"),
   ]);
 });
 
@@ -87,6 +88,19 @@ describe("private aggregate dashboard", () => {
     const cookie = await authenticatedCookie();
     const response = await worker.fetch(new IncomingRequest(url, {headers:{Cookie:cookie}}), dashboardEnv);
     expect(response.status).toBe(400);
+  });
+
+  it('protects app graphs, validates parameters and renders daily history after login', async () => {
+    const end = new Date().toISOString().slice(0,10);
+    const url = `https://stats.example/app/details?metric=active&start=${end}&end=${end}`;
+    expect((await worker.fetch(new IncomingRequest(url), dashboardEnv)).status).toBe(303);
+    const cookie = await authenticatedCookie();
+    const response = await worker.fetch(new IncomingRequest(url, {headers:{Cookie:cookie}}), dashboardEnv);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('daily-chart-svg');
+    expect(response.headers.get('Content-Security-Policy')).not.toContain('script-src');
+    const invalid = await worker.fetch(new IncomingRequest(url.replace('metric=active','metric=secret'), {headers:{Cookie:cookie}}), dashboardEnv);
+    expect(invalid.status).toBe(400);
   });
 
   it("counts only downloadable PitMedic app assets from GitHub releases", () => {

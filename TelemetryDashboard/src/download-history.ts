@@ -21,15 +21,15 @@ export async function saveDownloadObservation(db: D1Database, data: GitHubDownlo
     .bind(data.verifiedAt, data.verifiedAt.slice(0, 10), JSON.stringify(data.assets), data.totalDownloads).run();
 }
 
-export async function loadDownloadHistory(db: D1Database, now = new Date()): Promise<DownloadHistory> {
-  const end = now.toISOString().slice(0, 10);
-  const start = new Date(Date.parse(`${end}T00:00:00Z`) - 30 * DAY_MS).toISOString().slice(0, 10);
+export async function loadDownloadHistory(db: D1Database, now = new Date(), rangeStart?: string, rangeEnd?: string): Promise<DownloadHistory> {
+  const end = rangeEnd ?? now.toISOString().slice(0, 10);
+  const start = new Date(Date.parse(`${rangeStart ?? end}T00:00:00Z`) - (rangeStart ? 1 : 30) * DAY_MS).toISOString().slice(0, 10);
   try {
     const [rows, first] = await db.batch<SnapshotRow>([
       db.prepare("SELECT * FROM github_download_snapshots WHERE day >= ? AND day <= ? ORDER BY verified_at").bind(start, end),
       db.prepare("SELECT day FROM github_download_snapshots ORDER BY verified_at LIMIT 1"),
     ]);
-    return { available: true, daily: buildDownloadDays(rows!.results, now), trackingSince: first?.results[0]?.day };
+    return { available: true, daily: buildDownloadDays(rows!.results, now, rangeStart, rangeEnd), trackingSince: first?.results[0]?.day };
   } catch {
     console.warn(JSON.stringify({ event: "github_download_history_unavailable" }));
     return { available: false, daily: [] };
@@ -53,7 +53,7 @@ export async function loadTrackedDownloads(
   return { downloads, history: await loadDownloadHistory(db, now) };
 }
 
-export function buildDownloadDays(rows: SnapshotRow[], now: Date): DownloadDay[] {
+export function buildDownloadDays(rows: SnapshotRow[], now: Date, rangeStart?: string, rangeEnd?: string): DownloadDay[] {
   const byDay = new Map<string, DownloadDay>();
   const highWater = new Map<number, number>();
   let previous: SnapshotRow | undefined;
@@ -87,9 +87,10 @@ export function buildDownloadDays(rows: SnapshotRow[], now: Date): DownloadDay[]
     previous = row;
   }
   const today = now.toISOString().slice(0, 10);
-  const midnight = Date.parse(`${today}T00:00:00Z`);
-  return Array.from({ length: 30 }, (_, index) => {
-    const dayStart = midnight + (index - 29) * DAY_MS;
+  const rangeEndMs = Date.parse(`${rangeEnd ?? today}T00:00:00Z`);
+  const rangeStartMs = rangeStart ? Date.parse(`${rangeStart}T00:00:00Z`) : rangeEndMs - 29 * DAY_MS;
+  return Array.from({ length: Math.floor((rangeEndMs - rangeStartMs) / DAY_MS) + 1 }, (_, index) => {
+    const dayStart = rangeStartMs + index * DAY_MS;
     const day = new Date(dayStart).toISOString().slice(0, 10);
     const row = byDay.get(day);
     if (!row) return { day, downloads: null, total: null, status: "missing" };
