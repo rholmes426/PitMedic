@@ -7,6 +7,60 @@
   "qualification": "Official/developer evidence or independently corroborated first-hand reports may support proposals. Community advice alone remains explicitly unvalidated until current applicability and tests are established.",
   "additionalSources": [
     {
+      "id": "crewchief-rfactor2-integration",
+      "products": [
+        "rFactor 2"
+      ],
+      "authority": "developer",
+      "category": "integration-documentation",
+      "url": "https://mr_belowski.gitlab.io/CrewChiefV4/GettingStarted_GameSpecific_rFactor2.html",
+      "searchTemplate": "site:mr_belowski.gitlab.io/CrewChiefV4 rFactor2 {symptom}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-03",
+      "notes": "Crew Chief maintainer documents the plugin filename, immediate switch and restart. Treat optional advanced fields separately."
+    },
+    {
+      "id": "moza-ac-telemetry-support",
+      "products": [
+        "Assetto Corsa",
+        "Assetto Corsa Competizione",
+        "MOZA Pit House"
+      ],
+      "authority": "official",
+      "category": "vendor-support",
+      "url": "https://support.mozaracing.com/en/support/solutions/articles/70000627983-assetto-corsa-ac-assetto-corsa-competizione-acc-",
+      "searchTemplate": "site:support.mozaracing.com Assetto Corsa Moza telemetry {symptom}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-03",
+      "notes": "Distinguish original AC's installed UI module from ACC and other telemetry configuration routes."
+    },
+    {
+      "id": "content-manager-python-settings",
+      "products": [
+        "Assetto Corsa"
+      ],
+      "authority": "developer",
+      "category": "maintainer-source",
+      "url": "https://github.com/gro-ove/actools/blob/e5e5c94b8dee7511def0b670bfd5dbb233831c11/AcManager.Tools/Helpers/AcSettings/PythonSettings.cs",
+      "searchTemplate": "site:github.com/gro-ove/actools PythonSettings ACTIVE {symptom}",
+      "access": "source-code-opened",
+      "checkedOn": "2026-12-03",
+      "notes": "Content Manager source shows the original AC per-app activation format. Check installed vendor module identity and current game fixtures separately."
+    },
+    {
+      "id": "vrs-directforce-config-troubleshooting",
+      "products": [
+        "VRS DirectForce"
+      ],
+      "authority": "official",
+      "category": "vendor-support",
+      "url": "https://storage.googleapis.com/vrs-media/assets/files/VRS-DirectForce-Config-Tool-Troubleshooting.pdf",
+      "searchTemplate": "VRS DirectForce Config Tool troubleshooting {symptom}",
+      "access": "document-opened",
+      "checkedOn": "2026-12-03",
+      "notes": "Original configuration tool settings and tray behavior. Confirm product generation before applying advice."
+    },
+    {
       "id": "steam-lmu",
       "products": [
         "Le Mans Ultimate"
