@@ -432,6 +432,7 @@ public sealed class RepairService : IDisposable
             _ when ScopedConfigurationRepair.IsSupported(plan.Id) => await RepairScopedConfigurationAsync(incident, plan, backupRoot, token),
             "iracing-error77-verify" => await RepairIRacingError77VerifyAsync(incident, plan, backupRoot, token),
             "iracing-error77-content-reacquire" => await RepairIRacingError77Async(incident, plan, backupRoot, token),
+            "iracing-error49-verify" => await RequestError49VerificationAsync(incident, plan, backupRoot, token),
             "iracing-steam-verify" => await RepairSteamVerifyAsync(incident, plan, backupRoot, token, GameKind.IRacing, "iRacing", "266410"),
             _ when CompanionRecoveryPolicy.IsSupportedRepairId(plan.Id) => await RepairCompanionAppAsync(incident, plan, backupRoot, token),
 
@@ -507,12 +508,17 @@ public sealed class RepairService : IDisposable
     {
         var option = ScopedConfigurationRepair.Find(plan.Id) ?? throw new InvalidOperationException("Unsupported configuration repair.");
         EnsureGameNotRunning(option.Game, plan.Game);
+        if (option.Game == GameKind.IRacing && (IsProcessRunning("iRacingUI") || IsProcessRunning("iRacingUI64")))
+            throw new InvalidOperationException("Close the iRacing UI and let updates finish before changing its configuration.");
+        if (option.Id == "iracing-ui-cache" && IRacingLocator.FindRoot() is null)
+            throw new DirectoryNotFoundException("The installed iRacing Helper Service location was not verified.");
         if (option.Game == GameKind.AssettoCorsa) AssettoCorsaPolicy.EnsureConfigurationWritersClosed();
         if (option.Game == GameKind.RFactor2) EnsureRFactor2ToolsClosed();
         var root = option.Game switch
         {
             GameKind.AssettoCorsa => AssettoCorsaPolicy.ConfigurationRoot,
-            GameKind.IRacing => GetIRacingDocumentsRoot(),
+            GameKind.IRacing => option.Id == "iracing-ui-cache" ? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) : GetIRacingDocumentsRoot(),
+            GameKind.AssettoCorsaEvo => UserConfigurationLocations.AceSavedGamesRoot(),
             GameKind.RFactor2 => Path.Combine(SteamLibraryLocator.FindRFactor2RootForRepair(), "UserData", "Log"),
             GameKind.LeMansUltimate => Path.Combine(SteamLibraryLocator.FindLeMansUltimateRoot()
                 ?? throw new DirectoryNotFoundException("Le Mans Ultimate installation was not found."), "UserData", "player"),
@@ -520,7 +526,13 @@ public sealed class RepairService : IDisposable
         };
         UpdateSimple(incident, plan, 15, "Creating backup", "Preserving the repair's files before making changes...", 1, 3, backupRoot);
         var storage = _executeElevatedRepairsLocally ? AppPaths.ElevatedRepairs : AppPaths.Repairs;
+        EnsureGameNotRunning(option.Game, plan.Game);
         var result = ScopedConfigurationRepair.Execute(plan.Id, root, backupRoot, Path.Combine(storage, "Backups"), token);
+        if (option.Id == "iracing-ui-cache" && !ScopedConfigurationRepair.IsRestore(plan.Id))
+        {
+            await RestartIRacingServiceAsync(IRacingLocator.FindRoot() ?? throw new DirectoryNotFoundException("iRacing was not found."), token);
+            result += " The Helper Service was restarted. Open the iRacing UI and retest the same screen.";
+        }
         UpdateSimple(incident, plan, 90, "File changes verified", "File operations completed. Retest the same simulator symptom.", 3, 3, backupRoot);
         await Task.CompletedTask;
         return result;
@@ -692,16 +704,11 @@ public sealed class RepairService : IDisposable
     {
         EnsureGameNotRunning(GameKind.LeMansUltimate, "Le Mans Ultimate");
         var root = SteamLibraryLocator.FindLeMansUltimateRoot() ?? throw new DirectoryNotFoundException("Le Mans Ultimate installation could not be located.");
-        var file = Path.Combine(root, "UserData", "player", "CustomPluginVariables.JSON");
-        if (!File.Exists(file)) throw new FileNotFoundException("CustomPluginVariables.JSON was not found.", file);
-        UpdateSimple(incident, plan, 20, "Backing up plugin configuration", "Saving the current LMU plugin configuration...", 1, 3, backupRoot);
-        await BackupPathAsync(file, backupRoot, Path.Combine(root, "UserData"), token);
-        var node = JsonNode.Parse(await File.ReadAllTextAsync(file, token)) ?? throw new InvalidDataException("LMU plugin configuration is not valid JSON.");
-        var changed = DisableEnabledProperties(node);
-        if (changed == 0) return "No enabled LMU plugin entries were found; the existing plugin configuration was preserved.";
-        UpdateSimple(incident, plan, 60, "Disabling plugins", "Temporarily disabling LMU plugin entries for a clean retest...", 2, 3, backupRoot);
-        await File.WriteAllTextAsync(file, node.ToJsonString(new JsonSerializerOptions { WriteIndented = true }), token);
-        return $"Disabled {changed} LMU plugin entr{(changed == 1 ? "y" : "ies")}. The original configuration is stored in the repair backup.";
+        var storage = _executeElevatedRepairsLocally ? AppPaths.ElevatedRepairs : AppPaths.Repairs;
+        var result = ScopedConfigurationRepair.Execute("lmu-disable-plugins", Path.Combine(root, "UserData", "player"),
+            backupRoot, Path.Combine(storage, "Backups"), token);
+        await Task.CompletedTask;
+        return result;
     }
 
     private async Task<string> RepairLmuEacAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
@@ -774,32 +781,12 @@ public sealed class RepairService : IDisposable
 
     private async Task<string> RepairIRacingUiCacheAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
     {
-        EnsureGameNotRunning(GameKind.IRacing, "iRacing Simulator");
-        var root = IRacingLocator.FindRoot() ?? throw new DirectoryNotFoundException("iRacing installation could not be located.");
-        UpdateSimple(incident, plan, 12, "Closing iRacing UI", "Closing the iRacing UI so its Electron cache can be refreshed safely...", 1, 4, backupRoot);
-        await CloseProcessesAsync(new[] { "iRacingUI", "iRacingUI64" }, token);
-        var cache = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "iracing-electron");
-        if (Directory.Exists(cache))
-        {
-            UpdateSimple(incident, plan, 30, "Backing up UI cache", "Creating a recovery copy of the iRacing Electron UI cache...", 2, 4, backupRoot);
-            await BackupPathAsync(cache, backupRoot, Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), token);
-            await RemoveInstalledContentAsync(cache, token);
-        }
-        UpdateSimple(incident, plan, 68, "Restarting Helper Service", "Restarting the iRacing Helper Service after clearing the UI cache...", 3, 4, backupRoot);
-        await RestartIRacingServiceAsync(root, token);
-        return "The iRacing UI cache was refreshed and the Helper Service was restarted.";
+        return await RepairScopedConfigurationAsync(incident, plan with { Id = "iracing-ui-cache" }, backupRoot, token);
     }
 
     private async Task<string> RepairIRacingUiSafeAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
     {
-        EnsureGameNotRunning(GameKind.IRacing, "iRacing Simulator");
-        var appIni = GetIRacingDocumentsFile("app.ini");
-        if (!File.Exists(appIni)) throw new FileNotFoundException("Documents\\iRacing\\app.ini was not found.", appIni);
-        UpdateSimple(incident, plan, 24, "Backing up app.ini", "Saving iRacing UI configuration before changing UISafe...", 1, 3, backupRoot);
-        await BackupPathAsync(appIni, backupRoot, Path.GetDirectoryName(appIni)!, token);
-        UpdateSimple(incident, plan, 58, "Resetting UI safe mode", "Setting UISafe=0 using iRacing's current supported workaround...", 2, 3, backupRoot);
-        SetIniValue(appIni, "UISafe", "0");
-        return "iRacing UISafe was set to 0. The previous app.ini is preserved in the repair backup.";
+        return await RepairScopedConfigurationAsync(incident, plan with { Id = "iracing-ui-safe" }, backupRoot, token);
     }
 
     private async Task<string> RepairIRacingEacAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
@@ -841,10 +828,25 @@ public sealed class RepairService : IDisposable
         return string.IsNullOrWhiteSpace(arguments) ? "iRacingUpdater started successfully." : "iRacingUpdater started with -autoinstall.";
     }
 
+    private async Task<string> RequestError49VerificationAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
+    {
+        EnsureGameNotRunning(GameKind.IRacing, "iRacing");
+        var root = IRacingLocator.FindRoot() ?? throw new DirectoryNotFoundException("iRacing was not found.");
+        if (!IRacingLocator.IsSteamInstall(root)) throw new InvalidOperationException("A Steam installation was not verified. Nothing was changed.");
+        using var validation = await SteamClientService.StartValidationAsync("266410", token);
+        return "Steam verification was started. All track folders and metadata were preserved. Wait for downloads to finish, then retry the same track. If Error 49 persists, record the track and updater used before choosing a separate repair.";
+    }
+
     private async Task<string> RepairIRacingTrackIndexAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token, bool steam)
     {
         EnsureGameNotRunning(GameKind.IRacing, "iRacing Simulator");
         var root = IRacingLocator.FindRoot() ?? throw new DirectoryNotFoundException("iRacing installation could not be located.");
+        if (steam)
+        {
+            if (!IRacingLocator.IsSteamInstall(root)) throw new InvalidOperationException("A Steam iRacing installation was not verified.");
+            using var validation = await SteamClientService.StartValidationAsync("266410", token);
+            return "Steam verification was started. All track folders and metadata were preserved. Wait for Steam downloads to finish, then retry the same track.";
+        }
         var tracks = Path.Combine(root, "tracks");
         if (!Directory.Exists(tracks)) throw new DirectoryNotFoundException("iRacing tracks folder was not found.");
         var metadata = new[] { Path.Combine(tracks, "tracks.dat"), Path.Combine(tracks, "version.txt") }.Where(File.Exists).ToArray();
@@ -922,15 +924,12 @@ public sealed class RepairService : IDisposable
     private async Task<string> RepairIRacingRendererAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
     {
         EnsureGameNotRunning(GameKind.IRacing, "iRacing Simulator");
-        var docs = GetIRacingDocumentsRoot();
-        if (!Directory.Exists(docs)) throw new DirectoryNotFoundException("Documents\\iRacing was not found.");
-        var files = Directory.EnumerateFiles(docs, "rendererDX11*.ini", SearchOption.TopDirectoryOnly).ToArray();
-        if (files.Length == 0) throw new FileNotFoundException("No rendererDX11 configuration files were found.");
-        UpdateSimple(incident, plan, 20, "Backing up renderer configuration", "Preserving iRacing renderer settings...", 1, 3, backupRoot);
-        foreach (var f in files) await BackupPathAsync(f, backupRoot, docs, token);
-        UpdateSimple(incident, plan, 58, "Resetting renderer configuration", "Removing the active rendererDX11 configuration so iRacing can regenerate it...", 2, 3, backupRoot);
-        foreach (var f in files) await DeleteFileWithRetryAsync(f, token);
-        return $"Reset {files.Length} iRacing renderer configuration file(s). The originals are retained in the repair backup.";
+        var id = RepairEvidencePolicy.RendererRepair(incident.Classification.Evidence)
+            ?? throw new InvalidOperationException("The affected renderer mode is unknown. Choose the exact display mode in Repair Tools; no files were changed.");
+        var storage = _executeElevatedRepairsLocally ? AppPaths.ElevatedRepairs : AppPaths.Repairs;
+        var result = ScopedConfigurationRepair.Execute(id, GetIRacingDocumentsRoot(), backupRoot, Path.Combine(storage, "Backups"), token);
+        await Task.CompletedTask;
+        return result;
     }
 
     private async Task<string> RepairIRacingIniValueAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token,
@@ -1115,29 +1114,7 @@ public sealed class RepairService : IDisposable
 
     private async Task<string> RepairAceVideoSettingsAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
     {
-        EnsureGameNotRunning(GameKind.AssettoCorsaEvo, "Assetto Corsa EVO");
-        var files = GetAceUserDataRoots()
-            .Where(Directory.Exists)
-            .SelectMany(root => FindTopLevelFileIgnoreCase(root, "Video.videosettings").Select(file => (Root: root, File: file)))
-            .ToArray();
-        if (files.Length == 0)
-            throw new FileNotFoundException("Assetto Corsa EVO Video.videosettings was not found in the active ACE user-data folders.");
-
-        UpdateSimple(incident, plan, 22, "Backing up video settings", "Preserving Assetto Corsa EVO's current video settings before resetting them...", 1, 3, backupRoot);
-        for (var i = 0; i < files.Length; i++)
-        {
-            token.ThrowIfCancellationRequested();
-            await BackupPathAsync(files[i].File, Path.Combine(backupRoot, $"ACE-{i + 1}"), files[i].Root, token);
-        }
-
-        UpdateSimple(incident, plan, 62, "Resetting video settings", "Removing the active Video.videosettings file so Assetto Corsa EVO can regenerate clean graphics settings...", 2, 3, backupRoot);
-        foreach (var item in files)
-        {
-            token.ThrowIfCancellationRequested();
-            await DeleteFileWithRetryAsync(item.File, token);
-        }
-
-        return $"Reset {files.Length} Assetto Corsa EVO video-settings file(s). The original settings are preserved in the PitMedic repair backup.";
+        return await RepairScopedConfigurationAsync(incident, plan with { Id = "ace-video-settings-reset" }, backupRoot, token);
     }
 
     private async Task<string> RepairAceProfileAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
@@ -1528,28 +1505,6 @@ public sealed class RepairService : IDisposable
             Directory.CreateDirectory(Path.GetDirectoryName(target)!);
             await CopyFileWithRetryAsync(source, target, token);
         }
-    }
-
-    private static int DisableEnabledProperties(JsonNode node)
-    {
-        var changed = 0;
-        if (node is JsonObject obj)
-        {
-            foreach (var pair in obj.ToArray())
-            {
-                if (pair.Key.Equals("Enabled", StringComparison.OrdinalIgnoreCase))
-                {
-                    obj[pair.Key] = 0;
-                    changed++;
-                }
-                else if (pair.Value is not null) changed += DisableEnabledProperties(pair.Value);
-            }
-        }
-        else if (node is JsonArray arr)
-        {
-            foreach (var child in arr) if (child is not null) changed += DisableEnabledProperties(child);
-        }
-        return changed;
     }
 
     private static IReadOnlyList<string> FindIRacingContentFolders(string incidentFolder, string contentKind, string contentRoot)

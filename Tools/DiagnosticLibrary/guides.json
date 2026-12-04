@@ -80,13 +80,14 @@
     "description": "An incorrect Windows clock can cause connection errors in apps that depend on accurate time."
   },
   "windows-network-health": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "available_from": "1.0.0.14",
     "intro": "When a race or another app disconnects, PitMedic can help you check what was happening on your PC's network connection.",
     "meaning": "PitMedic checks adapter status, usable addresses, configured gateways and DNS servers, and local packet counters. It uses those readings to suggest what to check next.",
     "checks": [
-      "Review Home, under Windows & Network Health. There is no manual diagnostic button.",
-      "After the simulator closes, open its Last Session Network Report. Compare the first local sign and report counts with when the connection problem happened."
+      "Review automatic findings under Home → Windows & Network Health.",
+      "From PitMedic 1.0.0.15, Last Session shows a Network Report only when actionable evidence was detected. Monitoring still runs without the report card.",
+      "Adapter discards are context. Consecutive increases in packet errors on the same adapter are required for packet-counter guidance; compare these signs with the actual connection problem."
     ],
     "result": "If the link dropped, check for Wi-Fi, Ethernet, or VPN reconnects. Repeated gaps in addresses, gateways, or DNS settings call for a configuration check. If local error counters keep rising, compare cables, adapters, or another device.",
     "limits": "Sampling can miss brief drops. An offline, LAN-only, or VPN setup may also explain a finding. Local interface counters do not measure latency or packet loss to a race server. PitMedic does not send probes, capture packets, change settings, or reset adapters.",
@@ -117,13 +118,14 @@
     "repair": "Compare the finding with the problem you noticed and follow its suggested check. You can approve the existing audio-service repair when it applies. Background monitoring does not start repairs."
   },
   "windows-thermal-limiting": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "available_from": "1.0.0.14",
     "intro": "A CPU or graphics card can slow down when it reaches its hardware temperature limit.",
     "meaning": "During monitored sim sessions, PitMedic records supported Intel CPU thermal-headroom readings and NVIDIA thermal-slowdown flags without interrupting the race.",
     "checks": [
-      "Enable Record thermal limits in session reports in Settings.",
-      "After the simulator closes, open its Last Session Thermal Report and review CPU/GPU observations, sampled spans, and minimum CPU headroom."
+      "From PitMedic 1.0.0.15, Last Session shows a Thermal Report only when a thermal limit was detected; monitoring remains active silently.",
+      "Review CPU/GPU min, max and sample average below the thermal graph. They use valid samples from its visible time range and the selected temperature unit.",
+      "If a report appears, compare the supported thermal-limit evidence with the session timing; raw temperature alone does not prove throttling."
     ],
     "result": "Zero CPU thermal headroom means the CPU reported reaching its thermal boundary. An NVIDIA thermal-slowdown flag means the driver reported a temperature-related performance limit. Check cooling and the manufacturer's guidance before repeating the workload.",
     "limits": "The report uses available sampled evidence, not a universal temperature threshold. Unsupported CPU/GPU models, missing drivers and interrupted sampling may leave evidence unavailable. Sampled spans are estimates across consecutive limiting observations. No alerts interrupt the race and no hardware settings are changed.",
@@ -470,7 +472,7 @@
     "description": "A damaged shader cache can stop LMU from loading a car or track. Loading that stalls near 48% is worth checking, but that percentage alone does not identify the cause."
   },
   "lmu-startup-config": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "intro": "Saved display or browser settings can stop LMU before it reaches a session. Check which part of startup is failing before resetting anything.",
     "meaning": "Saved display or browser settings can stop LMU before it reaches a session. Check which part of startup is failing before resetting anything.",
     "checks": [
@@ -480,20 +482,23 @@
     ],
     "result": "Relaunch to the menu, confirm resolution and display selection, then load a session. If a CEF setting was tested and did not help, restore its previous value.",
     "limits": "A black screen alone does not establish configuration corruption. Do not reset the entire profile for a clearly identified driver or game-content failure; change only the implicated settings.",
-    "description": "Saved display or browser settings can stop LMU before it reaches a session. Check which part of startup is failing before resetting anything."
+    "description": "Saved display or browser settings can stop LMU before it reaches a session. Check which part of startup is failing before resetting anything.",
+    "repair": "PitMedic preserves and resets the named DX11 configuration files when matching current evidence supports that recovery. It does not clear a CEF browser cache as part of this operation. Current LMU frontend behavior and the two supported INI filenames should be kept separate from historical browser-related advice."
   },
   "lmu-plugin-conflict": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "intro": "Check plugins if LMU started crashing after you enabled one, or if the current trace reports a plugin failure. Back up the settings so you can undo the test.",
     "meaning": "Check plugins if LMU started crashing after you enabled one, or if the current trace reports a plugin failure. Back up the settings so you can undo the test.",
     "checks": [
-      "Record recently enabled plugins and the point at which LMU fails.",
-      "Check the trace for plugin-related failure evidence and rule out a more specific content or hardware fault.",
-      "Close LMU and back up CustomPluginVariables.JSON before temporarily disabling plugin entries."
+      "Use PitMedic 1.0.0.15 or later for the scoped isolation and Restore behavior described here.",
+      "Record the plugin-specific failure and which overlay or telemetry functions you will temporarily lose.",
+      "Close LMU and allow updates to finish, then approve the plugin-isolation test in Repair Tools.",
+      "Retry the same session; use Restore last backup before investigating plugins individually."
     ],
     "result": "Repeat the same session with the suspect plugin disabled. If it works, re-enable entries individually to narrow the conflict; keep the original configuration available.",
-    "limits": "A plugin name in a normal log line is not proof of a fault. Disabling plugins can remove their features during the test and does not repair the plugin itself.",
-    "description": "Check plugins if LMU started crashing after you enabled one, or if the current trace reports a plugin failure. Back up the settings so you can undo the test."
+    "limits": "Duplicate switches, unsupported values, malformed files, changed files and linked paths stop the edit. The file change is verified; a successful LMU session and each plugin feature still need a live retest. Older builds used a broader plugin-switch routine.",
+    "description": "Check plugins if LMU started crashing after you enabled one, or if the current trace reports a plugin failure. Back up the settings so you can undo the test.",
+    "repair": "From PitMedic 1.0.0.15, approved plugin isolation changes only immediate numeric enable switches on top-level DLL entries. It supports the documented leading-space key and the legacy spelling, skips disabled entries and preserves nested settings. The original bytes are backed up, the edit is verified, and Restore is available."
   },
   "lmu-overlay-conflict": {
     "modified": "2026-11-30",
@@ -612,7 +617,7 @@
     "description": "The iRacing UI depends on the iRacing.com Helper Service. A stopped service can cause a Not In Service message, but a brief stop during an update is normal."
   },
   "iracing-ui-cache": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "intro": "If the iRacing UI is blank or frozen, damaged UI data may be involved. Check that the problem is in the UI itself before clearing its Electron cache.",
     "meaning": "If the iRacing UI is blank or frozen, damaged UI data may be involved. Check that the problem is in the UI itself before clearing its Electron cache.",
     "checks": [
@@ -621,7 +626,7 @@
       "Close the UI and let any updater finish; preserve relevant UI data before clearing %APPDATA%\\iracing-electron."
     ],
     "result": "Relaunch the UI and retry the screen that failed. If it renders normally, test launching a session separately; a remaining simulator crash needs its own diagnosis.",
-    "limits": "A cache reset may rebuild UI state, but it does not repair the graphics driver, Windows, or car files. Do not repeat it solely because the launcher reports ECONNRESET after a simulator crash.",
+    "limits": "The operation may sign you out or discard unsaved UI state. Missing/empty, oversized, linked or changing cache data stops the reset. It targets the current Windows account and does not repair an unavailable iRacing service or a simulator crash.",
     "examples": [
       {
         "title": "A launcher connection reset is not a cache diagnosis",
@@ -633,19 +638,21 @@
         "verified": "2026-09-28"
       }
     ],
-    "description": "If the iRacing UI is blank or frozen, damaged UI data may be involved. Check that the problem is in the UI itself before clearing its Electron cache."
+    "description": "If the iRacing UI is blank or frozen, damaged UI data may be involved. Check that the problem is in the UI itself before clearing its Electron cache.",
+    "user_requested": true,
+    "repair": "From PitMedic 1.0.0.15, select the blank/frozen UI symptom in iRacing Repair Tools. Close the UI/simulator/updater and approve a bounded backup and reset of the current user’s iracing-electron files, followed by a Helper Service restart. Open the UI again and retest. Restore preserves regenerated files before recovering the previous cache."
   },
   "iracing-ui-safe": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "intro": "If the UI gets stuck on Welcome to iRacing, the UISafe setting may help you test the problem. Use this check only if that setting already exists.",
     "meaning": "If the UI gets stuck on Welcome to iRacing, the UISafe setting may help you test the problem. Use this check only if that setting already exists.",
     "checks": [
-      "Confirm the UI stops at Welcome to iRacing and finish any active update.",
-      "With iRacing closed, locate app.ini in the actual Documents\\iRacing folder and preserve a backup.",
-      "Check whether UISafe exists and is set to 1 before using the targeted change to 0."
+      "Use PitMedic 1.0.0.15 or later and confirm the UI is stuck on Welcome to iRacing.",
+      "Close the UI, simulator and updater. Select the matching Repair Tools symptom, review and approve.",
+      "Restart the UI, retest the same screen and use Restore if the test does not help."
     ],
     "result": "Relaunch the UI. It should progress beyond the welcome screen; if there is no improvement, restore the saved setting and retain the UI log.",
-    "limits": "This changes one setting. Do not invent the setting when absent or treat every startup crash as this issue; no full Documents-folder reset is needed for this test.",
+    "limits": "Missing, duplicated or unsupported keys/sections stop the edit. An existing zero is a no-op and does not replace the previous useful backup. This does not reset every iRacing preference.",
     "examples": [
       {
         "title": "Repair selection stays the same after saving",
@@ -657,7 +664,9 @@
         "verified": "2026-09-28"
       }
     ],
-    "description": "If the UI gets stuck on Welcome to iRacing, the UISafe setting may help you test the problem. Use this check only if that setting already exists."
+    "description": "If the UI gets stuck on Welcome to iRacing, the UISafe setting may help you test the problem. Use this check only if that setting already exists.",
+    "user_requested": true,
+    "repair": "From PitMedic 1.0.0.15, select the Welcome-screen symptom in iRacing Repair Tools. With approval and the UI/simulator/updater closed, PitMedic changes only the unique existing UISafe value under [Graphics DX11] from 1 to 0. It preserves the original file and supports Restore."
   },
   "iracing-update-verification": {
     "modified": "2026-11-30",
@@ -713,7 +722,7 @@
     "repair": "Identify the conflicting setting or installation first, then use the matching fix. Moving Documents or uninstalling software requires your approval."
   },
   "iracing-track-loading-errors": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "intro": "Record the exact track loading error and whether you use Steam or the direct iRacing installer. Steam Error 49 and direct-install update failures need different repair steps.",
     "meaning": "Record the exact track loading error and whether you use Steam or the direct iRacing installer. Steam Error 49 and direct-install update failures need different repair steps.",
     "checks": [
@@ -723,8 +732,9 @@
       "From PitMedic 1.0.0.12, exact Loading Error 77 is routed to supported reacquisition. Only a single car/track folder identified by the Error 77 evidence may be isolated; ambiguous targets use the updater or Steam validation without folder removal."
     ],
     "result": "Complete Steam validation or the direct iRacing update, then retry the original track and layout. Check that the exact loading error has cleared.",
-    "limits": "The current built-in strategy resets track index metadata; automatic parsing of an exact track folder is not promised here. Do not delete all tracks or assume every loading error is track corruption. Error 77 content recovery preserves the affected folder and starts reacquisition; wait for downloads and retest before treating the problem as resolved.",
-    "description": "Record the exact track loading error and whether you use Steam or the direct iRacing installer."
+    "limits": "Steam verification is a handoff, not proof that the track now works. Standalone or unknown installations do not use the Steam Error 49 action. Do not delete all tracks or assume every numbered error has the same cause. Exact Error 77 retains its separate, backed-up single-target recovery.",
+    "description": "Record the exact track loading error and whether you use Steam or the direct iRacing installer.",
+    "repair": "From PitMedic 1.0.0.15, a confirmed Steam Loading Error 49 starts Steam verification first. This first step leaves track folders and index/version metadata intact. Wait for validation and downloads, then retry the same track. Persistent cases need a separate diagnosis that identifies the affected track and updater."
   },
   "iracing-trueforce-stale-state": {
     "modified": "2026-11-30",
@@ -803,33 +813,35 @@
     "description": "If iRacing keeps crashing, consider a Windows integrity check after ruling out more specific causes. An exception code alone does not prove Windows is damaged."
   },
   "iracing-renderer-config": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "intro": "If Graphics Config fails or renderer settings are damaged, rebuilding those settings may help. First check whether an available iRacing update already fixes your exact symptom.",
     "meaning": "If Graphics Config fails or renderer settings are damaged, rebuilding those settings may help. First check whether an available iRacing update already fixes your exact symptom.",
     "checks": [
-      "For Reference Car Input problems with foveated quad views or triples, check the fix in build 2026.10.01.01 before assuming renderer configuration damage.",
-      "Record the iRacing build and whether the failure occurs in Graphics Config, while minimizing, or during replay controls.",
-      "Compare that symptom and build with the linked vendor release notes before resetting renderer settings.",
-      "With iRacing closed, preserve rendererDX11*.ini and note monitor arrangement, resolution, and VR choices."
+      "Use PitMedic 1.0.0.15 or later for a mode-specific reset with Restore.",
+      "Record which display mode fails and compare the symptom with current iRacing release notes.",
+      "Close iRacing, its UI and updates. Choose only the affected mode in Repair Tools and review the preferences that may reset.",
+      "After restarting in the same mode, verify the display and compare unaffected profiles."
     ],
     "result": "Run graphics configuration again and repeat the specific action that failed. Restore personal display choices selectively, checking whether the problem returns.",
-    "limits": "A GPU-driver or hardware fault is not repaired by regenerating renderer settings. The original community reset evidence and official version-specific fixes support different claims; neither establishes the cause of an unmatched crash.",
+    "limits": "Unknown or conflicting mode evidence does not select a reset. A graphics-driver or hardware fault is not repaired by regenerating settings. Older PitMedic builds reset wildcard-matching renderer files more broadly.",
     "related": [
       "iracing-season4-update-guidance"
     ],
-    "description": "If Graphics Config fails or renderer settings are damaged, rebuilding those settings may help."
+    "description": "If Graphics Config fails or renderer settings are damaged, rebuilding those settings may help.",
+    "repair": "From PitMedic 1.0.0.15, choose Monitor, OpenXR, OpenVR or Oculus in iRacing Repair Tools, or use a finding that names one failing mode. PitMedic preserves and regenerates exactly that renderer INI, with Restore. It leaves the other modes, legacy migration source and user copies alone."
   },
   "ace-video-settings": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "intro": "If EVO stops during video setup or after a display change, check its saved video settings.",
     "meaning": "If EVO stops during video setup or after a display change, check its saved video settings.",
     "checks": [
-      "Confirm the current log names a video/graphics initialization failure; a normal settings-load line is not an error.",
-      "Close Assetto Corsa EVO and preserve Video.videosettings before removing its active copy.",
-      "Write down the settings you will need to enter again. Change only the files named in this check."
+      "Use PitMedic 1.0.0.15 or later with EVO 0.5.2 or later.",
+      "Match a failing settings file or choose the exact desktop/VR symptom; a generic crash does not justify this reset.",
+      "Close EVO and updates, approve the preference reset and retry the same mode or headset.",
+      "If the issue remains, close EVO and use Restore last backup."
     ],
     "result": "Reopen EVO and check the rebuilt video settings. Confirm the menu displays properly, then retry the launch that failed. If the problem remains, save the new log and restore the backup with EVO closed.",
-    "limits": "This touches video settings only. It does not reset controls or repair missing game content.",
+    "limits": "The Windows Saved Games location is resolved through the known-folder API. Missing/unknown locations, linked paths and concurrent file changes stop the operation. File backup/reset/Restore is fixture-tested; a real headset and session retest remains necessary. Controls and setups are preserved.",
     "examples": [
       {
         "title": "Normal initialization text is not a fault",
@@ -841,10 +853,12 @@
         "verified": "2026-09-28"
       }
     ],
-    "description": "If EVO stops during video setup or after a display change, check its saved video settings."
+    "description": "If EVO stops during video setup or after a display change, check its saved video settings.",
+    "user_requested": true,
+    "repair": "From PitMedic 1.0.0.15, choose the EVO desktop or VR display symptom in Repair Tools. After approval, PitMedic preserves and regenerates only video.videosettings or vr.videosettings in Windows’ active Saved Games/ACE folder for EVO 0.5.2 and later. The other display mode and historical Documents settings remain intact. Restore is available."
   },
   "raceroom-graphics-config": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "intro": "Check RaceRoom's display settings if it opens to a black screen, minimizes, or stops working after a monitor or resolution change.",
     "meaning": "Check RaceRoom's display settings if it opens to a black screen, minimizes, or stops working after a monitor or resolution change.",
     "checks": [
@@ -854,13 +868,15 @@
     ],
     "result": "Reopen RaceRoom and review the rebuilt display settings. Check the intended monitor and load a test session. If the problem remains, save the new log and restore the backup with RaceRoom closed.",
     "limits": "A display reset does not reinstall a driver or diagnose a GPU fault.",
-    "description": "Check RaceRoom's display settings if it opens to a black screen, minimizes, or stops working after a monitor or resolution change."
+    "description": "Check RaceRoom's display settings if it opens to a black screen, minimizes, or stops working after a monitor or resolution change.",
+    "detection": "From PitMedic 1.0.0.15, a graphics/display-specific failure is required. A generic application fault remains a finding without a guessed settings reset. Old saved recommendations are reassessed from their evidence."
   },
   "raceroom-shader-cache": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "intro": "If RaceRoom repeatedly reports shader or cache failures, its shader cache may need rebuilding.",
     "meaning": "If RaceRoom repeatedly reports shader or cache failures, its shader cache may need rebuilding.",
     "checks": [
+      "RaceRoom 0.9.9.34 and later can rebuild a damaged shader cache and retry failed shader work. Check whether the same launch recovered before choosing a separate reset. PitMedic does not yet suppress findings based on an unverified guessed recovery message.",
       "Look for an actual shader compilation or cache failure; ShaderCache initialized successfully is normal.",
       "Close RaceRoom and preserve UserData\\ShaderCache.bin before removing its active copy.",
       "Write down the settings you will need to enter again. Change only the files named in this check."
@@ -881,7 +897,7 @@
     "description": "If RaceRoom repeatedly reports shader or cache failures, its shader cache may need rebuilding."
   },
   "acc-game-user-settings": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "intro": "Saved display settings can stop ACC from starting properly or showing its window.",
     "meaning": "Saved display settings can stop ACC from starting properly or showing its window.",
     "checks": [
@@ -891,7 +907,8 @@
     ],
     "result": "Reopen ACC and review the rebuilt settings. Check that the menu appears and your resolution and fullscreen mode work. If the problem remains, save the new log and restore the backup with ACC closed.",
     "limits": "This resets display/startup settings, not controller profiles, game packages, or graphics drivers.",
-    "description": "Saved display settings can stop ACC from starting properly or showing its window."
+    "description": "Saved display settings can stop ACC from starting properly or showing its window.",
+    "detection": "From PitMedic 1.0.0.15, a graphics/display-specific failure is required. A generic application fault remains a finding without a guessed settings reset. Old saved recommendations are reassessed from their evidence."
   },
   "acc-engine-config": {
     "modified": "2026-11-30",
@@ -1149,7 +1166,7 @@
     "description": "Steam can check missing or unreadable AMS2 game files. First confirm the error names a file that belongs to the installed game."
   },
   "raceroom-browser-cache": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "intro": "RaceRoom's built-in browser can fail while the game is still running. Resetting BrowserData may help damaged local data, but a 503 error can also come from RaceRoom's servers.",
     "meaning": "RaceRoom's built-in browser can fail while the game is still running. Resetting BrowserData may help damaged local data, but a 503 error can also come from RaceRoom's servers.",
     "checks": [
@@ -1158,7 +1175,7 @@
       "If current evidence supports damaged local browser state, close RaceRoom and preserve BrowserData before clearing it."
     ],
     "result": "Relaunch and revisit the same browser screen. If a service outage persists, a rebuilt local cache will not resolve it; retain the error and retry when the service is available.",
-    "limits": "A BrowserData directory opened log line is normal. The 503 detector identifies a failure, not its root cause; cache clearing cannot repair RaceRoom’s servers.",
+    "limits": "Old saved recommendations are reassessed from their evidence in 1.0.0.15. Normal BrowserData startup lines remain normal. Cache clearing cannot fix RaceRoom’s remote services.",
     "examples": [
       {
         "title": "Normal initialization text is not a fault",
@@ -1170,7 +1187,9 @@
         "verified": "2026-09-28"
       }
     ],
-    "description": "RaceRoom's built-in browser can fail while the game is still running."
+    "description": "RaceRoom's built-in browser can fail while the game is still running.",
+    "detection": "PitMedic 1.0.0.15 requires an independent local cache failure before suggesting a BrowserData reset. HTTP 503 is recorded as service unavailable and does not select the reset on its own.",
+    "repair": "For qualifying local cache evidence, the existing BrowserData recovery remains available. For HTTP 503, retry later or check RaceRoom service status. A CEF prefix on a 503 line is not proof of a damaged local cache."
   },
   "acc-trueforce": {
     "modified": "2026-11-30",
@@ -1199,7 +1218,7 @@
     "description": "If choosing a saved control preset crashes ACC's Controls menu, that preset may be damaged. Compare it with the active controls configuration before trying a wider reset."
   },
   "ams2-graphics-config": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "intro": "A display failure in AMS2 can involve graphicsconfigdx11.xml. A brief hitch during a weather change is a different symptom and does not prove that file is damaged.",
     "meaning": "A display failure in AMS2 can involve graphicsconfigdx11.xml. A brief hitch during a weather change is a different symptom and does not prove that file is damaged.",
     "checks": [
@@ -1209,7 +1228,8 @@
     ],
     "result": "After a targeted reset, review the rebuilt display settings and retry the same session. For a vendor-update test, compare the same weather scenario after the supported update.",
     "limits": "A configuration reset cannot guarantee removal of every hitch. It does not update a graphics driver or establish a vendor-bug match when the installed version and symptom are unknown.",
-    "description": "A display failure in AMS2 can involve graphicsconfigdx11.xml. A brief hitch during a weather change is a different symptom and does not prove that file is damaged."
+    "description": "A display failure in AMS2 can involve graphicsconfigdx11.xml. A brief hitch during a weather change is a different symptom and does not prove that file is damaged.",
+    "detection": "From PitMedic 1.0.0.15, a graphics/display-specific failure is required. A generic application fault remains a finding without a guessed settings reset. Old saved recommendations are reassessed from their evidence."
   },
   "ams2-tuning-setups": {
     "modified": "2026-11-30",
@@ -1256,10 +1276,11 @@
     "description": "PitMedic can restart True Drive after a confirmed app crash or when a process remains open."
   },
   "companion-fanatec-process-recovery": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "intro": "PitMedic can restart Fanatec software after a confirmed app crash or when a process remains open. A device, driver, or firmware fault needs separate checks.",
     "meaning": "PitMedic can restart Fanatec software after a confirmed app crash or when a process remains open. A device, driver, or firmware fault needs separate checks.",
     "checks": [
+      "Fanatec App 1.7.2.3, released November 18, documents GT DD Extreme QR connection loss while navigating the Tuning Menu and specific other base/wheel fixes. Confirm compatibility and review vendor firmware instructions; PitMedic process recovery does not apply this update.",
       "Fanatec App 1.7.1.4 addresses force feedback loss in some games, missing game profiles, and certain controls resetting after an update. Compare the installed app version and retest the matching symptom after a supported manual app update. This release contains no firmware changes.",
       "Consult the official 1.5.4.2 release notes for the included 1.5.4.1 CSL DD / GT DD Pro menu-return oscillation fix. Driver and firmware updates remain manual.",
       "Close every supported simulator and save any work in the companion app.",
@@ -1299,10 +1320,11 @@
     "description": "If G HUB has crashed or left a process running, PitMedic can restart the app and its supported service."
   },
   "companion-simagic-clean-recovery": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "intro": "If SimPro Manager crashes or leaves a process running, PitMedic can restart the app. Confirm that firmware flashing has finished, then check whether the problem is in the app, device, or driver.",
     "meaning": "If SimPro Manager crashes or leaves a process running, PitMedic can restart the app. Confirm that firmware flashing has finished, then check whether the problem is in the app, device, or driver.",
     "checks": [
+      "SimPro 3.2.6 (December 3, 2026) documents GT Neo reconnection after PC shutdown/restart, telemetry compatibility and an EVO Pro torque correction. Match hardware and firmware before following the vendor’s manual update. A PitMedic restart does not apply those device fixes.",
       "SimPro 3.2.3 (October 14, 2026) fixes some failures to launch and shortcuts that stopped working after reinstalling. If affected on 3.2.2, follow SIMAGIC's supported manual update to 3.2.3 or a later compatible release, with the game and Steam closed. Preserve profiles and verify the installed executable path. GT Neo / Neo X push-pull and three-way paddle fixes involve device firmware and remain a separate manual vendor procedure.",
       "For repeated Windows Reliability Monitor failures or shutdown prompts, compare SimPro with 3.2.2 (September 22, 2026). Review hardware compatibility and the manual vendor update; preserve genuine fault evidence.",
       "Close every supported simulator and save any work in the companion app.",
@@ -1318,10 +1340,11 @@
     "description": "If SimPro Manager crashes or leaves a process running, PitMedic can restart the app."
   },
   "companion-asetek-clean-recovery": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "intro": "PitMedic can restart RaceHub after a confirmed app crash or when a process remains open. This checks the app; device, driver, and firmware faults need separate troubleshooting.",
     "meaning": "PitMedic can restart RaceHub after a confirmed app crash or when a process remains open. This checks the app; device, driver, and firmware faults need separate troubleshooting.",
     "checks": [
+      "RaceHub 4.5.2 documents fixes for excessive maximum brake input on Initium pedals and sequential-mode mis-shifts. Match the exact symptom and hardware; supported updates remain manual.",
       "RaceHub 4.5.1 (September 24, 2026) fixes input stopping after rotary movement, missing LMU TC/ABS and EVO DRS data. Match the symptom and installed version, then update manually and retest.",
       "Close every supported simulator and save any work in the companion app.",
       "Identify the installed RaceHub app and its known helper; review any prompt needed to close the elevated helper.",
@@ -1336,10 +1359,11 @@
     "description": "PitMedic can restart RaceHub after a confirmed app crash or when a process remains open."
   },
   "companion-vrs-clean-recovery": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "intro": "If the VRS configuration app crashes or leaves a process running, PitMedic can restart it. Confirm the fault is in the app before investigating the device, driver, or firmware.",
     "meaning": "If the VRS configuration app crashes or leaves a process running, PitMedic can restart it. Confirm the fault is in the app before investigating the device, driver, or firmware.",
     "checks": [
+      "If the original DirectForce utility shows a splash then disappears, check its notification-area icon. With start-minimized and minimize-to-tray enabled it may already be working; double-click the icon before treating this as a crash. Keep VRS ONE and bootloader symptoms separate.",
       "Close every supported simulator and save any work in the companion app.",
       "Confirm it is the VRS configuration application that failed, rather than a simulator-only input problem.",
       "Do not restart device software during firmware flashing or while an update’s completion is uncertain.",
@@ -1480,12 +1504,14 @@
   },
   "raceroom-loading-ffb-update-guidance": {
     "heading": "RaceRoom startup, loading and force feedback update checks",
-    "modified": "2026-11-30",
+    "modified": "2026-12-04",
     "title": "RaceRoom startup, loading and force feedback update checks | PitMedic",
     "description": "Record the RaceRoom version and whether the problem happens at the end of loading, during a multiplayer join, or with a wheel using a gamepad profile.",
     "intro": "RaceRoom 0.9.9.14 fixes one crash near the end of loading. Version 0.9.9.15 fixes another when joining multiplayer, along with certain wheel force-feedback dropouts and stutters. If your older build has a matching symptom, let Steam finish the supported update. Retry the same session and controls before resetting graphics or profiles.",
     "meaning": "Record the RaceRoom version and whether the problem happens at the end of loading, during a multiplayer join, or with a wheel using a gamepad profile.",
     "checks": [
+      "Check current RaceRoom 0.9.9.38 / build 27115066 against regional-format startup crashes, low-memory or older-GPU UI fallback, competition loading, controller-profile and Fanatec cases. Apply the supported Steam update and retest the same scenario.",
+      "Versions 0.9.9.34 and later can rebuild a corrupt shader cache or retry shader work internally. A single failure line does not prove the game failed to recover; preserve the current log before considering a reset.",
       "Record the client version and whether the crash occurs at the end of loading or only when joining multiplayer. For force feedback loss, note the wheelbase and whether the active profile was created for a gamepad.",
       "For newer regressions, match the symptom to the publisher notes: 0.9.9.24 addresses a cold-start Error 11001 and stale steering force; 0.9.9.27 addresses some USB-device Drive/Resume freezes; 0.9.9.28 addresses a resolution/window-mode crash with FXAA plus sharpening and some ISP connection limits.",
       "If the installed version predates the fix for the matching symptom, allow Steam to finish updating before testing again.",
@@ -1628,5 +1654,23 @@
       "ac-controls-config"
     ],
     "description": "PitMedic can ask Steam to verify the original Assetto Corsa's installed files when its stock content needs checking."
+  },
+  "iracing-simhub-data-config": {
+    "modified": "2026-12-04",
+    "available_from": "1.0.0.15",
+    "user_requested": true,
+    "intro": "If iRacing runs but SimHub receives no live data, check whether the existing memory feed is disabled.",
+    "meaning": "PitMedic offers a one-key test after you try SimHub’s own game-configuration check. It does not install SimHub or change logging, encoding or force-feedback settings.",
+    "checks": [
+      "Close iRacing, its UI and updater.",
+      "In iRacing Repair Tools, select SimHub receives no iRacing live data and approve the edit.",
+      "The existing [Misc] irsdkEnableMem setting must be uniquely present as 0 or 1; a value already at 1 is unchanged."
+    ],
+    "result": "PitMedic verifies the file edit. Start the same practice session with SimHub and confirm live values. If it does not help, close iRacing and use Restore last backup.",
+    "limits": "Only irsdkEnableMem changes. Missing/duplicate sections, unsupported values, unknown encoding, file changes and links stop the edit. File readback does not prove telemetry works; a live SimHub session still needs testing.",
+    "related": [
+      "iracing-ui-safe",
+      "iracing-ui-cache"
+    ]
   }
 }

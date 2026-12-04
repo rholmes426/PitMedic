@@ -13,6 +13,7 @@ public static class ElevatedRepairPolicy
         "lmu-shader-cache",
         "lmu-reset-dx11-config",
         "lmu-disable-plugins",
+        "lmu-disable-plugins-restore",
         "lmu-reinstall-eac",
         "lmu-quarantine-reshade",
 
@@ -27,6 +28,7 @@ public static class ElevatedRepairPolicy
         // iRacing installation files, service helpers, and Windows repair tools.
         "iracing-helper-service",
         "iracing-ui-cache",
+        "iracing-ui-cache-restore",
         "iracing-eac-reinstall",
         "iracing-update-reset",
         "iracing-updater-autoinstall",

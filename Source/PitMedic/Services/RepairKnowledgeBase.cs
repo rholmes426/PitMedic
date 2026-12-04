@@ -17,6 +17,20 @@ public static class RepairKnowledgeBase
     {
         new KnowledgeEntry
         {
+            Id = "iracing-simhub-data-config",
+            Game = "iRacing",
+            Issue = "SimHub receives no iRacing shared-memory data",
+            Detection = "The user selects the missing SimHub data symptom after checking SimHub configuration. An unrelated crash does not select this action.",
+            RepairStrategy = "With approval and iRacing, UI and updates closed, change only the existing irsdkEnableMem value from 0 to 1 under [Misc] in app.ini. Preserve encoding, comments, logging rate and UTF-8 preferences. Verify the setting and provide Restore. Retest a practice session with SimHub; file readback alone does not establish live telemetry.",
+            Safety = "Ask first / one-key configuration test / retained backup and Restore",
+            Signatures = Array.Empty<string>(),
+            References = new[]
+            {
+                Ref("SimHub game configuration", "SimHub developer", "https://github.com/SHWotever/SimHub/wiki/SimHub-Basics----Games-config-and-troubleshooting", "The developer documents memory telemetry in [Misc]. PitMedic changes only irsdkEnableMem and does not bundle the separate logging-rate or encoding choices.")
+            }
+        },
+        new KnowledgeEntry
+        {
             Id = "windows-integrity-check",
             Game = "Windows",
             IsGuidanceOnly = true,
@@ -318,9 +332,9 @@ public static class RepairKnowledgeBase
             Id = "lmu-plugin-conflict",
             Game = "Le Mans Ultimate",
             Issue = "Third-party plugin conflict",
-            Detection = "Crash occurs with plugin-related trace evidence or after enabling a known plugin; no stronger hardware/content fault is present.",
-            RepairStrategy = "Back up CustomPluginVariables.JSON and temporarily disable plugin entries, then retest.",
-            Safety = "Reversible / one-click",
+            Detection = "Current plugin-specific failure evidence, or an explicit plugin-isolation request. An ordinary plugin name alone is insufficient.",
+            RepairStrategy = "In PitMedic 1.0.0.15, approval-gated isolation backs up CustomPluginVariables.JSON, changes only immediate numeric enabled switches on top-level DLL entries from 1 to 0, and verifies the result. The intentional leading space is preserved; nested options and already-disabled entries stay unchanged. Restore preserves newer settings before recovering the original.",
+            Safety = "Ask first / overlays and telemetry temporarily stop / verified backup and Restore",
             Signatures = new[] { "CustomPluginVariables", "plugin" },
             References = new[]
             {
@@ -433,9 +447,9 @@ public static class RepairKnowledgeBase
             Id = "iracing-ui-cache",
             Game = "iRacing",
             Issue = "iRacing UI black/white screen, frozen UI, or stale Electron cache",
-            Detection = "UI process remains alive but fails to render/respond; logs point to Electron/UI state rather than simulator crash.",
-            RepairStrategy = "Back up metadata if useful, close the UI, clear %APPDATA%\\iracing-electron, then relaunch.",
-            Safety = "Automatic/reversible enough for cache data; short",
+            Detection = "A blank or frozen iRacing UI with matching UI evidence, or its explicit Repair Tools symptom.",
+            RepairStrategy = "In PitMedic 1.0.0.15, close the simulator, UI and updater; approve a bounded, current-user iracing-electron cache backup/reset and Helper Service restart. Restore preserves regenerated state. Open the UI again and retest the same screen.",
+            Safety = "Ask first / may sign out / bounded cache backup and Restore",
             // The logger/process name alone is not evidence of a UI failure.
             Signatures = new[] { "white screen", "black screen", "UI cache" },
             References = new[]
@@ -449,9 +463,9 @@ public static class RepairKnowledgeBase
             Id = "iracing-ui-safe",
             Game = "iRacing",
             Issue = "iRacing UI stuck on Welcome to iRacing",
-            Detection = "UI startup stuck/crashing with the supported UISafe setting present in app.ini.",
-            RepairStrategy = "Back up app.ini and change UISafe from 1 to 0, then relaunch; restore if ineffective.",
-            Safety = "Reversible / short",
+            Detection = "The exact Welcome-screen symptom with an existing unambiguous UISafe setting, or the corresponding Repair Tools request.",
+            RepairStrategy = "In PitMedic 1.0.0.15, with the UI, simulator and updater closed and approval granted, change only the existing UISafe value from 1 to 0 under [Graphics DX11] in app.ini. Preserve encoding, comments and other sections, verify the edit and offer Restore.",
+            Safety = "Ask first / one existing setting / retained backup and Restore",
             Signatures = new[] { "Welcome to iRacing", "UISafe" },
             References = new[]
             {
@@ -550,7 +564,7 @@ public static class RepairKnowledgeBase
             Game = "iRacing",
             Issue = "Loading Error 49 / 61 / 62 / 72 and damaged track content",
             Detection = "iRacing reports a numbered track loading error or a track-specific content failure during sim launch.",
-            RepairStrategy = "Back up and reset track index metadata. For Steam Error 49, start Steam validation; for direct installs, launch iRacingUpdater. A future targeted-car/track parser can narrow deletion to the exact folder when the error provides it.",
+            RepairStrategy = "In PitMedic 1.0.0.15, exact Loading Error 49 on a verified Steam install starts approval-gated Steam verification first and preserves every track folder and metadata file. Wait for downloads and retry the same track. Persistent cases need a separate, track-specific diagnosis. Other exact content errors retain their scoped repair paths.",
             Safety = "Reversible; Steam validation may require approval because it can exceed two minutes",
             Signatures = new[] { "Loading Error 49", "Loading Error 61", "Loading Error 62", "Loading Error 72", "tracks.dat", "version.txt" },
             References = new[]
@@ -668,9 +682,9 @@ public static class RepairKnowledgeBase
             Id = "iracing-renderer-config",
             Game = "iRacing",
             Issue = "Graphics configuration / renderer settings corruption",
-            Detection = "Graphics Config crashes or rendererDX11 settings are implicated without stronger GPU driver evidence.",
-            RepairStrategy = "If the crash occurs when minimizing or using replay controls, check the installed iRacing version first: 2026.09.11.01 fixes these cases. The 2026.09.09.01 release also fixes AI server-transition and Porsche Mission R fuel-related crashes. Unknown versions or unmatched symptoms do not establish the cause. Back up rendererDX11*.ini, regenerate graphics config, then compare/restore user monitor settings if needed.",
-            Safety = "Reversible / one-click",
+            Detection = "A current failing line names exactly one Monitor, OpenXR, OpenVR or Oculus renderer INI, or the user explicitly chooses that mode in Repair Tools.",
+            RepairStrategy = "In PitMedic 1.0.0.15, preserve and regenerate only the selected rendererDX11Monitor.ini, rendererDX11OpenXR.ini, rendererDX11OpenVR.ini or rendererDX11Oculus.ini. Unknown or ambiguous modes do not select a reset. Other modes, the legacy rendererDX11.ini and wildcard-matching user copies are preserved; Restore is available.",
+            Safety = "Ask first / selected mode preferences may reset / verified backup and Restore",
             Signatures = new[] { "rendererDX11", "Graphics Config" },
             References = new[]
             {
@@ -685,9 +699,9 @@ public static class RepairKnowledgeBase
             Id = "ace-video-settings",
             Game = "Assetto Corsa EVO",
             Issue = "Broken video settings / graphics startup state",
-            Detection = "Assetto Corsa EVO exits during startup or logs point to video/graphics initialization. A Video.videosettings file exists in the ACE user-data folder.",
-            RepairStrategy = "Back up and remove only Video.videosettings so the simulator can regenerate graphics settings without wiping controls and other user data.",
-            Safety = "Automatic / reversible / one-click",
+            Detection = "A current video-settings or graphics initialization failure names desktop or VR settings, or the user selects the matching display symptom. Generic crashes do not select a settings reset.",
+            RepairStrategy = "In PitMedic 1.0.0.15, with EVO closed and approval granted, back up and regenerate only the selected video.videosettings or vr.videosettings in the active Windows Saved Games ACE folder for EVO 0.5.2 and later. Preserve the other mode, controls, setups and historical Documents files. Verify the file operation and provide Restore; retest in the same mode/headset.",
+            Safety = "Ask first / selected display preferences may reset / retained backup and Restore",
             Signatures = new[] { "Video.videosettings", "video settings", "graphics startup" },
             References = new[]
             {
@@ -729,8 +743,8 @@ public static class RepairKnowledgeBase
             Id = "raceroom-browser-cache",
             Game = "RaceRoom Racing Experience",
             Issue = "Browser cache / Error 503 / UI loading problem",
-            Detection = "RaceRoom reports Error 503, CEF/browser loading errors, or the browser UI fails while the game process remains otherwise functional.",
-            RepairStrategy = "Back up and clear BrowserData cache/state so RaceRoom can rebuild its embedded browser data.",
+            Detection = "Independent local BrowserData or CEF-cache corruption/open/read/write failure evidence. A plain HTTP 503, a CEF prefix or a routine BrowserData startup line does not establish local cache damage.",
+            RepairStrategy = "In PitMedic 1.0.0.15, HTTP 503 remains a service-unavailable finding with retry/status guidance. Preserve and reset local BrowserData only when separate local cache failure evidence qualifies the existing recovery. A local reset cannot repair an unavailable remote service.",
             Safety = "Automatic / reversible / one-click",
             Signatures = new[] { "503", "BrowserData", "CEF", "browser cache" },
             References = new[]
@@ -744,7 +758,7 @@ public static class RepairKnowledgeBase
             Id = "raceroom-graphics-config",
             Game = "RaceRoom Racing Experience",
             Issue = "Broken graphics / resolution configuration",
-            Detection = "RaceRoom cannot display correctly, minimizes on launch, shows black output after a GPU/display change, or graphics_options.xml is implicated.",
+            Detection = "Current graphics/display-specific failure evidence is required. PitMedic 1.0.0.15 preserves generic application-crash findings without guessing a display-settings reset, including when old recommendations are reopened.",
             RepairStrategy = "Back up and remove UserData\\graphics_options.xml so RaceRoom creates a fresh display configuration.",
             Safety = "Automatic / reversible / one-click",
             Signatures = new[] { "graphics_options.xml", "resolution", "refresh rate", "black screen" },
@@ -803,7 +817,7 @@ public static class RepairKnowledgeBase
             Id = "acc-game-user-settings",
             Game = "Assetto Corsa Competizione",
             Issue = "Broken display or startup settings",
-            Detection = "ACC log evidence names GameUserSettings.ini, resolution, or fullscreen configuration near a startup/display failure.",
+            Detection = "Current graphics/display-specific failure evidence is required. PitMedic 1.0.0.15 preserves generic application-crash findings without guessing a display-settings reset, including when old recommendations are reopened.",
             RepairStrategy = "Back up and remove only GameUserSettings.ini so ACC can regenerate clean display and startup settings.",
             Safety = "Automatic / reversible / one-click",
             Signatures = new[] { "GameUserSettings.ini", "resolution", "fullscreen" },
@@ -916,7 +930,7 @@ public static class RepairKnowledgeBase
             Id = "ams2-graphics-config",
             Game = "Automobilista 2",
             Issue = "Broken graphics or display configuration",
-            Detection = "AMS2 evidence identifies graphicsconfigdx11.xml near a display, startup, or settings failure.",
+            Detection = "Current graphics/display-specific failure evidence is required. PitMedic 1.0.0.15 preserves generic application-crash findings without guessing a display-settings reset, including when old recommendations are reopened.",
             RepairStrategy = "For weather-transition hitches, check the installed version first: Reiza shipped weather-slot CPU improvements in 1.6.9.95 on September 12, 2026. If running an older build, review the supported update before resetting settings. A hitch alone does not prove configuration damage. For an evidenced configuration failure, preserve graphicsconfigdx11.xml and remove the active copy so AMS2 can regenerate clean display settings.",
             Safety = "Automatic / reversible / one-click",
             Signatures = new[] { "graphicsconfigdx11.xml", "graphics configuration", "display settings" },
@@ -1174,14 +1188,14 @@ public static class RepairKnowledgeBase
             "lmu-sync-windows-time" => "lmu-online-clock-eac",
             "lmu-close-overlay-tools" => "lmu-overlay-conflict",
             "lmu-close-ghub" => "lmu-ghub-conflict",
-            "iracing-renderer-reset" => "iracing-renderer-config",
+            "iracing-renderer-reset" or "iracing-renderer-monitor" or "iracing-renderer-openxr" or "iracing-renderer-openvr" or "iracing-renderer-oculus" => "iracing-renderer-config",
             "iracing-eac-reinstall" => "iracing-eac-error73",
             "iracing-update-reset" => "iracing-update-verification",
             "iracing-error77-verify" => "iracing-track-loading-errors",
             "iracing-error77-content-reacquire" => "iracing-track-loading-errors",
             "iracing-track-index-reset" => "iracing-track-loading-errors",
             "iracing-car-index-reset" => "iracing-car-loading-errors",
-            "iracing-steam-track-repair" => "iracing-track-loading-errors",
+            "iracing-steam-track-repair" or "iracing-error49-verify" => "iracing-track-loading-errors",
             "iracing-release-content-lock" => "iracing-content-file-locked",
             "iracing-release-file-privileges" => "iracing-missing-file-privileges",
             "iracing-trueforce-disable" => "iracing-trueforce-stale-state",
@@ -1192,7 +1206,7 @@ public static class RepairKnowledgeBase
             "iracing-updater-autoinstall" => "iracing-updater-autoinstall",
             "iracing-run-updater" => "iracing-digital-signature",
             "iracing-windows-integrity" => "iracing-windows-integrity",
-            "ace-video-settings-reset" => "ace-video-settings",
+            "ace-video-settings-reset" or "ace-vr-video-settings" => "ace-video-settings",
             "ace-profile-reset" => "ace-user-profile",
             "ace-steam-verify" => "ace-steam-content",
             "raceroom-browser-reset" => "raceroom-browser-cache",

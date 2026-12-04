@@ -25,6 +25,7 @@ public static class CompanionSoftwareKnowledgeBase
             Official("Fanatec app telemetry no longer working", "Fanatec Support", "https://help.fanatec.com/hc/en-us/articles/47862678424593-The-game-telemetry-function-of-the-Fanatec-app-is-no-longer-working",
                 "Fanatec documents restarting the app as the first recovery when its telemetry feed stops or the app crashes."),
             Official("Fanatec App and legacy downloads", "Fanatec Support", "https://www.fanatec.com/ca/en/s/download-apps-driver", "Official compatibility guidance distinguishes the Fanatec App from legacy Driver/Control Panel and FanaLab."),
+            Official("Fanatec App 1.7.2.3 release notes", "Fanatec Support", "https://help.fanatec.com/hc/en-us/articles/53158250413841-Fanatec-App-v-1-7-2-3-Release-Notes", "November 18 vendor update includes GT DD Extreme QR loss in the Tuning Menu and specific base/wheel fixes. Match hardware and compatibility; firmware remains manual."),
             Official("Fanatec App 1.7.1.4 release notes", "Fanatec Support", "https://help.fanatec.com/hc/en-us/articles/52640801907473-Fanatec-App-v1-7-1-4-Release-Notes", "App-only update for lost force feedback in some games, missing game profiles and certain settings reverting after an update."),
             Official("Fanatec App 1.5.4.2 release notes", "Fanatec Support", "https://help.fanatec.com/hc/en-us/articles/50512683066513-Fanatec-App-v1-5-4-2-Release-Notes", "Current official record includes the 1.5.4.1 CSL DD / GT DD Pro oscillation fix. Driver and firmware changes remain manual."),
             Official("Fanatec App 1.5.4.1 hotfix", "Fanatec Team", "https://forum.fanatec.com/topic/20482-fanatec-app-v1541-hotfix/", "Official CSL DD and GT DD Pro fix for oscillation after returning from menus in RaceRoom and other named titles. Hardware updates remain manual.")
@@ -41,12 +42,13 @@ public static class CompanionSoftwareKnowledgeBase
         CompanionSoftwareKind.SimagicSimProManager => new[]
         {
             Official("SIMAGIC software download center", "SIMAGIC", "https://simagic.com/pages/download-center",
-                "3.2.3 addresses launch failures and broken reinstall shortcuts; 3.2.2 addresses repeated Windows app-failure reports and shutdown prompts; historical 3.0.3 addresses EVO startup conflicts. Check generation and hardware; all vendor updates remain manual."),
+                "3.2.6 documents GT Neo reconnection after a PC restart, telemetry compatibility and an EVO Pro torque correction. Match hardware and firmware; PitMedic process recovery does not apply vendor updates. 3.2.3 addresses launch failures and broken reinstall shortcuts; 3.2.2 addresses repeated Windows app-failure reports and shutdown prompts; historical 3.0.3 addresses EVO startup conflicts. Check generation and hardware; all vendor updates remain manual."),
             Community("SimPro Manager suddenly turning off", "SIMAGIC Community", "https://www.reddit.com/r/Simagic/comments/1qgzd6o/simpro_manager_suddenly_turning_off_and_not/",
                 "Users repeatedly report a hidden/stale SimPro process preventing relaunch; closing the stale process restores the app.")
         },
         CompanionSoftwareKind.AsetekRaceHub => new[]
         {
+            Official("RaceHub 4.5.2 release notes", "Asetek Racing", "https://www.asetek.com/simsports/racehub/", "Initium maximum brake-input and sequential-mode mis-shift fixes. Match the installed hardware and update manually; this is distinct from process recovery."),
             Official("RaceHub 4.5.1 release notes", "Asetek Racing", "https://www.asetek.com/simsports/wp-content/uploads/2026/09/Release-Note-for-RaceHub-version-4.5.1.pdf", "Version-specific rotary-input, LMU TC/ABS and EVO display fixes; update and retest manually."),
             Official("RaceHub troubleshooting", "Asetek Racing", "https://www.asetek.com/simsports/knowledge-base/troubleshooting/",
                 "Asetek lists restarting RaceHub and updating it as the first software-side recovery steps."),
@@ -55,6 +57,7 @@ public static class CompanionSoftwareKnowledgeBase
         },
         CompanionSoftwareKind.VrsDirectForce => new[]
         {
+            Official("VRS utility visibility troubleshooting", "Virtual Racing School", "https://storage.googleapis.com/vrs-media/assets/files/VRS-DirectForce-Config-Tool-Troubleshooting.pdf", "The original utility may remain in the tray after its splash when start-minimized and minimize-to-tray are enabled. Check and double-click the tray icon before diagnosing a crash."),
             Official("VRS DirectForce Pro", "Virtual Racing School", "https://vrs.racing/hardware",
                 "VRS provides the supported DirectForce configuration software and current hardware guidance.")
         },

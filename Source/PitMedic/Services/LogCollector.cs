@@ -160,7 +160,7 @@ public sealed class LogCollector
                     foreach (var relative in LmuLogEvidenceParser.ExtractAffectedInstalledContent(text))
                         affectedContent.Add(relative);
 
-                DetectRepairSignatures(game, text, repairSignatures);
+                DetectRepairSignatures(game, text, repairSignatures, hints);
 
                 if (game.Kind == GameKind.LeMansUltimate
                     && Path.GetFileName(file).StartsWith("trace", StringComparison.OrdinalIgnoreCase))
@@ -226,7 +226,24 @@ public sealed class LogCollector
         return ExitLogEvidencePolicy.Normalize(game.Kind, collected);
     }
 
-    private static void DetectRepairSignatures(GameDefinition game, string text, ISet<string> signatures)
+    internal static void DetectRepairSignatures(GameDefinition game, string text, ISet<string> signatures, ICollection<string> hints)
+    {
+        foreach (var line in text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (game.Kind == GameKind.RaceRoom && hints.Count < 12)
+            {
+                if (RepairEvidencePolicy.RaceRoomLocalCacheFailure(line)) hints.Add("RaceRoom local cache failure: " + line[..Math.Min(512, line.Length)]);
+                else if (RepairEvidencePolicy.IsServiceUnavailable(line))
+                {
+                    signatures.Add("raceroom-service-unavailable");
+                    hints.Add("RaceRoom service unavailable: " + line[..Math.Min(512, line.Length)]);
+                }
+            }
+            DetectRepairSignaturesForLine(game, line, signatures);
+        }
+    }
+
+    private static void DetectRepairSignaturesForLine(GameDefinition game, string text, ISet<string> signatures)
     {
         foreach (var rawLine in text.Split(new[] { "\r\n", "\n", "\r" }, StringSplitOptions.RemoveEmptyEntries))
             DetectRepairSignatureLine(game, rawLine.Trim().ToLowerInvariant(), signatures);
@@ -255,7 +272,8 @@ public sealed class LogCollector
         }
         else if (game.Kind == GameKind.AssettoCorsaEvo)
         {
-            if ((lower.Contains("video.videosettings") || lower.Contains("video") || lower.Contains("graphics")) && IsFailureText(lower))
+            if (lower.Contains("vr.videosettings") && IsFailureText(lower)) signatures.Add("ace-vr-video-settings");
+            if (!lower.Contains("vr.videosettings") && (lower.Contains("video.videosettings") || lower.Contains("video") || lower.Contains("graphics")) && IsFailureText(lower))
                 signatures.Add("ace-video-settings");
             if ((lower.Contains("file") && (lower.Contains("missing") || lower.Contains("corrupt") || lower.Contains("failed to load")))
                 || lower.Contains("content error"))
@@ -265,7 +283,7 @@ public sealed class LogCollector
         }
         else if (game.Kind == GameKind.RaceRoom)
         {
-            if (IsHttp503Failure(lower) || ((lower.Contains("browserdata") || lower.Contains("cef")) && IsFailureText(lower)))
+            if (RepairEvidencePolicy.RaceRoomLocalCacheFailure(lower))
                 signatures.Add("raceroom-browser-cache");
             if ((lower.Contains("shadercache") || lower.Contains("shader")) && IsFailureText(lower))
                 signatures.Add("raceroom-shader-cache");

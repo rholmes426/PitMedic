@@ -580,9 +580,9 @@
       "displayKind": "Simulator repair",
       "product": "Le Mans Ultimate",
       "issue": "Third-party plugin conflict",
-      "detection": "Crash occurs with plugin-related trace evidence or after enabling a known plugin; no stronger hardware/content fault is present.",
-      "repair": "Back up CustomPluginVariables.JSON and temporarily disable plugin entries, then retest.",
-      "safety": "Reversible / one-click",
+      "detection": "Current plugin-specific failure evidence, or an explicit plugin-isolation request. An ordinary plugin name alone is insufficient.",
+      "repair": "In PitMedic 1.0.0.15, approval-gated isolation backs up CustomPluginVariables.JSON, changes only immediate numeric enabled switches on top-level DLL entries from 1 to 0, and verifies the result. The intentional leading space is preserved; nested options and already-disabled entries stay unchanged. Restore preserves newer settings before recovering the original.",
+      "safety": "Ask first / overlays and telemetry temporarily stop / verified backup and Restore",
       "signatures": [
         "CustomPluginVariables",
         "plugin"
@@ -818,9 +818,9 @@
       "displayKind": "Simulator repair",
       "product": "iRacing",
       "issue": "iRacing UI black/white screen, frozen UI, or stale Electron cache",
-      "detection": "UI process remains alive but fails to render/respond; logs point to Electron/UI state rather than simulator crash.",
-      "repair": "Back up metadata if useful, close the UI, clear %APPDATA%\\iracing-electron, then relaunch.",
-      "safety": "Automatic/reversible enough for cache data; short",
+      "detection": "A blank or frozen iRacing UI with matching UI evidence, or its explicit Repair Tools symptom.",
+      "repair": "In PitMedic 1.0.0.15, close the simulator, UI and updater; approve a bounded, current-user iracing-electron cache backup/reset and Helper Service restart. Restore preserves regenerated state. Open the UI again and retest the same screen.",
+      "safety": "Ask first / may sign out / bounded cache backup and Restore",
       "signatures": [
         "white screen",
         "black screen",
@@ -852,9 +852,9 @@
       "displayKind": "Simulator repair",
       "product": "iRacing",
       "issue": "iRacing UI stuck on Welcome to iRacing",
-      "detection": "UI startup stuck/crashing with the supported UISafe setting present in app.ini.",
-      "repair": "Back up app.ini and change UISafe from 1 to 0, then relaunch; restore if ineffective.",
-      "safety": "Reversible / short",
+      "detection": "The exact Welcome-screen symptom with an existing unambiguous UISafe setting, or the corresponding Repair Tools request.",
+      "repair": "In PitMedic 1.0.0.15, with the UI, simulator and updater closed and approval granted, change only the existing UISafe value from 1 to 0 under [Graphics DX11] in app.ini. Preserve encoding, comments and other sections, verify the edit and offer Restore.",
+      "safety": "Ask first / one existing setting / retained backup and Restore",
       "signatures": [
         "Welcome to iRacing",
         "UISafe"
@@ -1047,7 +1047,7 @@
       "product": "iRacing",
       "issue": "Loading Error 49 / 61 / 62 / 72 and damaged track content",
       "detection": "iRacing reports a numbered track loading error or a track-specific content failure during sim launch.",
-      "repair": "Back up and reset track index metadata. For Steam Error 49, start Steam validation; for direct installs, launch iRacingUpdater. A future targeted-car/track parser can narrow deletion to the exact folder when the error provides it.",
+      "repair": "In PitMedic 1.0.0.15, exact Loading Error 49 on a verified Steam install starts approval-gated Steam verification first and preserves every track folder and metadata file. Wait for downloads and retry the same track. Persistent cases need a separate, track-specific diagnosis. Other exact content errors retain their scoped repair paths.",
       "safety": "Reversible; Steam validation may require approval because it can exceed two minutes",
       "signatures": [
         "Loading Error 49",
@@ -1308,9 +1308,9 @@
       "displayKind": "Simulator repair",
       "product": "iRacing",
       "issue": "Graphics configuration / renderer settings corruption",
-      "detection": "Graphics Config crashes or rendererDX11 settings are implicated without stronger GPU driver evidence.",
-      "repair": "If the crash occurs when minimizing or using replay controls, check the installed iRacing version first: 2026.09.11.01 fixes these cases. The 2026.09.09.01 release also fixes AI server-transition and Porsche Mission R fuel-related crashes. Unknown versions or unmatched symptoms do not establish the cause. Back up rendererDX11*.ini, regenerate graphics config, then compare/restore user monitor settings if needed.",
-      "safety": "Reversible / one-click",
+      "detection": "A current failing line names exactly one Monitor, OpenXR, OpenVR or Oculus renderer INI, or the user explicitly chooses that mode in Repair Tools.",
+      "repair": "In PitMedic 1.0.0.15, preserve and regenerate only the selected rendererDX11Monitor.ini, rendererDX11OpenXR.ini, rendererDX11OpenVR.ini or rendererDX11Oculus.ini. Unknown or ambiguous modes do not select a reset. Other modes, the legacy rendererDX11.ini and wildcard-matching user copies are preserved; Restore is available.",
+      "safety": "Ask first / selected mode preferences may reset / verified backup and Restore",
       "signatures": [
         "rendererDX11",
         "Graphics Config"
@@ -1355,9 +1355,9 @@
       "displayKind": "Simulator repair",
       "product": "Assetto Corsa EVO",
       "issue": "Broken video settings / graphics startup state",
-      "detection": "Assetto Corsa EVO exits during startup or logs point to video/graphics initialization. A Video.videosettings file exists in the ACE user-data folder.",
-      "repair": "Back up and remove only Video.videosettings so the simulator can regenerate graphics settings without wiping controls and other user data.",
-      "safety": "Automatic / reversible / one-click",
+      "detection": "A current video-settings or graphics initialization failure names desktop or VR settings, or the user selects the matching display symptom. Generic crashes do not select a settings reset.",
+      "repair": "In PitMedic 1.0.0.15, with EVO closed and approval granted, back up and regenerate only the selected video.videosettings or vr.videosettings in the active Windows Saved Games ACE folder for EVO 0.5.2 and later. Preserve the other mode, controls, setups and historical Documents files. Verify the file operation and provide Restore; retest in the same mode/headset.",
+      "safety": "Ask first / selected display preferences may reset / retained backup and Restore",
       "signatures": [
         "Video.videosettings",
         "video settings",
@@ -1451,8 +1451,8 @@
       "displayKind": "Simulator repair",
       "product": "RaceRoom Racing Experience",
       "issue": "Browser cache / Error 503 / UI loading problem",
-      "detection": "RaceRoom reports Error 503, CEF/browser loading errors, or the browser UI fails while the game process remains otherwise functional.",
-      "repair": "Back up and clear BrowserData cache/state so RaceRoom can rebuild its embedded browser data.",
+      "detection": "Independent local BrowserData or CEF-cache corruption/open/read/write failure evidence. A plain HTTP 503, a CEF prefix or a routine BrowserData startup line does not establish local cache damage.",
+      "repair": "In PitMedic 1.0.0.15, HTTP 503 remains a service-unavailable finding with retry/status guidance. Preserve and reset local BrowserData only when separate local cache failure evidence qualifies the existing recovery. A local reset cannot repair an unavailable remote service.",
       "safety": "Automatic / reversible / one-click",
       "signatures": [
         "503",
@@ -1486,7 +1486,7 @@
       "displayKind": "Simulator repair",
       "product": "RaceRoom Racing Experience",
       "issue": "Broken graphics / resolution configuration",
-      "detection": "RaceRoom cannot display correctly, minimizes on launch, shows black output after a GPU/display change, or graphics_options.xml is implicated.",
+      "detection": "Current graphics/display-specific failure evidence is required. PitMedic 1.0.0.15 preserves generic application-crash findings without guessing a display-settings reset, including when old recommendations are reopened.",
       "repair": "Back up and remove UserData\\graphics_options.xml so RaceRoom creates a fresh display configuration.",
       "safety": "Automatic / reversible / one-click",
       "signatures": [
@@ -1616,7 +1616,7 @@
       "displayKind": "Simulator repair",
       "product": "Assetto Corsa Competizione",
       "issue": "Broken display or startup settings",
-      "detection": "ACC log evidence names GameUserSettings.ini, resolution, or fullscreen configuration near a startup/display failure.",
+      "detection": "Current graphics/display-specific failure evidence is required. PitMedic 1.0.0.15 preserves generic application-crash findings without guessing a display-settings reset, including when old recommendations are reopened.",
       "repair": "Back up and remove only GameUserSettings.ini so ACC can regenerate clean display and startup settings.",
       "safety": "Automatic / reversible / one-click",
       "signatures": [
@@ -1842,7 +1842,7 @@
       "displayKind": "Simulator repair",
       "product": "Automobilista 2",
       "issue": "Broken graphics or display configuration",
-      "detection": "AMS2 evidence identifies graphicsconfigdx11.xml near a display, startup, or settings failure.",
+      "detection": "Current graphics/display-specific failure evidence is required. PitMedic 1.0.0.15 preserves generic application-crash findings without guessing a display-settings reset, including when old recommendations are reopened.",
       "repair": "For weather-transition hitches, check the installed version first: Reiza shipped weather-slot CPU improvements in 1.6.9.95 on September 12, 2026. If running an older build, review the supported update before resetting settings. A hitch alone does not prove configuration damage. For an evidenced configuration failure, preserve graphicsconfigdx11.xml and remove the active copy so AMS2 can regenerate clean display settings.",
       "safety": "Automatic / reversible / one-click",
       "signatures": [
@@ -2415,6 +2415,13 @@
           "official": true
         },
         {
+          "title": "Fanatec App 1.7.2.3 release notes",
+          "source": "Fanatec Support",
+          "url": "https://help.fanatec.com/hc/en-us/articles/53158250413841-Fanatec-App-v-1-7-2-3-Release-Notes",
+          "note": "November 18 vendor update includes GT DD Extreme QR loss in the Tuning Menu and specific base/wheel fixes. Match hardware and compatibility; firmware remains manual.",
+          "official": true
+        },
+        {
           "title": "Fanatec App 1.7.1.4 release notes",
           "source": "Fanatec Support",
           "url": "https://help.fanatec.com/hc/en-us/articles/52640801907473-Fanatec-App-v1-7-1-4-Release-Notes",
@@ -2505,7 +2512,7 @@
           "title": "SIMAGIC software download center",
           "source": "SIMAGIC",
           "url": "https://simagic.com/pages/download-center",
-          "note": "3.2.3 addresses launch failures and broken reinstall shortcuts; 3.2.2 addresses repeated Windows app-failure reports and shutdown prompts; historical 3.0.3 addresses EVO startup conflicts. Check generation and hardware; all vendor updates remain manual.",
+          "note": "3.2.6 documents GT Neo reconnection after a PC restart, telemetry compatibility and an EVO Pro torque correction. Match hardware and firmware; PitMedic process recovery does not apply vendor updates. 3.2.3 addresses launch failures and broken reinstall shortcuts; 3.2.2 addresses repeated Windows app-failure reports and shutdown prompts; historical 3.0.3 addresses EVO startup conflicts. Check generation and hardware; all vendor updates remain manual.",
           "official": true
         },
         {
@@ -2537,6 +2544,13 @@
         "Verify that RaceHub remains running"
       ],
       "references": [
+        {
+          "title": "RaceHub 4.5.2 release notes",
+          "source": "Asetek Racing",
+          "url": "https://www.asetek.com/simsports/racehub/",
+          "note": "Initium maximum brake-input and sequential-mode mis-shift fixes. Match the installed hardware and update manually; this is distinct from process recovery.",
+          "official": true
+        },
         {
           "title": "RaceHub 4.5.1 release notes",
           "source": "Asetek Racing",
@@ -2580,6 +2594,13 @@
         "Verify that the VRS app remains running"
       ],
       "references": [
+        {
+          "title": "VRS utility visibility troubleshooting",
+          "source": "Virtual Racing School",
+          "url": "https://storage.googleapis.com/vrs-media/assets/files/VRS-DirectForce-Config-Tool-Troubleshooting.pdf",
+          "note": "The original utility may remain in the tray after its splash when start-minimized and minimize-to-tray are enabled. Check and double-click the tray icon before diagnosing a crash.",
+          "official": true
+        },
         {
           "title": "VRS DirectForce Pro",
           "source": "Virtual Racing School",

@@ -14,6 +14,8 @@ public static class RepairCapabilityCatalog
         new RepairCapability("lmu-controller-config", "Targeted controller recovery with Restore", "Le Mans Ultimate", "Configuration"),
         new RepairCapability("iracing-socket-connection", "Socket connection error repair with Restore", "iRacing", "Configuration"),
         new RepairCapability("iracing-spotter-loading-error-63", "Error 63 spotter configuration recovery with Restore", "iRacing", "Configuration"),
+        new RepairCapability("iracing-simhub-data-config", "Enable existing iRacing memory feed with Restore", "iRacing", "Configuration"),
+        new RepairCapability("ace-vr-video-settings", "Separate EVO VR display recovery with Restore", "Assetto Corsa EVO", "Configuration"),
         // Le Mans Ultimate
         new RepairCapability("lmu-content", "Damaged track or vehicle content", "Le Mans Ultimate", "Game & Content"),
         new RepairCapability("lmu-shader", "Shader/cache corruption", "Le Mans Ultimate", "Configuration"),
@@ -50,7 +52,7 @@ public static class RepairCapabilityCatalog
         new RepairCapability("ace-content-capability", "Missing or damaged Steam game files", "Assetto Corsa EVO", "Game & Content"),
 
         // RaceRoom Racing Experience
-        new RepairCapability("raceroom-browser-capability", "Browser cache / Error 503 / UI loading problems", "RaceRoom", "Configuration"),
+        new RepairCapability("raceroom-browser-capability", "Evidence-qualified local browser-cache recovery", "RaceRoom", "Configuration"),
         new RepairCapability("raceroom-graphics-capability", "Broken graphics / resolution configuration", "RaceRoom", "Configuration"),
         new RepairCapability("raceroom-shader-capability", "Shader cache corruption", "RaceRoom", "Configuration"),
         new RepairCapability("raceroom-profile-capability", "Damaged RaceRoom user configuration", "RaceRoom", "Configuration"),
