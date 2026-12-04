@@ -7,6 +7,24 @@
 - Show CPU/GPU min, max, and sample average below the current graph, honoring Celsius/Fahrenheit and using valid samples inside its visible time range before downsampling. No new popups or uploads.
 - Refresh the matching Windows thermal and network guide wording when a supporting app update is published.
 
+## Full manual Scout review - December 3, 2026
+
+[Evidence, full product coverage, executable comparison and validation plans](Research/KnowledgeScoutReview-2026-12-03.md).
+This review adds no newly qualified automatic repair. It records one detection
+validation candidate and three guidance updates without changing app behavior or
+publishing Diagnostic Library pages.
+
+| Priority / ID | Work and next validation | Diagnostic Library deliverable / status |
+| --- | --- | --- |
+| Validation - KS-MAN-RR-SELF-RECOVERY | Capture a current RaceRoom 0.9.9.34+ log proving an initial shader-cache/compile failure, built-in rebuild/retry and successful continuation in the same launch. Only then suppress or resolve the redundant PitMedic cache finding; retain it for ambiguous, repeated or unrecovered failures. | Proposed updates to `raceroom-shader-cache` and `raceroom-loading-ffb-update-guidance`; no public change yet |
+| Guidance - KS-MAN-RR-09938 | Replace the queued 0.9.9.31-only note with current 0.9.9.38 guidance for regional-format loading, low-memory/older-GPU UI fallback, competition loading, controller profile and Fanatec cases. Keep the built-in shader recovery distinct from PitMedic's approval-gated cache reset. | Proposed updates to `raceroom-loading-ffb-update-guidance` and `raceroom-shader-cache` |
+| Guidance - KS-MAN-SIMPRO-326 | Match SIMAGIC SimPro 3.2.6 and the exact GT Neo restart, telemetry-compatibility or EVO Pro torque symptom. Keep device/firmware updates manual and distinct from process recovery. | Proposed update to `companion-simagic-clean-recovery` |
+| Guidance - KS-MAN-RACEHUB-452 | Match Asetek RaceHub 4.5.2 and affected hardware for Initium maximum-brake or sequential mis-shift fixes. Keep bootloader/firmware failures outside the queued exact Base Profiles recovery. | Proposed update to `companion-asetek-clean-recovery`; revalidates `KS-MAN-AS-RACEHUB-CACHE` |
+
+The best retained implementation batch remains `KS-MAN-IR-UI-REQUEST`,
+`KS-MAN-LMU-RACELAB-TELEMETRY`, `KS-MAN-AS-RACEHUB-CACHE` and
+`KS-MAN-IR-SIMHUB`. Each keeps its paired app and Diagnostic Library work.
+
 ## Signed 1.0.0.14 — November 27, 2026
 
 [Signed release](https://github.com/rholmes426/PitMedic/releases/tag/v1.0.0.14)
@@ -105,11 +123,12 @@ The implementation entry above records the first manual Windows tools. Real-hard
 | Repair - KS-MAN-LMU-RACELAB-TELEMETRY | Offer an explicit missing-data check for a confirmed Racelab installation. Back up LMU's plugin configuration and enable only the existing, disabled Racelab entry when the matching installed DLL is present. Test current on-track data and Restore. | Proposed `lmu-racelab-telemetry-config`, linked from `lmu-plugin-conflict` |
 | Access - KS-MAN-IR-UI-REQUEST | Expose existing UI-cache recovery and the exact Welcome-screen UISafe workaround separately. Verify updater guards, current-user targeting, consent, Restore and UI relaunch. | Proposed updates to `iracing-ui-cache` and `iracing-ui-safe` |
 | Validation - KS-MAN-RF2-CONTROLLER-JSON | Capture a current launch error naming malformed active `Controller.JSON`. Validate single-file regeneration, remapping and Restore before adding a repair option. | Proposed `rfactor2-controller-config` and a link from `rfactor2-trace-log` after validation |
-| Guidance - KS-MAN-RR-09931 | Add RaceRoom 0.9.9.31 VR/shader exit crashes and multiplayer return-to-menu checks. | Queued update to `raceroom-loading-ffb-update-guidance` |
 | Guidance - KS-MAN-FANATEC-1723 | Document the 1.7.2.3 preview fix for quick-release connection loss with the GT DD Extreme wheel in the Tuning Menu. | Queued update to `companion-fanatec-process-recovery` |
 
 The Asetek RaceHub profile proposal and existing iRacing/SimHub memory
 setting work retain their November 17 queue entries.
+`KS-MAN-RR-09931` is superseded by the current `KS-MAN-RR-09938` entry above;
+the 0.9.9.31 cases remain part of the same planned RaceRoom guide update.
 
 ## Manual Scout review - November 17, 2026
 
