@@ -337,7 +337,7 @@ finally
 }
 
 AssertTrue(
-    RepairKnowledgeBase.Entries.Count(entry => !entry.IsGuidanceOnly && entry.Game != WindowsRepairPolicy.Product) == 61,
+    RepairKnowledgeBase.Entries.Count(entry => !entry.IsGuidanceOnly && entry.Game != WindowsRepairPolicy.Product) == 62,
     "Every simulator repair implemented for this release must have a formal knowledge record.");
 AssertTrue(
     RepairKnowledgeBase.DiagnosticLibraryUrlForPlan("ams2-controller-reset")
