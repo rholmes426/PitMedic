@@ -274,5 +274,35 @@
     "status": "needs-evidence",
     "reviewedAt": "2026-11-18T05:32:05.579107Z",
     "note": "KS-MAN-AMS2-SHARED-MEMORY: vendor documents Project CARS 2 shared-memory mode. No proven stable configuration-write surface in this audit; keep automatic mutation pending format/current-build validation."
+  },
+  {
+    "url": "https://steamcommunity.com/app/211500/allnews/",
+    "status": "needs-evidence",
+    "reviewedAt": "2026-12-04T02:07:27Z",
+    "note": "KS-MAN-RR-SELF-RECOVERY: publisher documents built-in corrupt shader-cache rebuild and shader retry in 0.9.9.34, retained in current 0.9.9.38 history. Capture ordered same-launch failure/recovery/success logs before suppressing PitMedic repair. KS-MAN-RR-09938 guidance is queued for the existing RaceRoom update and shader guides."
+  },
+  {
+    "url": "https://simagic.com/pages/download-center",
+    "status": "queued",
+    "reviewedAt": "2026-12-04T02:07:27Z",
+    "note": "KS-MAN-SIMPRO-326: queue guidance for SimPro Manager 3.2.6 and exact GT Neo restart, telemetry compatibility or EVO Pro torque symptoms. Firmware/device updates remain manual and distinct from PitMedic process recovery."
+  },
+  {
+    "url": "https://www.asetek.com/simsports/racehub/",
+    "status": "queued",
+    "reviewedAt": "2026-12-04T02:07:27Z",
+    "note": "KS-MAN-RACEHUB-452: queue version/hardware guidance for RaceHub 4.5.2. Revalidates but does not replace KS-MAN-AS-RACEHUB-CACHE; bootloader, firmware and hardware failures stay excluded from profile recovery."
+  },
+  {
+    "url": "https://support.iracing.com/support/solutions/articles/31000133485-issues-updating-the-iracing-software-for-direct-iracing-accounts-",
+    "status": "no-change",
+    "reviewedAt": "2026-12-04T02:07:27Z",
+    "note": "November 5 updater advice to clear Downloads and version_system.txt overlaps the shipped backed-up iRacing update reset. No duplicate repair proposal."
+  },
+  {
+    "url": "https://lemansultimate.com/le-mans-ultimate-announces-final-us-track-dlc-together-with-new-racecontrol-gg/",
+    "status": "needs-evidence",
+    "reviewedAt": "2026-12-04T02:07:27Z",
+    "note": "V1.5 is scheduled for December 8, 2026. Record as a future watch item only; review public patch notes and actual outcomes after release rather than treating preview claims as current repair evidence."
   }
 ]
