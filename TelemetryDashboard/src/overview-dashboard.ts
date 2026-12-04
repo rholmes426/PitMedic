@@ -1,4 +1,5 @@
 import type { DownloadHistory } from "./download-history";
+import { appMetricUrl } from './app-metric-details';
 import { detailUrl, metricLink, webRange } from "./metric-details";
 import { downloadDescription, type GitHubDownloadData } from "./github-downloads";
 import type { SearchConsoleData } from "./search-console";
@@ -38,9 +39,9 @@ export function renderOverviewDashboard(
     </section>
 
     <section class="cards six" aria-label="Combined analytics totals">
-      ${metricCard("Active today", usage.today, "Opted-in · UTC · partial period", "/app")}
-      ${metricCard("Active this month", usage.thisMonth, "Opted-in · UTC · partial period", "/app")}
-      ${metricCard("GitHub downloads", downloads.available ? downloads.totalDownloads : "—", downloadDescription(downloads), "/app")}
+      ${metricCard("Active today", usage.today, "Opted-in · UTC · partial period", appMetricUrl('active',generatedAt))}
+      ${metricCard("Active this month", usage.thisMonth, "Opted-in · UTC · partial period", appMetricUrl('monthly',generatedAt))}
+      ${metricCard("GitHub downloads", downloads.available ? downloads.totalDownloads : "—", downloadDescription(downloads), appMetricUrl('github-total',generatedAt))}
       ${metricCard("Website views", website.thirtyDayPageViews, "Last 30 days", detailUrl("views",range.start,range.end))}
       ${metricCard("Google clicks", search.available ? search.clicks : "—", search.available ? googlePeriod : "Connection unavailable", detailUrl("google-clicks",search.periodStart,search.periodEnd))}
       ${metricCard("Google impressions", search.available ? search.impressions : "—", search.available ? googlePeriod : "Connection unavailable", detailUrl("google-impressions",search.periodStart,search.periodEnd))}
@@ -50,7 +51,7 @@ export function renderOverviewDashboard(
     <section class="overview-grid">
       <article class="panel overview-card">
         <div class="panel-head"><div><span class="eyebrow">APP</span><h2>Usage and distribution</h2></div><a class="panel-link" href="/app">Open app usage</a></div>
-        <div class="overview-stats"><div><span>30-day daily average</span><strong>${formatNumber(usage.thirtyDayAverage)}</strong></div><div><span>Active versions</span><strong>${formatNumber(usage.currentVersions)}</strong></div><div><span>Downloads today · observed</span><strong><a class="metric-link" href="/app#github-downloads">${todayDownloads == null ? "—" : formatNumber(todayDownloads)}</a></strong><small>UTC · partial day · hourly snapshots</small></div></div>
+        <div class="overview-stats"><div><span>30-day daily average</span><strong>${metricLink(usage.thirtyDayAverage,appMetricUrl('average',generatedAt))}</strong></div><div><span>Active versions</span><strong>${metricLink(usage.currentVersions,appMetricUrl('versions',generatedAt))}</strong></div><div><span>Downloads today · observed</span><strong>${metricLink(todayDownloads == null ? "—" : todayDownloads,appMetricUrl('github-daily',generatedAt))}</strong><small>UTC · partial day · hourly snapshots</small></div></div>
         <p>Review daily and monthly adoption, active versions, release channels, and installation types.</p>
       </article>
       <article class="panel overview-card">

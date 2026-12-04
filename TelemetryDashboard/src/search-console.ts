@@ -18,6 +18,7 @@ export type SearchTrendPoint = {
   date: string;
   clicks: number;
   impressions: number;
+  position?: number;
   status?: "final" | "preliminary" | "pending";
 };
 
@@ -150,7 +151,7 @@ export async function loadSearchConsoleData(
     for (let date = periodStart; date <= periodEnd; date = isoDay(addDays(new Date(`${date}T12:00:00Z`), 1))) {
       const row = dailyByDate.get(date);
       const finalized = firstIncompleteDate ? date < firstIncompleteDate : !!finalThrough && date <= finalThrough;
-      daily.push({ date, clicks: row?.clicks ?? 0, impressions: row?.impressions ?? 0,
+      daily.push({ date, clicks: row?.clicks ?? 0, impressions: row?.impressions ?? 0, position: row?.position ?? 0,
         status: finalized ? "final" : row ? "preliminary" : "pending" });
     }
     const totals = metricRows(totalsResponse.rows)[0];
