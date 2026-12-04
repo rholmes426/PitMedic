@@ -16,7 +16,7 @@
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
   <link rel="stylesheet" href="/styles.css?v=20261115-design" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Windows"}]},{"@type":"TechArticle","headline":"Windows: CPU thermal headroom exhausted or GPU thermal slowdown","description":"A CPU or graphics card can slow down when it reaches its hardware temperature limit.","url":"https://pitmedic.com/diagnostic-library/windows-thermal-limiting/","dateModified":"2026-11-30","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Windows"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Windows"}]},{"@type":"TechArticle","headline":"Windows: CPU thermal headroom exhausted or GPU thermal slowdown","description":"A CPU or graphics card can slow down when it reaches its hardware temperature limit.","url":"https://pitmedic.com/diagnostic-library/windows-thermal-limiting/","dateModified":"2026-12-04","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Windows"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#pitmedic-content">Skip to content</a>
@@ -33,12 +33,12 @@
       <p class="library-product">Windows</p>
       <h1>CPU thermal headroom exhausted or GPU thermal slowdown</h1>
       <p>A CPU or graphics card can slow down when it reaches its hardware temperature limit.</p>
-      <div class="issue-status"><span>Guided diagnosis</span><span>Guidance</span><span>Evidence reviewed 2026-11-26</span><span>Guide updated 2026-11-30</span></div>
+      <div class="issue-status"><span>Guided diagnosis</span><span>Guidance</span><span>Evidence reviewed 2026-11-26</span><span>Guide updated 2026-12-04</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
         <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2><p>During monitored sim sessions, PitMedic records supported Intel CPU thermal-headroom readings and NVIDIA thermal-slowdown flags without interrupting the race.</p>
-          <h3>Before you start</h3><ul class="guide-checks"><li>Enable Record thermal limits in session reports in Settings.</li><li>After the simulator closes, open its Last Session Thermal Report and review CPU/GPU observations, sampled spans, and minimum CPU headroom.</li></ul>
+          <h3>Before you start</h3><ul class="guide-checks"><li>From PitMedic 1.0.0.15, Last Session shows a Thermal Report only when a thermal limit was detected; monitoring remains active silently.</li><li>Review CPU/GPU min, max and sample average below the thermal graph. They use valid samples from its visible time range and the selected temperature unit.</li><li>If a report appears, compare the supported thermal-limit evidence with the session timing; raw temperature alone does not prove throttling.</li></ul>
           <h3>Check the result</h3><p>Zero CPU thermal headroom means the CPU reported reaching its thermal boundary. An NVIDIA thermal-slowdown flag means the driver reported a temperature-related performance limit. Check cooling and the manufacturer&#x27;s guidance before repeating the workload.</p>
           <h3>Limits and when to stop</h3><p>The report uses available sampled evidence, not a universal temperature threshold. Unsupported CPU/GPU models, missing drivers and interrupted sampling may leave evidence unavailable. Sampled spans are estimates across consecutive limiting observations. No alerts interrupt the race and no hardware settings are changed.</p>
         </section>

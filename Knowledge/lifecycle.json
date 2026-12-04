@@ -8,89 +8,600 @@
     "retainHistoricalEntries": true
   },
   "entries": [
-    { "id": "windows-integrity-check", "kind": "windows-guidance", "status": "guidance", "lastVerified": "2026-11-26", "reviewCadenceDays": 180 },
-    { "id": "windows-system-file-integrity", "kind": "windows-repair", "status": "active", "lastVerified": "2026-11-26", "reviewCadenceDays": 180 },
-    { "id": "windows-dns-cache-recovery", "kind": "windows-repair", "status": "active", "lastVerified": "2026-11-26", "reviewCadenceDays": 180 },
-    { "id": "windows-audio-service-recovery", "kind": "windows-repair", "status": "active", "lastVerified": "2026-11-26", "reviewCadenceDays": 180 },
-    { "id": "windows-time-sync", "kind": "windows-repair", "status": "active", "lastVerified": "2026-11-26", "reviewCadenceDays": 180 },
-    { "id": "windows-thermal-limiting", "kind": "windows-guidance", "status": "guidance", "lastVerified": "2026-11-26", "reviewCadenceDays": 180 },
-    { "id": "windows-network-health", "kind": "windows-guidance", "status": "guidance", "lastVerified": "2026-11-27", "reviewCadenceDays": 180 },
-    { "id": "windows-background-health", "kind": "windows-guidance", "status": "guidance", "lastVerified": "2026-11-27", "reviewCadenceDays": 180 },
-    { "id": "rfactor2-shader-cache", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-11-21", "reviewCadenceDays": 180 },
-    { "id": "rfactor2-steam-content", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-11-17", "reviewCadenceDays": 180 },
-    { "id": "rfactor2-trace-log", "kind": "simulator-guidance", "status": "guidance", "lastVerified": "2026-11-17", "reviewCadenceDays": 180 },
-    { "id": "lmu-content-corruption", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "lmu-shader-cache", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "lmu-startup-config", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "lmu-plugin-conflict", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "lmu-overlay-conflict", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "lmu-ghub-conflict", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "lmu-memory-allocation", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "lmu-eac", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "lmu-reshade-runtime", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "lmu-online-clock-eac", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-14", "reviewCadenceDays": 180 },
-    { "id": "iracing-helper-service", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "iracing-ui-cache", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "iracing-ui-safe", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "iracing-eac-error73", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "iracing-update-verification", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "iracing-content-corruption", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "iracing-could-not-find-sim", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "iracing-content-file-locked", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "iracing-missing-file-privileges", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-03", "reviewCadenceDays": 180 },
-    { "id": "iracing-track-loading-errors", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "iracing-car-loading-errors", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "iracing-loading-error-3", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "iracing-trueforce-stale-state", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "iracing-compatibility-flags", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "iracing-updater-autoinstall", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "iracing-digital-signature", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "iracing-windows-integrity", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "iracing-renderer-config", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-14", "reviewCadenceDays": 180 },
-    { "id": "ace-video-settings", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "ace-user-profile", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "ace-steam-content", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "raceroom-browser-cache", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "raceroom-graphics-config", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "raceroom-shader-cache", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "raceroom-user-config", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "raceroom-steam-content", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "acc-game-user-settings", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-03", "reviewCadenceDays": 180 },
-    { "id": "acc-engine-config", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-03", "reviewCadenceDays": 180 },
-    { "id": "acc-controls", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-03", "reviewCadenceDays": 180 },
-    { "id": "acc-ffb", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-03", "reviewCadenceDays": 180 },
-    { "id": "acc-trueforce", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-03", "reviewCadenceDays": 180 },
-    { "id": "acc-control-presets", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-03", "reviewCadenceDays": 180 },
-    { "id": "acc-user-profile", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-03", "reviewCadenceDays": 180 },
-    { "id": "acc-steam-content", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-03", "reviewCadenceDays": 180 },
-    { "id": "ams2-graphics-config", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-14", "reviewCadenceDays": 180 },
-    { "id": "ams2-vr-config", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-03", "reviewCadenceDays": 180 },
-    { "id": "ams2-controller-config", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-03", "reviewCadenceDays": 180 },
-    { "id": "ams2-ffb-custom", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-03", "reviewCadenceDays": 180 },
-    { "id": "ams2-tuning-setups", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-03", "reviewCadenceDays": 180 },
-    { "id": "ams2-championship-state", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-03", "reviewCadenceDays": 180 },
-    { "id": "ams2-default-profile", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-03", "reviewCadenceDays": 180 },
-    { "id": "ams2-user-profile", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-03", "reviewCadenceDays": 180 },
-    { "id": "ams2-steam-content", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-09-14", "reviewCadenceDays": 180 },
-    { "id": "companion-moza-clean-recovery", "kind": "companion-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "companion-simucube-clean-recovery", "kind": "companion-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "companion-fanatec-process-recovery", "kind": "companion-repair", "status": "active", "lastVerified": "2026-09-14", "reviewCadenceDays": 180 },
-    { "id": "companion-logitech-ghub-service-recovery", "kind": "companion-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "companion-simagic-clean-recovery", "kind": "companion-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "companion-asetek-clean-recovery", "kind": "companion-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    { "id": "companion-vrs-clean-recovery", "kind": "companion-repair", "status": "active", "lastVerified": "2026-09-01", "reviewCadenceDays": 180 },
-    {"id": "lmu-vendor-update-guidance", "kind": "simulator-guidance", "status": "guidance", "lastVerified": "2026-10-05", "reviewCadenceDays": 180},
-    {"id": "ace-companion-update-guidance", "kind": "simulator-guidance", "status": "guidance", "lastVerified": "2026-10-05", "reviewCadenceDays": 180},
-    {"id": "ams2-steam-input-guidance", "kind": "simulator-guidance", "status": "guidance", "lastVerified": "2026-10-05", "reviewCadenceDays": 180},
-    {"id": "simucube-tuner-update-guidance", "kind": "companion-guidance", "status": "guidance", "lastVerified": "2026-10-19", "reviewCadenceDays": 180},
-    {"id": "iracing-season4-update-guidance", "kind": "simulator-guidance", "status": "guidance", "lastVerified": "2026-10-05", "reviewCadenceDays": 180},
-    {"id": "iracing-simucube-link-port-ffb-guidance", "kind": "simulator-guidance", "status": "guidance", "lastVerified": "2026-11-07", "reviewCadenceDays": 180},
-    {"id": "raceroom-loading-ffb-update-guidance", "kind": "simulator-guidance", "status": "guidance", "lastVerified": "2026-11-07", "reviewCadenceDays": 180},
-    {"id": "lmu-controller-config", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-11-14", "reviewCadenceDays": 180},
-    {"id": "iracing-socket-connection", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-11-14", "reviewCadenceDays": 180},
-    {"id": "iracing-spotter-loading-error-63", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-11-14", "reviewCadenceDays": 180},
-    {"id": "ac-video-config", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-11-17", "reviewCadenceDays": 180},
-    {"id": "ac-controls-config", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-11-17", "reviewCadenceDays": 180},
-    {"id": "ac-steam-content", "kind": "simulator-repair", "status": "active", "lastVerified": "2026-11-17", "reviewCadenceDays": 180}
+    {
+      "id": "windows-integrity-check",
+      "kind": "windows-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-11-26",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "windows-system-file-integrity",
+      "kind": "windows-repair",
+      "status": "active",
+      "lastVerified": "2026-11-26",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "windows-dns-cache-recovery",
+      "kind": "windows-repair",
+      "status": "active",
+      "lastVerified": "2026-11-26",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "windows-audio-service-recovery",
+      "kind": "windows-repair",
+      "status": "active",
+      "lastVerified": "2026-11-26",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "windows-time-sync",
+      "kind": "windows-repair",
+      "status": "active",
+      "lastVerified": "2026-11-26",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "windows-thermal-limiting",
+      "kind": "windows-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-11-26",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "windows-network-health",
+      "kind": "windows-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-11-27",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "windows-background-health",
+      "kind": "windows-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-11-27",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "rfactor2-shader-cache",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-11-21",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "rfactor2-steam-content",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-11-17",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "rfactor2-trace-log",
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-11-17",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "lmu-content-corruption",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "lmu-shader-cache",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "lmu-startup-config",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "lmu-plugin-conflict",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "lmu-overlay-conflict",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "lmu-ghub-conflict",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "lmu-memory-allocation",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "lmu-eac",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "lmu-reshade-runtime",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "lmu-online-clock-eac",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-14",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-helper-service",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-ui-cache",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-ui-safe",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-eac-error73",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-update-verification",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-content-corruption",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-could-not-find-sim",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-content-file-locked",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-missing-file-privileges",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-03",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-track-loading-errors",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-car-loading-errors",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-loading-error-3",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-trueforce-stale-state",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-compatibility-flags",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-updater-autoinstall",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-digital-signature",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-windows-integrity",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-renderer-config",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-14",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ace-video-settings",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ace-user-profile",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ace-steam-content",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "raceroom-browser-cache",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "raceroom-graphics-config",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "raceroom-shader-cache",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "raceroom-user-config",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "raceroom-steam-content",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "acc-game-user-settings",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-03",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "acc-engine-config",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-03",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "acc-controls",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-03",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "acc-ffb",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-03",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "acc-trueforce",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-03",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "acc-control-presets",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-03",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "acc-user-profile",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-03",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "acc-steam-content",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-03",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ams2-graphics-config",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-14",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ams2-vr-config",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-03",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ams2-controller-config",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-03",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ams2-ffb-custom",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-03",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ams2-tuning-setups",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-03",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ams2-championship-state",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-03",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ams2-default-profile",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-03",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ams2-user-profile",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-03",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ams2-steam-content",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-09-14",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "companion-moza-clean-recovery",
+      "kind": "companion-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "companion-simucube-clean-recovery",
+      "kind": "companion-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "companion-fanatec-process-recovery",
+      "kind": "companion-repair",
+      "status": "active",
+      "lastVerified": "2026-09-14",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "companion-logitech-ghub-service-recovery",
+      "kind": "companion-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "companion-simagic-clean-recovery",
+      "kind": "companion-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "companion-asetek-clean-recovery",
+      "kind": "companion-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "companion-vrs-clean-recovery",
+      "kind": "companion-repair",
+      "status": "active",
+      "lastVerified": "2026-09-01",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "lmu-vendor-update-guidance",
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-10-05",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ace-companion-update-guidance",
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-10-05",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ams2-steam-input-guidance",
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-10-05",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "simucube-tuner-update-guidance",
+      "kind": "companion-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-10-19",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-season4-update-guidance",
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-10-05",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-simucube-link-port-ffb-guidance",
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-11-07",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "raceroom-loading-ffb-update-guidance",
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-11-07",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "lmu-controller-config",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-11-14",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-socket-connection",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-11-14",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-spotter-loading-error-63",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-11-14",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ac-video-config",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-11-17",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ac-controls-config",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-11-17",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "ac-steam-content",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-11-17",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-simhub-data-config",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-12-04",
+      "reviewCadenceDays": 180
+    }
   ]
 }

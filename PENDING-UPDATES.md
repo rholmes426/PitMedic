@@ -1,11 +1,32 @@
 # PitMedic pending updates
 
-## Pending — quieter Last Session reports and temperature statistics
+## 1.0.0.15 implementation batch — December 4, 2026
 
-- Show the Thermal Report only after a detected thermal limit and the Network Report only after actionable evidence; collapse them independently without changing clean session outcomes.
-- Keep adapter discards as context instead of diagnosing a network problem from them alone. Packet-error guidance requires consecutive increases on the same adapter. Legacy counter-only findings are not treated as confirmed.
-- Show CPU/GPU min, max, and sample average below the current graph, honoring Celsius/Fahrenheit and using valid samples inside its visible time range before downsampling. No new popups or uploads.
-- Refresh the matching Windows thermal and network guide wording when a supporting app update is published.
+Implementation and local validation are prepared for the next signed release.
+Public download metadata stays at 1.0.0.14 until protected publication completes.
+See [implementation and validation record](Research/PendingUpdateImplementation-2026-12-04.md).
+
+- Includes the previously merged quieter Last Session reports, visible-range temperature statistics and conservative packet-counter guidance.
+- Implements the five December 3 corrections: LMU immediate plugin switches; evidence-qualified four-sim graphics plans; one-mode iRacing renderer recovery; Steam Error 49 verification before any content mutation; and RaceRoom service/local-cache separation. Old recommendations are reconstructed where required.
+- Adds explicit, restorable iRacing SimHub, UISafe, UI-cache and renderer actions, plus separate EVO desktop/VR file recovery in the Windows Saved Games location.
+- Prepares the paired app knowledge, guide explanations and generated Diagnostic Library. The new SimHub guide is withheld until 1.0.0.15 publication. Existing updated guides label their version-specific behavior.
+- Applies all 11 current dependency proposals in one tested batch. The Cloudflare plugin now supports Vitest 5; no forced peer overrides are used. EventLog 11 includes a .NET 10 assembly.
+- Updates queued RaceRoom, SIMAGIC, Fanatec, Asetek, VRS and LMU startup guidance.
+
+### Still awaiting real installation or hardware evidence
+
+These proposals are not shipped executable repairs. The historical review tables
+below retain their original proposal text; this section is the current status.
+
+| Queue item | Remaining requirement |
+| --- | --- |
+| LMU Racelab plugin enablement | Verified current Racelab install/DLL and configuration fixtures; live missing-data and Restore retest |
+| rFactor 2 / Crew Chief plugin enablement | Trusted installed plugin identity and current client fixture; stock-session telemetry and Restore retest |
+| Original AC / MOZA module activation | Verified vendor-shipped module-to-INI mapping, global Python state, installed-module identity and live output |
+| Asetek exact Base Profiles recovery | Verified current layout, wheelbase power-off and observable updater/firmware exclusion; physical reconnect and Restore retest |
+| Requested Fanatec/G HUB restarts and remaining ACC/AMS2/RaceRoom Repair Tools access | Installed executable/updater validation and per-executor transaction/Restore validation before exposing new request paths |
+| RaceRoom built-in shader recovery suppression | A current log proving same-launch failure, built-in recovery and successful continuation |
+| Other retained Windows, controller/profile, Simagic and Simucube investigations | The evidence and hardware requirements in the corresponding research records remain open |
 
 ## Manual Scout review, December 3, 2026, second pass
 

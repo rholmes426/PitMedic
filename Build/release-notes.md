@@ -1,16 +1,25 @@
-## Windows & Network Health
+## Session reports and temperatures
 
-- PitMedic automatically checks local adapter state, address, gateway and DNS configuration, and adapter error counters. Home shows evidence-specific next steps without a manual check or a popup.
-- Windows checks recommend next steps for stopped automatic audio services, repeated DNS timeouts, selected storage and hardware errors, display-driver resets, and Windows Update installation failures.
-- After closing a simulator, open its **Last Session → Network Report** to review locally observed connection signs. These readings do not measure race-server latency or packet loss.
+- Last Session shows thermal and network reports only when their corresponding evidence warrants a report. Background monitoring continues silently.
+- CPU and GPU min, max and sample average appear below the thermal graph for its visible time range and selected temperature unit.
+- Adapter discards remain context. Packet-error guidance requires consecutive increases on the same adapter.
 
-## Windows repair tools
+## Targeted repairs and fewer unrelated resets
 
-- Home offers approval-gated Windows system-file verification and repair, DNS-cache refresh, stopped audio-service recovery, and clock synchronization. These tools can be used without launching a simulator.
-- Background checks never reset adapters, change security or DNS settings, or launch a repair on their own.
+- LMU plugin isolation now honors the documented leading-space enable switch, changes only enabled immediate DLL switches and preserves nested options. Approval, verified backups and Restore are available.
+- Generic EVO, RaceRoom, ACC and AMS2 crashes retain their findings without guessing a graphics-settings reset. Older recommendations are reassessed from their evidence.
+- RaceRoom HTTP 503 is a service-unavailable finding. A local BrowserData reset requires independent local cache failure evidence.
+- iRacing renderer recovery changes only the affected Monitor, OpenXR, OpenVR or Oculus file. Unknown modes require an explicit choice in Repair Tools. Other modes, legacy files and user copies are preserved.
+- Confirmed Steam iRacing Loading Error 49 starts verification first, preserving track folders and metadata. Wait for Steam and retry the same track before considering a separate repair.
 
-## Post-session thermal report
+## Repair Tools and Restore
 
-- **Last Session → Thermal Report** records supported Intel CPU thermal-boundary readings and NVIDIA GPU thermal-slowdown signals without notifications or focus changes. Unavailable hardware evidence is identified separately.
+- iRacing Repair Tools offers a one-key SimHub memory-feed test, separate Welcome-screen UISafe recovery, bounded UI-cache recovery and the four renderer modes. Every action requires approval and supports Restore. The UI-cache action can sign you out and restarts the Helper Service.
+- EVO desktop and VR settings have separate recovery paths for EVO 0.5.2 and later in the Windows Saved Games folder. The other display mode, controls, setups and historical Documents settings remain untouched. Restore is available.
+- File-operation checks establish that the selected change completed. Retest the original symptom; live simulator, telemetry and headset outcomes are not claimed by fixture tests.
 
-Eight matching Windows guides are available in the [Diagnostic Library](https://pitmedic.com/diagnostic-library/#windows). Physical in-race disconnects and hardware-specific thermal behavior are not covered by the automated validation.
+## Diagnostic Library and maintenance
+
+- Matching guides explain the new repair scopes, side effects, Restore and retest steps. A new iRacing/SimHub guide ships with this app release.
+- Updated RaceRoom, SIMAGIC, Fanatec, Asetek and VRS guidance distinguishes vendor fixes and normal tray behavior from PitMedic process recovery.
+- Updated analytics dependencies and the .NET 10-compatible Windows EventLog package. The dashboard's daily metric graphs remain available.

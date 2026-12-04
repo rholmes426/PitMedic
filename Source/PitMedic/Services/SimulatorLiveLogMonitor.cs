@@ -148,20 +148,22 @@ public sealed class SimulatorLiveLogMonitor : ILiveLogMonitor
     private static (string, string, string)? MatchAce(string raw)
     {
         var l = raw.Trim(); var x = l.ToLowerInvariant();
-        if ((x.Contains("video.videosettings") || x.Contains("video") || x.Contains("graphics")) && Bad(x))
+        if (x.Contains("vr.videosettings") && Bad(x)) return ("ace-vr-video-settings", "Assetto Corsa EVO VR video settings failure", l);
+        if (!x.Contains("vr.videosettings") && (x.Contains("video.videosettings") || x.Contains("video") || x.Contains("graphics")) && Bad(x))
             return ("ace-video-settings", "Assetto Corsa EVO video settings failure", l);
         if (x.Contains("profile") && Bad(x)) return ("ace-user-profile", "Assetto Corsa EVO profile failure", l);
         if ((x.Contains("file") && (x.Contains("missing") || x.Contains("corrupt") || x.Contains("failed to load"))) || x.Contains("content error"))
             return ("ace-steam-content", "Assetto Corsa EVO content failure", l);
-        if (Fatal(x)) return ("ace-video-settings", "Assetto Corsa EVO fatal startup/graphics failure", l);
+        if (Fatal(x)) return ("ace-unclassified-failure", "Assetto Corsa EVO simulator failure", l);
         return null;
     }
 
     private static (string, string, string)? MatchRaceRoom(string raw)
     {
         var l = raw.Trim(); var x = l.ToLowerInvariant();
-        if (IsHttp503Failure(x) || ((x.Contains("browserdata") || x.Contains("cef")) && Bad(x)))
+        if (RepairEvidencePolicy.RaceRoomLocalCacheFailure(x))
             return ("raceroom-browser-cache", "RaceRoom browser/UI failure", l);
+        if (RepairEvidencePolicy.IsServiceUnavailable(x)) return ("raceroom-service-unavailable", "RaceRoom service unavailable; retry or check service status", l);
         if ((x.Contains("shadercache") || x.Contains("shader")) && Bad(x))
             return ("raceroom-shader-cache", "RaceRoom shader-cache failure", l);
         if ((x.Contains("graphics_options") || x.Contains("resolution") || x.Contains("display mode")) && Bad(x))
@@ -187,7 +189,7 @@ public sealed class SimulatorLiveLogMonitor : ILiveLogMonitor
         if (x.Contains("ffb") && Bad(x)) return ("acc-ffb", "ACC force-feedback configuration failure", l);
         if (IsAccContentFailure(x))
             return ("acc-steam-content", "ACC local content failure", l);
-        if (Fatal(x)) return ("acc-game-user-settings", "ACC fatal simulator failure", l);
+        if (Fatal(x)) return ("acc-unclassified-failure", "ACC simulator failure", l);
         return null;
     }
 

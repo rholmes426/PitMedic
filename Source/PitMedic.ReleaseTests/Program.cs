@@ -2,6 +2,9 @@ using PitMedic.Models;
 using PitMedic.Services;
 using System.Text.Json;
 
+ScoutRepairTests.Run();
+if (args.Contains("--scout-only")) return;
+
 ConfigurationRepairTests.Run();
 ProcessExitTests.Run();
 ThermalSessionTests.Run();
@@ -489,9 +492,9 @@ AssertFalse(
 AssertTrue(
     string.Equals(
         SimulatorLiveLogMonitor.MatchLine(GameKind.RaceRoom, "HTTP 503 Service Unavailable")?.Id,
-        "raceroom-browser-cache",
+        "raceroom-service-unavailable",
         StringComparison.Ordinal),
-    "A real RaceRoom HTTP 503 failure must remain detectable.");
+    "A real RaceRoom HTTP 503 failure must remain detectable as a service failure.");
 
 SteamValidationWindowTests.Run();
 IRacingRepairPlanTests.Run();

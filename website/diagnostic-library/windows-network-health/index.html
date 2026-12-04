@@ -16,7 +16,7 @@
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
   <link rel="stylesheet" href="/styles.css?v=20261115-design" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Windows"}]},{"@type":"TechArticle","headline":"Windows: Local Windows connection drops or IP and DNS configuration problems","description":"When a race or another app disconnects, PitMedic can help you check what was happening on your PC's network connection.","url":"https://pitmedic.com/diagnostic-library/windows-network-health/","dateModified":"2026-11-30","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Windows"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Windows"}]},{"@type":"TechArticle","headline":"Windows: Local Windows connection drops or IP and DNS configuration problems","description":"When a race or another app disconnects, PitMedic can help you check what was happening on your PC's network connection.","url":"https://pitmedic.com/diagnostic-library/windows-network-health/","dateModified":"2026-12-04","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Windows"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#pitmedic-content">Skip to content</a>
@@ -33,12 +33,12 @@
       <p class="library-product">Windows</p>
       <h1>Local Windows connection drops or IP and DNS configuration problems</h1>
       <p>When a race or another app disconnects, PitMedic can help you check what was happening on your PC&#x27;s network connection.</p>
-      <div class="issue-status"><span>Guided diagnosis</span><span>Guidance</span><span>Evidence reviewed 2026-11-27</span><span>Guide updated 2026-11-30</span></div>
+      <div class="issue-status"><span>Guided diagnosis</span><span>Guidance</span><span>Evidence reviewed 2026-11-27</span><span>Guide updated 2026-12-04</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
         <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2><p>PitMedic checks adapter status, usable addresses, configured gateways and DNS servers, and local packet counters. It uses those readings to suggest what to check next.</p>
-          <h3>Before you start</h3><ul class="guide-checks"><li>Review Home, under Windows &amp; Network Health. There is no manual diagnostic button.</li><li>After the simulator closes, open its Last Session Network Report. Compare the first local sign and report counts with when the connection problem happened.</li></ul>
+          <h3>Before you start</h3><ul class="guide-checks"><li>Review automatic findings under Home → Windows &amp; Network Health.</li><li>From PitMedic 1.0.0.15, Last Session shows a Network Report only when actionable evidence was detected. Monitoring still runs without the report card.</li><li>Adapter discards are context. Consecutive increases in packet errors on the same adapter are required for packet-counter guidance; compare these signs with the actual connection problem.</li></ul>
           <h3>Check the result</h3><p>If the link dropped, check for Wi-Fi, Ethernet, or VPN reconnects. Repeated gaps in addresses, gateways, or DNS settings call for a configuration check. If local error counters keep rising, compare cables, adapters, or another device.</p>
           <h3>Limits and when to stop</h3><p>Sampling can miss brief drops. An offline, LAN-only, or VPN setup may also explain a finding. Local interface counters do not measure latency or packet loss to a race server. PitMedic does not send probes, capture packets, change settings, or reset adapters.</p>
         </section>

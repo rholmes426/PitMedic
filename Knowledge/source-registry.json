@@ -33,7 +33,9 @@
     "learn.microsoft.com",
     "support.microsoft.com",
     "docs.nvidia.com",
-    "www.intel.com"
+    "www.intel.com",
+    "github.com",
+    "storage.googleapis.com"
   ],
   "defaultKeywords": [
     "crash",

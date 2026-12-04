@@ -16,7 +16,7 @@
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
   <link rel="stylesheet" href="/styles.css?v=20261115-design" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"RaceRoom Racing Experience"}]},{"@type":"TechArticle","headline":"RaceRoom Racing Experience: Shader cache corruption","description":"If RaceRoom repeatedly reports shader or cache failures, its shader cache may need rebuilding.","url":"https://pitmedic.com/diagnostic-library/raceroom-shader-cache/","dateModified":"2026-11-30","author":{"@type":"Organization","name":"PitMedic Project"},"about":"RaceRoom Racing Experience"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"RaceRoom Racing Experience"}]},{"@type":"TechArticle","headline":"RaceRoom Racing Experience: Shader cache corruption","description":"If RaceRoom repeatedly reports shader or cache failures, its shader cache may need rebuilding.","url":"https://pitmedic.com/diagnostic-library/raceroom-shader-cache/","dateModified":"2026-12-04","author":{"@type":"Organization","name":"PitMedic Project"},"about":"RaceRoom Racing Experience"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#pitmedic-content">Skip to content</a>
@@ -33,12 +33,12 @@
       <p class="library-product">RaceRoom Racing Experience</p>
       <h1>Shader cache corruption</h1>
       <p>If RaceRoom repeatedly reports shader or cache failures, its shader cache may need rebuilding.</p>
-      <div class="issue-status"><span>Automatic repair available</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-11-30</span></div>
+      <div class="issue-status"><span>Automatic repair available</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-12-04</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
         <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>
-          <h3>Before you start</h3><ul class="guide-checks"><li>Look for an actual shader compilation or cache failure; ShaderCache initialized successfully is normal.</li><li>Close RaceRoom and preserve UserData\ShaderCache.bin before removing its active copy.</li><li>Write down the settings you will need to enter again. Change only the files named in this check.</li></ul>
+          <h3>Before you start</h3><ul class="guide-checks"><li>RaceRoom 0.9.9.34 and later can rebuild a damaged shader cache and retry failed shader work. Check whether the same launch recovered before choosing a separate reset. PitMedic does not yet suppress findings based on an unverified guessed recovery message.</li><li>Look for an actual shader compilation or cache failure; ShaderCache initialized successfully is normal.</li><li>Close RaceRoom and preserve UserData\ShaderCache.bin before removing its active copy.</li><li>Write down the settings you will need to enter again. Change only the files named in this check.</li></ul>
           <h3>Check the result</h3><p>Reopen RaceRoom and let the shader cache rebuild, then retry the load or graphics action that failed. If it still fails, save the new log and restore the backup with RaceRoom closed.</p>
           <h3>Limits and when to stop</h3><p>A normal cache mention is insufficient. Do not reset the full user profile for a single cache failure.</p>
         </section>

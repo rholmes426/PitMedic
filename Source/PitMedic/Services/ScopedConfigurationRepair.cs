@@ -20,6 +20,36 @@ public static class ScopedConfigurationRepair
 
     public static IReadOnlyList<ConfigurationRepairOption> Options { get; } = new[]
     {
+        new ConfigurationRepairOption("iracing-ui-cache", GameKind.IRacing,
+            "iRacing UI is blank, frozen or stuck loading",
+            "Preserve and clear the current user's iracing-electron cache, then restart the Helper Service. Close iRacing, its UI and updater first. This can sign you out and discard unsaved UI state. Restore is available. Start the UI again and retest the same screen.", new[] { "iracing-electron" }, IsCache: true),
+        new ConfigurationRepairOption("ace-video-settings-reset", GameKind.AssettoCorsaEvo,
+            "EVO desktop display settings are broken",
+            "For EVO 0.5.2 and later, preserve and regenerate only video.videosettings in the Windows Saved Games ACE folder. VR, controls, setups and historical Documents files are preserved. Close EVO and updates first. Desktop display preferences may reset; Restore is available.", new[] { "video.videosettings" }),
+        new ConfigurationRepairOption("ace-vr-video-settings", GameKind.AssettoCorsaEvo,
+            "EVO VR fails while desktop mode works",
+            "For EVO 0.5.2 and later, preserve and regenerate only vr.videosettings in the Windows Saved Games ACE folder. Desktop settings, controls, setups and historical Documents files are preserved. Close EVO and updates first. VR preferences may reset; Restore is available. Retest in the same headset.", new[] { "vr.videosettings" }),
+        new ConfigurationRepairOption("iracing-simhub-data-config", GameKind.IRacing,
+            "SimHub receives no iRacing live data",
+            "After trying SimHub's game configuration check, enable only the existing irsdkEnableMem setting in [Misc] of app.ini. Close iRacing and its UI/updater first. Logging, encoding and force feedback settings are preserved. Restore is available; retest live data in a practice session.", new[] { "app.ini" }),
+        new ConfigurationRepairOption("iracing-ui-safe", GameKind.IRacing,
+            "iRacing UI is stuck on Welcome to iRacing",
+            "Change only the existing UISafe setting from 1 to 0 in [Graphics DX11] of app.ini. Close the simulator, UI and updater first. Backups and Restore are available. This is specific to the Welcome-screen symptom.", new[] { "app.ini" }),
+        new ConfigurationRepairOption("lmu-disable-plugins", GameKind.LeMansUltimate,
+            "Isolate a suspected third-party plugin crash",
+            "Temporarily disable the enabled top-level DLL entries in CustomPluginVariables.JSON. Overlays, telemetry and other plugins will stop until restored. Nested options and already-disabled entries are preserved. Close LMU and updates first, approve the change and retry the same session. Restore is available.", new[] { "CustomPluginVariables.JSON" }),
+        new ConfigurationRepairOption("iracing-renderer-monitor", GameKind.IRacing,
+            "iRacing Monitor display settings are broken",
+            "Back up and regenerate only rendererDX11Monitor.ini for the selected Monitor mode. Other display modes, legacy files and user copies are preserved. Close iRacing and updates first. Display preferences for this mode may reset; Restore is available.", new[] { "rendererDX11Monitor.ini" }),
+        new ConfigurationRepairOption("iracing-renderer-openxr", GameKind.IRacing,
+            "iRacing OpenXR display settings are broken",
+            "Back up and regenerate only rendererDX11OpenXR.ini for the selected OpenXR mode. Other display modes, legacy files and user copies are preserved. Close iRacing and updates first. Display preferences for this mode may reset; Restore is available.", new[] { "rendererDX11OpenXR.ini" }),
+        new ConfigurationRepairOption("iracing-renderer-openvr", GameKind.IRacing,
+            "iRacing OpenVR display settings are broken",
+            "Back up and regenerate only rendererDX11OpenVR.ini for the selected OpenVR mode. Other display modes, legacy files and user copies are preserved. Close iRacing and updates first. Display preferences for this mode may reset; Restore is available.", new[] { "rendererDX11OpenVR.ini" }),
+        new ConfigurationRepairOption("iracing-renderer-oculus", GameKind.IRacing,
+            "iRacing Oculus display settings are broken",
+            "Back up and regenerate only rendererDX11Oculus.ini for the selected Oculus mode. Other display modes, legacy files and user copies are preserved. Close iRacing and updates first. Display preferences for this mode may reset; Restore is available.", new[] { "rendererDX11Oculus.ini" }),
         new ConfigurationRepairOption(RFactor2CacheId, GameKind.RFactor2,
             "Rebuild shader and track caches",
             "Back up generated shaders and track cache files for rFactor 2 to rebuild. Close the simulator and its tools first. The first track load can take longer. Restore is available.",
@@ -63,7 +93,7 @@ public static class ScopedConfigurationRepair
         return new RepairPlan
         {
             Id = id, Game = GameDefinition.Supported.Single(x => x.Kind == game).DisplayName,
-            Title = restore ? (option.IsCache ? "Restore previous shader and track caches" : "Restore previous configuration") : option.Title,
+            Title = restore ? (option.IsCache ? "Restore previous cached files" : "Restore previous configuration") : option.Title,
             Summary = restore
                 ? "Restore the latest successful backup for this repair. Current files are preserved separately first. Close the simulator and any update before continuing."
                 : option.Description,
@@ -98,13 +128,20 @@ public static class ScopedConfigurationRepair
 
         var originals = ReadFiles(option, root);
         if (originals.Count == 0) throw new FileNotFoundException(option.IsCache
-            ? "No recognized rFactor 2 cache files were found. Nothing was changed."
+            ? "No supported cached files were found. Nothing was changed."
             : "None of the expected configuration files exists. Nothing was changed.");
         var replacements = new Dictionary<string, byte[]?>(StringComparer.OrdinalIgnoreCase);
         foreach (var (name, bytes) in originals)
-            replacements[name] = option.Id == "iracing-socket-connection" ? EnableSocketConnection(bytes) : null;
+            replacements[name] = option.Id switch
+            {
+                "iracing-socket-connection" => EnableSocketConnection(bytes),
+                "iracing-simhub-data-config" => SetExistingBoolean(bytes, "Misc", "irsdkEnableMem", "1"),
+                "iracing-ui-safe" => SetExistingBoolean(bytes, "Graphics DX11", "UISafe", "0"),
+                "lmu-disable-plugins" => PluginConfigurationPolicy.DisableEnabled(bytes),
+                _ => null
+            };
         if (replacements.All(x => x.Value is not null && originals[x.Key].SequenceEqual(x.Value)))
-            return "connect_sockets is already 1 in [Communications]. Nothing was changed. Retest the connection or review another cause.";
+            return "The selected setting is already in the requested state. Nothing was changed and the previous backup is retained. Retest the symptom or review another cause.";
 
         var manifest = Preserve(option, root, backupRoot, originals, false);
         var changed = new List<string>();
@@ -138,31 +175,34 @@ public static class ScopedConfigurationRepair
             }
             throw;
         }
-        if (option.IsCache)
+        if (option.IsCache && option.Id == RFactor2CacheId)
             return "The generated rFactor 2 cache files were backed up and cleared. Relaunch rFactor 2 and retry the same track. Use Restore last backup if needed.";
         return option.Id == "iracing-socket-connection"
             ? "connect_sockets was set to 1 in [Communications]. The original core.ini is preserved. Retry the same connection; use Restore last backup if it does not help."
-            : "The selected configuration files were preserved and removed from the active folder. Start the simulator to regenerate them, then retest. Use Restore last backup to return to the previous configuration.";
+            : "The selected configuration change was verified and the original files were preserved. Start the simulator and retest the same symptom. Use Restore last backup to return to the previous configuration.";
     }
 
-    public static byte[] EnableSocketConnection(byte[] bytes)
+    public static byte[] EnableSocketConnection(byte[] bytes) => SetExistingBoolean(bytes, "Communications", "connect_sockets", "1");
+
+    public static byte[] SetExistingBoolean(byte[] bytes, string sectionName, string keyName, string targetValue)
     {
+        if (targetValue is not ("0" or "1")) throw new InvalidDataException("Unsupported target value.");
         var (encoding, preambleLength) = EncodingFor(bytes);
         var text = encoding.GetString(bytes, preambleLength, bytes.Length - preambleLength);
-        var section = Regex.Matches(text, @"(?m)^[ \t]*\[Communications\][ \t]*(?:[;#][^\r\n]*)?\r?$", RegexOptions.IgnoreCase);
-        if (section.Count != 1) throw new InvalidDataException("core.ini must contain exactly one [Communications] section.");
+        var section = Regex.Matches(text, @"(?m)^[ \t]*\[" + Regex.Escape(sectionName) + @"\][ \t]*(?:[;#][^\r\n]*)?\r?$", RegexOptions.IgnoreCase);
+        if (section.Count != 1) throw new InvalidDataException("The configuration must contain exactly one [" + sectionName + "] section.");
         var start = section[0].Index + section[0].Length;
         var following = Regex.Match(text[start..], @"(?m)^[ \t]*\[[^\]\r\n]+\]");
         var end = following.Success ? start + following.Index : text.Length;
         var body = text[start..end];
-        var keys = Regex.Matches(body, @"(?m)^(?<before>[ \t]*connect_sockets[ \t]*=[ \t]*)(?<value>[^;#\r\n]*)(?<tail>[;#][^\r\n]*)?\r?$", RegexOptions.IgnoreCase);
+        var keys = Regex.Matches(body, @"(?m)^(?<before>[ \t]*" + Regex.Escape(keyName) + @"[ \t]*=[ \t]*)(?<value>[^;#\r\n]*)(?<tail>[;#][^\r\n]*)?\r?$", RegexOptions.IgnoreCase);
         if (keys.Count != 1 || keys[0].Groups["value"].Value.Trim() is not ("0" or "1"))
-            throw new InvalidDataException("The existing connect_sockets setting is missing, duplicated or unsupported. Nothing was changed.");
+            throw new InvalidDataException("The existing " + keyName + " setting is missing, duplicated or unsupported. Nothing was changed.");
         var key = keys[0].Groups["value"];
         var valueStart = start + key.Index;
         var value = key.Value;
         var trailing = value[value.TrimEnd().Length..];
-        text = text[..valueStart] + "1" + trailing + text[(valueStart + key.Length)..];
+        text = text[..valueStart] + targetValue + trailing + text[(valueStart + key.Length)..];
         return bytes[..preambleLength].Concat(encoding.GetBytes(text)).ToArray();
     }
 
@@ -194,6 +234,31 @@ public static class ScopedConfigurationRepair
 
     private static IEnumerable<string> EnumerateCacheFiles(ConfigurationRepairOption option, string root)
     {
+        if (option.Id == "iracing-ui-cache")
+        {
+            var pending = new Stack<string>(option.Files);
+            var visited = 0;
+            while (pending.Count > 0)
+            {
+                if (++visited > MaxCacheFiles) throw new InvalidDataException("The cache has too many directories for a bounded repair.");
+                var relative = pending.Pop();
+                var folder = CheckPath(root, relative);
+                if (!Directory.Exists(folder)) continue;
+                foreach (var file in Directory.EnumerateFiles(folder))
+                {
+                    var name = Path.GetRelativePath(root, file);
+                    CheckPath(root, name);
+                    yield return name;
+                }
+                foreach (var child in Directory.EnumerateDirectories(folder))
+                {
+                    var name = Path.GetRelativePath(root, child);
+                    CheckPath(root, name);
+                    pending.Push(name);
+                }
+            }
+            yield break;
+        }
         foreach (var directory in option.Files)
         {
             var path = CheckPath(root, directory);
@@ -209,6 +274,9 @@ public static class ScopedConfigurationRepair
     private static bool IsAllowedFile(ConfigurationRepairOption option, string name)
     {
         if (!option.IsCache) return option.Files.Contains(name, StringComparer.OrdinalIgnoreCase);
+        if (option.Id == "iracing-ui-cache")
+            return name.StartsWith("iracing-electron" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
+                && !Path.IsPathRooted(name) && !name.Split(Path.DirectorySeparatorChar).Any(part => part is ".." or ".");
         var directory = Path.GetDirectoryName(name);
         var leaf = Path.GetFileName(name);
         if (string.IsNullOrEmpty(directory) || string.IsNullOrEmpty(leaf)
@@ -314,7 +382,7 @@ public static class ScopedConfigurationRepair
             throw;
         }
         return option.IsCache
-            ? "The backed-up rFactor 2 cache files were restored. Files that were present before Restore are preserved in this repair's backup. Retest the same track."
+            ? "The backed-up cache files were restored. Current files were preserved separately first. Restart the application and retest the same symptom."
             : "The original configuration was restored. Files that were present before Restore are preserved in this repair's backup. Retest the same simulator session.";
     }
 
