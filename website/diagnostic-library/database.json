@@ -7,6 +7,29 @@
   ],
   "entries": [
     {
+      "id": "iracing-simhub-data-config",
+      "displayKind": "Simulator repair",
+      "product": "iRacing",
+      "issue": "SimHub receives no iRacing shared-memory data",
+      "detection": "The user selects the missing SimHub data symptom after checking SimHub configuration. An unrelated crash does not select this action.",
+      "repair": "With approval and iRacing, UI and updates closed, change only the existing irsdkEnableMem value from 0 to 1 under [Misc] in app.ini. Preserve encoding, comments, logging rate and UTF-8 preferences. Verify the setting and provide Restore. Retest a practice session with SimHub; file readback alone does not establish live telemetry.",
+      "safety": "Ask first / one-key configuration test / retained backup and Restore",
+      "signatures": [],
+      "references": [
+        {
+          "title": "SimHub game configuration",
+          "source": "SimHub developer",
+          "url": "https://github.com/SHWotever/SimHub/wiki/SimHub-Basics----Games-config-and-troubleshooting",
+          "note": "The developer documents memory telemetry in [Misc]. PitMedic changes only irsdkEnableMem and does not bundle the separate logging-rate or encoding choices.",
+          "official": true
+        }
+      ],
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-12-04",
+      "reviewCadenceDays": 180
+    },
+    {
       "id": "windows-integrity-check",
       "displayKind": "Diagnostic guidance",
       "product": "Windows",
