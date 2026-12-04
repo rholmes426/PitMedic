@@ -401,6 +401,84 @@
       "notes": "Racelab's own LMU setup and no-data checks. Identify the exact installed plugin and current settings before proposing a reversible change."
     },
     {
+      "id": "simhub-release-notes",
+      "products": [
+        "SimHub"
+      ],
+      "authority": "developer",
+      "category": "release-notes",
+      "url": "https://www.simhubdash.com/download-2/",
+      "searchTemplate": "site:simhubdash.com/download-2/ {product} {symptom} {version}",
+      "access": "release-notes-opened",
+      "checkedOn": "2026-12-03",
+      "notes": "Developer release history for current SimHub builds. A release fix is guidance evidence, not proof of a local repair or a reason to change telemetry settings automatically."
+    },
+    {
+      "id": "reddit-moza",
+      "products": [
+        "MOZA Pit House"
+      ],
+      "authority": "community",
+      "category": "reddit",
+      "url": "https://www.reddit.com/r/moza/",
+      "searchTemplate": "site:reddit.com/r/moza/comments/ {product} {symptom} (fixed OR solved OR workaround)",
+      "access": "indexed-discussion-leads",
+      "checkedOn": "2026-12-03",
+      "notes": "Read the complete post and outcome replies. Firmware rollback, driver replacement and generic USB changes require vendor corroboration and hardware validation."
+    },
+    {
+      "id": "reddit-simagic",
+      "products": [
+        "SIMAGIC SimPro Manager"
+      ],
+      "authority": "community",
+      "category": "reddit",
+      "url": "https://www.reddit.com/r/Simagic/",
+      "searchTemplate": "site:reddit.com/r/Simagic/comments/ {product} {symptom} (fixed OR solved OR workaround)",
+      "access": "indexed-discussion-leads",
+      "checkedOn": "2026-12-03",
+      "notes": "Use reports as discovery leads. Match SimPro and firmware versions, hardware model and a confirmed outcome before proposing a repair."
+    },
+    {
+      "id": "reddit-asetek",
+      "products": [
+        "Asetek RaceHub"
+      ],
+      "authority": "community",
+      "category": "reddit",
+      "url": "https://www.reddit.com/r/AsetekSimSports/",
+      "searchTemplate": "site:reddit.com/r/AsetekSimSports/comments/ {product} {symptom} (fixed OR solved OR workaround)",
+      "access": "indexed-discussion-leads",
+      "checkedOn": "2026-12-03",
+      "notes": "Separate a damaged RaceHub profile from bootloader, firmware and hardware failures. Require a complete reported outcome and vendor corroboration."
+    },
+    {
+      "id": "reddit-fanatec",
+      "products": [
+        "Fanatec App"
+      ],
+      "authority": "community",
+      "category": "reddit",
+      "url": "https://www.reddit.com/r/Fanatec/",
+      "searchTemplate": "site:reddit.com/r/Fanatec/comments/ {product} {symptom} (fixed OR solved OR workaround)",
+      "access": "indexed-discussion-leads",
+      "checkedOn": "2026-12-03",
+      "notes": "Read complete outcomes and distinguish app-process recovery from driver, firmware, quick-release and hardware faults."
+    },
+    {
+      "id": "reddit-logitechg",
+      "products": [
+        "Logitech G HUB"
+      ],
+      "authority": "community",
+      "category": "reddit",
+      "url": "https://www.reddit.com/r/LogitechG/",
+      "searchTemplate": "site:reddit.com/r/LogitechG/comments/ G-HUB {symptom} (fixed OR solved OR workaround)",
+      "access": "indexed-discussion-leads",
+      "checkedOn": "2026-12-03",
+      "notes": "Use exact G HUB versions and reported outcomes. Do not generalize localization, service, device-enumeration or hardware symptoms into one reset."
+    },
+    {
       "id": "microsoft-windows-release-health",
       "products": [
         "all"
