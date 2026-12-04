@@ -1,17 +1,22 @@
 # PitMedic pending updates
 
-## 1.0.0.15 implementation batch — December 4, 2026
+## Signed 1.0.0.15 — December 4, 2026
 
-Implementation and local validation are prepared for the next signed release.
-Public download metadata stays at 1.0.0.14 until protected publication completes.
+[Signed release](https://github.com/rholmes426/PitMedic/releases/tag/v1.0.0.15)
+and [protected signing run](https://github.com/rholmes426/PitMedic/actions/runs/47394607988).
+Publication synchronizes the GitHub README, website download, updater and
+Diagnostic Library. Windows release, monitoring and installer checks passed.
+[Live publication verification](https://github.com/rholmes426/PitMedic/actions/runs/47396556382)
+confirmed the README, latest release, homepage, updater, download and SHA-256 agree.
 See [implementation and validation record](Research/PendingUpdateImplementation-2026-12-04.md).
 
 - Includes the previously merged quieter Last Session reports, visible-range temperature statistics and conservative packet-counter guidance.
 - Implements the five December 3 corrections: LMU immediate plugin switches; evidence-qualified four-sim graphics plans; one-mode iRacing renderer recovery; Steam Error 49 verification before any content mutation; and RaceRoom service/local-cache separation. Old recommendations are reconstructed where required.
 - Adds explicit, restorable iRacing SimHub, UISafe, UI-cache and renderer actions, plus separate EVO desktop/VR file recovery in the Windows Saved Games location.
-- Prepares the paired app knowledge, guide explanations and generated Diagnostic Library. The new SimHub guide is withheld until 1.0.0.15 publication. Existing updated guides label their version-specific behavior.
-- Applies all 11 current dependency proposals in one tested batch. The Cloudflare plugin now supports Vitest 5; no forced peer overrides are used. EventLog 11 includes a .NET 10 assembly.
-- Updates queued RaceRoom, SIMAGIC, Fanatec, Asetek, VRS and LMU startup guidance.
+- Publishes the paired app knowledge, guide explanations and generated Diagnostic Library, including the new iRacing/SimHub guide. Existing updated guides label their version-specific behavior.
+- Merges all 11 dependency proposals in one tested batch and closes the superseded PRs. The Cloudflare plugin now supports Vitest 5; no forced peer overrides are used. EventLog 11 includes a .NET 10 assembly.
+- Publishes the queued RaceRoom, SIMAGIC, Fanatec, Asetek, VRS and LMU startup guidance.
+- Deploys the analytics maintenance batch and Neon function deployment 9. Database-backed health passes; summary, details and dashboard endpoints remain authenticated.
 
 ### Still awaiting real installation or hardware evidence
 

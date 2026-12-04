@@ -1,8 +1,10 @@
 # Pending update implementation — December 4, 2026
 
-Target app version: 1.0.0.15. Baseline: 87befe28bc2e87d9c6adeffec12d4f92d29c2029.
-Public release metadata remains 1.0.0.14 until the protected release workflow
-publishes the installer and its generated website/update metadata PR.
+Published app version: 1.0.0.15. Implementation baseline: 87befe28bc2e87d9c6adeffec12d4f92d29c2029.
+[Signed release](https://github.com/rholmes426/PitMedic/releases/tag/v1.0.0.15),
+[protected validation and signing](https://github.com/rholmes426/PitMedic/actions/runs/47394607988)
+and [publication PR](https://github.com/rholmes426/PitMedic/pull/240).
+The public README, website download and updater identify 1.0.0.15.
 
 ## Implemented scope
 
@@ -23,10 +25,24 @@ publishes the installer and its generated website/update metadata PR.
 ## Validation and limitations
 
 - Focused Scout fixtures cover padded/legacy/disabled/nested/duplicate/malformed plugin switches, BOM preservation, actual backup/Restore, selected renderer preservation, one-key INI preservation, UI-cache backup/Restore, VR-only preservation, generic/saved crash plans, service/local-cache routing and Error 49 channel qualification.
-- Local .NET 10 Release builds cover the WPF app, elevated repair helper and read-only sensor helper. Required Windows CI still runs the full release, monitoring, installer and installed-prerequisite checks.
+- Local .NET 10 Release builds cover the WPF app, elevated repair helper and read-only sensor helper. Required Windows CI passed the full release and monitoring suites, installer packaging, fresh install/reinstall, sensor publishing and shared-driver preservation checks.
 - The Linux host cannot validate Windows file-sharing semantics. The existing complete release suite stops at its original Windows locked-file assertion on this host; the focused Scout suite runs through `--scout-only`. That does not skip the complete suite in Windows CI.
-- Both analytics components pass type checks, all 55 tests and deployment bundle dry runs with the upgraded dependencies. Neon type checking/bundling and repository/library/Scout regression checks also pass locally.
+- Both analytics components pass type checks, all 55 tests and deployment bundle dry runs with the upgraded dependencies. Neon type checking/bundling and repository/library/Scout regression checks also pass.
+- [Analytics deployment](https://github.com/rholmes426/PitMedic/actions/runs/47393089702) passed. Neon analytics deployment 9 is active with the existing secrets retained: database-backed health returns 200, and summary/details/dashboard return 401 without authentication. The eleven consolidated dependency PRs are closed.
 - Fixtures establish file changes and policy routing, not simulator/headset/wheel outcomes. Live practice, telemetry, reconnect and hardware checks are still necessary. New plugin activations and the Asetek profile mutation remain unexposed until their installation/firmware evidence is available.
+
+## Publication verification
+
+[Live Pages verification](https://github.com/rholmes426/PitMedic/actions/runs/47396556382)
+passed for the README, latest release, homepage, updater, installer URL and downloaded
+SHA-256. The new SimHub guide returns HTTP 200, appears in the catalog and sitemap,
+and links to 1.0.0.15. Installer SHA-256:
+`66619badb1c8e3961497ecfdc7137e593b5c4d08f9e69ee1443c62bad856f60c`.
+
+The initial Pages run observed zero artifacts immediately after upload; retrying
+that run left duplicate `github-pages` artifacts. A fresh deployment from the
+same validated main commit succeeded. Keep that distinction in mind during Pages
+recovery; the signed-release workflow completed successfully on its first run.
 
 ## Retained blockers
 
