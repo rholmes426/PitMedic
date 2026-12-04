@@ -7,6 +7,24 @@
 - Show CPU/GPU min, max, and sample average below the current graph, honoring Celsius/Fahrenheit and using valid samples inside its visible time range before downsampling. No new popups or uploads.
 - Refresh the matching Windows thermal and network guide wording when a supporting app update is published.
 
+## Manual Scout review, December 3, 2026, second pass
+
+[Evidence, reproduced cases, implementation scope and acceptance tests](Research/KnowledgeScoutReview-2026-12-03-2.md). Three new repair proposals, five corrections, two validation leads and one guidance update. All guide changes are proposed for the corresponding implementation or guidance review.
+
+| Priority / ID | Work to queue | Diagnostic Library deliverable |
+| --- | --- | --- |
+| First · KS-MAN-LMU-PLUGIN-SWITCH | Fix plugin isolation skipping the documented leading-space key, counting zero as changed and touching nested settings. Test actual plugin entries and Restore. | Update `lmu-plugin-conflict` |
+| First · KS-MAN-SIM-GRAPHICS-EVIDENCE | Require graphics-specific evidence or an explicit display symptom before a reset in EVO, RaceRoom, ACC and AMS2. Preserve crash alerts and re-evaluate saved plans. | Update `ace-video-settings`, `raceroom-graphics-config`, `acc-game-user-settings`, `ams2-graphics-config` |
+| First · KS-MAN-RR-503-ROUTING | Keep a plain HTTP 503 as a service finding. Require separate local cache evidence for BrowserData reset in live logs, post-session detection and saved incidents. | Update `raceroom-browser-cache` |
+| Correction · KS-MAN-IR-RENDERER-MODE | Scope renderer recovery to the affected Monitor, OpenXR, OpenVR or Oculus profile. Preserve other modes and wildcard-matching backups. | Update `iracing-renderer-config` |
+| Correction · KS-MAN-IR-49-FIRST-VERIFY | Verify Steam files first for confirmed Steam Error 49. Keep track folders and metadata intact on that first attempt, then recheck the same track. | Update `iracing-track-loading-errors` |
+| New repair · KS-MAN-EVO-VR-VIDEO | Back up and regenerate only the active `vr.videosettings`. Test a real headset, a positive VR-file error, desktop preservation and Restore. | Extend `ace-video-settings` |
+| New repair · KS-MAN-RF2-SHARED-MEMORY | For absent Crew Chief telemetry, enable only the verified installed, disabled rF2 shared-memory plugin. Verify live data after restarting rF2. | New `rfactor2-shared-memory-telemetry` |
+| New repair · KS-MAN-AC-MOZA-APP | For original AC telemetry, activate only the verified installed MOZA module. Confirm the shipped module mapping, preservation of all other modules and live output. | New `ac-moza-telemetry` and cross-link `companion-moza-clean-recovery` |
+| Validate · KS-MAN-IR-CONTROL-PROFILE | Identify active and shared profiles in current iRacing before designing a per-profile controller recovery. | Proposed new `iracing-controller-profile` |
+| Validate · KS-WIN-N-MEDIA | Reproduce a named missing media dependency on Windows N, establish edition/capability checks and isolate the result from other runtime changes. | Proposed new `windows-n-media-components` |
+| Guidance · KS-MAN-VRS-TRAY | For the original DirectForce utility, check whether a working process has minimized to the tray after its splash. | Update `companion-vrs-clean-recovery` |
+
 ## Full manual Scout review - December 3, 2026
 
 [Evidence, full product coverage, executable comparison and validation plans](Research/KnowledgeScoutReview-2026-12-03.md).
