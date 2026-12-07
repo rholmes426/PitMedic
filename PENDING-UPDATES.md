@@ -1,8 +1,8 @@
 # PitMedic pending updates
 
-## December 6 Scout queue · prepared for 1.0.0.16
+## Signed 1.0.0.16 — December 7, 2026
 
-[Scout evidence and acceptance criteria](Research/KnowledgeScoutReview-2026-12-06.md). The public installer is 1.0.0.15. The three code changes below are in the next unsigned source version. Regression tests use simulated incidents and real temporary files. Installed-game and wheel retests are still outstanding.
+[Scout evidence and acceptance criteria](Research/KnowledgeScoutReview-2026-12-06.md). The three repair changes from the December 6 review shipped in [PitMedic 1.0.0.16](https://github.com/rholmes426/PitMedic/releases/tag/v1.0.0.16). The [protected release workflow](https://github.com/rholmes426/PitMedic/actions/runs/47856770942) verified the signed Windows app, helpers and installer. Regression tests use simulated incidents and real temporary files. Installed-game and wheel retests are still outstanding.
 
 | Queue item | Implementation and coverage | Diagnostic Library |
 | --- | --- | --- |
