@@ -602,6 +602,13 @@
       "status": "active",
       "lastVerified": "2026-12-04",
       "reviewCadenceDays": 180
+    },
+    {
+      "id": "ac-crewchief-spotter",
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-12-06",
+      "reviewCadenceDays": 180
     }
   ]
 }

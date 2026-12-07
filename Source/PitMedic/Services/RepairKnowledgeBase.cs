@@ -21,11 +21,12 @@ public static class RepairKnowledgeBase
             Game = "iRacing",
             Issue = "SimHub receives no iRacing shared-memory data",
             Detection = "The user selects the missing SimHub data symptom after checking SimHub configuration. An unrelated crash does not select this action.",
-            RepairStrategy = "With approval and iRacing, UI and updates closed, change only the existing irsdkEnableMem value from 0 to 1 under [Misc] in app.ini. Preserve encoding, comments, logging rate and UTF-8 preferences. Verify the setting and provide Restore. Retest a practice session with SimHub; file readback alone does not establish live telemetry.",
+            RepairStrategy = "With approval and iRacing, UI and updates closed, change only the existing irsdkEnableMem value from 0 to 1 under [Misc] in app.ini. Preserve encoding, comments, logging rate and UTF-8 preferences. Verify the setting and provide Restore. Retest a practice session with SimHub; file readback alone does not establish live telemetry. If telemetry works but the wrong LED profile loads on startup, check SimHub 9.13.10 and its 9.13.11 hotfix before changing the iRacing feed.",
             Safety = "Ask first / one-key configuration test / retained backup and Restore",
             Signatures = Array.Empty<string>(),
             References = new[]
             {
+                Ref("LED profile hotfix", "SimHub", "https://www.simhubdash.com/download-2/", "Version 9.13.10 was withdrawn after its LED profile selection regression."),
                 Ref("SimHub game configuration", "SimHub developer", "https://github.com/SHWotever/SimHub/wiki/SimHub-Basics----Games-config-and-troubleshooting", "The developer documents memory telemetry in [Misc]. PitMedic changes only irsdkEnableMem and does not bundle the separate logging-rate or encoding choices.")
             }
         },
@@ -198,6 +199,21 @@ public static class RepairKnowledgeBase
         },
         new KnowledgeEntry
         {
+            Id = "ac-crewchief-spotter",
+            Game = "Assetto Corsa",
+            Issue = "Crew Chief is running but the spotter is silent",
+            IsGuidanceOnly = true,
+            Detection = "Use these checks when the original Assetto Corsa runs and Crew Chief does not report nearby cars.",
+            RepairStrategy = "Select the original Assetto Corsa game in Crew Chief and start it. Use its own installation prompt if the module is missing. Check that CrewChiefEx is enabled in AC or Content Manager and test a stock race with AI opponents.",
+            Safety = "Guidance only / manual activation in the simulator",
+            Signatures = Array.Empty<string>(),
+            References = new[]
+            {
+                Ref("Original Assetto Corsa setup", "Crew Chief", "https://mr_belowski.gitlab.io/CrewChiefV4/GettingStarted_GameSpecific_AssettoCorsa.html", "The maintainer identifies the Python module and the game's activation step.")
+            }
+        },
+        new KnowledgeEntry
+        {
             Id = "ac-video-config",
             Game = "Assetto Corsa",
             Issue = "Original Assetto Corsa display configuration recovery",
@@ -246,11 +262,12 @@ public static class RepairKnowledgeBase
             Game = "Le Mans Ultimate",
             Issue = "Wheel, pedal or button configuration no longer works",
             Detection = "The user selects the matching controls symptom in Repair Tools. A crash or missing optional file alone does not trigger this reset.",
-            RepairStrategy = "With explicit consent, preserve and remove only direct input.json, current controls.json, keyboard.json and gamepad.json beneath UserData/player. Let LMU regenerate them, retest input, and use Restore last backup if needed.",
+            RepairStrategy = "With explicit consent, preserve and remove only direct input.json, current controls.json, keyboard.json and gamepad.json beneath UserData/player. Let LMU regenerate them, retest input, and use Restore last backup if needed. When input still works but force feedback drops out, first try the in-game Reset FFB command in practice.",
             Safety = "Ask first / bindings may need remapping / retained backup",
             Signatures = Array.Empty<string>(),
             References = new[]
             {
+                Ref("Troubleshooting force feedback", "Le Mans Ultimate Support", "https://guide.lemansultimate.com/hc/en-gb/articles/15769340918927-Troubleshooting-Force-Feedback-FFB", "Describes the assignable Reset FFB command."),
                 Ref("Controller recovery", "Le Mans Ultimate Support", "https://guide.lemansultimate.com/hc/en-gb/articles/13260585473551-Common-Fixes", "Official guidance names the exact four controller files. PitMedic preserves them before resetting.")
             }
         },
@@ -564,7 +581,7 @@ public static class RepairKnowledgeBase
             Game = "iRacing",
             Issue = "Loading Error 49 / 61 / 62 / 72 and damaged track content",
             Detection = "iRacing reports a numbered track loading error or a track-specific content failure during sim launch.",
-            RepairStrategy = "In PitMedic 1.0.0.15, exact Loading Error 49 on a verified Steam install starts approval-gated Steam verification first and preserves every track folder and metadata file. Wait for downloads and retry the same track. Persistent cases need a separate, track-specific diagnosis. Other exact content errors retain their scoped repair paths.",
+            RepairStrategy = "Steam Error 49 starts Steam verification in 1.0.0.15 and later. The 1.0.0.15 track index repair can also remove shared metadata. From 1.0.0.16 exact Error 61 or 72 on a verified direct Program Files install can isolate just the named track and start the updater. Restore is available.",
             Safety = "Reversible; Steam validation may require approval because it can exceed two minutes",
             Signatures = new[] { "Loading Error 49", "Loading Error 61", "Loading Error 62", "Loading Error 72", "tracks.dat", "version.txt" },
             References = new[]
@@ -581,7 +598,7 @@ public static class RepairKnowledgeBase
             Game = "iRacing",
             Issue = "Loading Error 22 / 71 and damaged car content",
             Detection = "iRacing reports Loading Error 22/71 or car-data corruption while other content remains available.",
-            RepairStrategy = "Prefer targeted removal of the affected vehicle folder when identifiable. If several cars are implicated, reset cars.dat/version.txt and let iRacing redownload content.",
+            RepairStrategy = "In 1.0.0.15 the index repair can remove shared metadata on the first attempt. From 1.0.0.16, exact Error 22 on a verified direct Program Files install can preserve and reacquire just the car named on the failing line. Restore is available. Check Error 71 separately.",
             Safety = "Reversible / one-click when the affected content can be identified",
             Signatures = new[] { "Loading Error 22", "Loading Error 71", "cars.dat", "car data" },
             References = new[]
@@ -845,7 +862,7 @@ public static class RepairKnowledgeBase
             Id = "acc-controls",
             Game = "Assetto Corsa Competizione",
             Issue = "Damaged controller or wheel configuration",
-            Detection = "ACC reports invalid controller, DirectInput, wheel, or controls.json state around a Controls-menu or input failure.",
+            Detection = "From 1.0.0.16 the bindings reset requires evidence that controls.json itself is invalid or unreadable. A wheel disconnect alone does not qualify.",
             RepairStrategy = "Preserve controls.json, remove the active copy, and allow ACC to create a clean controller configuration. The user must remap controls afterward.",
             Safety = "Significant / reversible / ask first",
             Signatures = new[] { "controls.json", "DirectInput", "controller", "wheel" },
@@ -874,7 +891,7 @@ public static class RepairKnowledgeBase
             Game = "Assetto Corsa Competizione",
             Issue = "Logitech TrueForce or manufacturer-library conflict",
             Detection = "ACC reports TrueForce, manufacturer extras, or wheel-library failure near a controller-related crash.",
-            RepairStrategy = "Back up controls.json and set enableManufacturerExtras to false so ACC stops calling external wheel-manufacturer libraries during the controlled retest.",
+            RepairStrategy = "In 1.0.0.15 a wheel error may offer a full binding reset. From 1.0.0.16 a manufacturer-library failure offers a test of the existing enableManufacturerExtras switch. Other bytes in controls.json are preserved. After retesting, use Repair Tools to restore the original.",
             Safety = "Significant / reversible / ask first",
             Signatures = new[] { "TrueForce", "enableManufacturerExtras", "manufacturer extras" },
             References = new[]
@@ -1003,12 +1020,13 @@ public static class RepairKnowledgeBase
             Id = "ams2-championship-state",
             Game = "Automobilista 2",
             Issue = "Corrupted custom championship state",
-            Detection = "A championship or singlechamps save file changed immediately before a Championship-mode failure and no stronger system fault is present.",
-            RepairStrategy = "Preserve only the implicated championship save-state files and move them aside so AMS2 can rebuild the mode without deleting other profile data.",
+            Detection = "1.0.0.15 can recommend a repair after a recent save write. From 1.0.0.16 a named slot needs a championship-file failure. A blank Championship menu can be selected in Repair Tools.",
+            RepairStrategy = "In 1.0.0.15 the championship operation can move healthy slots from multiple profiles. If About shows 1.0.0.16 or later, PitMedic isolates one positively identified save and preserves every other slot. A blank-menu request accepts only a unique blank-named save in a single identifiable profile. Restore keeps any replacement separately.",
             Safety = "Significant / reversible / ask first",
             Signatures = new[] { "championship", "singlechamps", "championship save" },
             References = new[]
             {
+                Ref("Championship mode bug", "Reiza community", "https://forum.reizastudios.com/threads/championship-mode-bug.32498/", "Includes a recovered blank-menu case and a report with no qualifying save.", false),
                 Ref("Automobilista 2 troubleshooting", "Reiza Studios Forum", "https://forum.reizastudios.com/threads/troubleshooting-automobilista-2.9860/", "Reiza's troubleshooting forum establishes the user save hierarchy used to isolate mode-specific state; PitMedic acts only when recent championship evidence exists.", false),
             }
         },
@@ -1191,6 +1209,8 @@ public static class RepairKnowledgeBase
             "iracing-renderer-reset" or "iracing-renderer-monitor" or "iracing-renderer-openxr" or "iracing-renderer-openvr" or "iracing-renderer-oculus" => "iracing-renderer-config",
             "iracing-eac-reinstall" => "iracing-eac-error73",
             "iracing-update-reset" => "iracing-update-verification",
+            "iracing-single-car-reacquire" => "iracing-car-loading-errors",
+            "iracing-single-track-reacquire" => "iracing-track-loading-errors",
             "iracing-error77-verify" => "iracing-track-loading-errors",
             "iracing-error77-content-reacquire" => "iracing-track-loading-errors",
             "iracing-track-index-reset" => "iracing-track-loading-errors",

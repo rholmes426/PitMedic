@@ -72,13 +72,17 @@ public static class RepairPlanner
 
         if (game.Kind == GameKind.AssettoCorsaCompetizione)
         {
+            var control = AccControlPlan((liveFaults ?? Array.Empty<LiveFaultEvidence>()).Select(f => f.Message)
+                .Concat(collected.CrashHints).Concat(classification.Evidence));
+            if (control is not null) return control;
             foreach (var fault in liveFaults ?? Array.Empty<LiveFaultEvidence>())
             {
+                if (fault.SignatureId is "acc-controls" or "acc-trueforce") continue;
                 var livePlan = PlanForSignature(fault.SignatureId);
                 if (livePlan is not null) return livePlan;
             }
             var signatures = collected.RepairSignatureIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
-            foreach (var signature in new[] { "acc-control-presets", "acc-trueforce", "acc-controls", "acc-ffb", "acc-engine-config", "acc-game-user-settings", "acc-steam-content", "acc-user-profile" })
+            foreach (var signature in new[] { "acc-control-presets", "acc-ffb", "acc-engine-config", "acc-game-user-settings", "acc-steam-content", "acc-user-profile" })
             {
                 if (!signatures.Contains(signature)) continue;
                 var plan = PlanForSignature(signature);
@@ -90,7 +94,10 @@ public static class RepairPlanner
         if (game.Kind == GameKind.Automobilista2)
         {
             var signatures = collected.RepairSignatureIds.ToHashSet(StringComparer.OrdinalIgnoreCase);
-            foreach (var signature in new[] { "ams2-championship-state", "ams2-controller-config", "ams2-ffb-custom", "ams2-tuning-setups", "ams2-vr-config", "ams2-graphics-config", "ams2-default-profile", "ams2-steam-content", "ams2-user-profile" })
+            var saveEvidence = collected.CrashHints.Concat(classification.Evidence).ToArray();
+            if (signatures.Contains("ams2-championship-state") || saveEvidence.Any(ChampionshipSavePolicy.IsFailure))
+                return ChampionshipSavePolicy.FromEvidence(saveEvidence);
+            foreach (var signature in new[] { "ams2-controller-config", "ams2-ffb-custom", "ams2-tuning-setups", "ams2-vr-config", "ams2-graphics-config", "ams2-default-profile", "ams2-steam-content", "ams2-user-profile" })
             {
                 if (!signatures.Contains(signature)) continue;
                 var plan = PlanForSignature(signature);
@@ -214,6 +221,12 @@ public static class RepairPlanner
         if (lines.Any(line => System.Text.RegularExpressions.Regex.IsMatch(line,
                 @"\b(?:error|socket error)\s*[:#-]?\s*(10057|10035|10054)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)))
             return ScopedConfigurationRepair.CreatePlan(GameKind.IRacing, "iracing-socket-connection");
+        if (lines.Any(IRacingSingleContentPolicy.IsStagedError))
+            return IRacingSingleContentPolicy.Create(lines, IRacingLocator.VerifiedDirectRoot() is not null);
+        if (lines.Any(line => line.Contains("[PitMedic diagnostic signature: car-loading-error]", StringComparison.OrdinalIgnoreCase)
+            || line.Contains("[PitMedic diagnostic signature: track-loading-error]", StringComparison.OrdinalIgnoreCase))
+            && !lines.Any(line => System.Text.RegularExpressions.Regex.IsMatch(RepairEvidencePolicy.OriginalMessage(line),
+                @"\bloading\s+error\s*[:#-]?\s*(62|71)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase))) return null;
         if (lines.Any(IRacingLoadingError77Policy.IsError))
         {
             var root = IRacingLocator.FindRoot();
@@ -241,6 +254,13 @@ public static class RepairPlanner
             "iRacing", RepairSafety.Reversible, 10, true,
             new[] { "Confirm simulator and updates are closed", "Start Steam verification", "Wait for downloads and retry the same track" }, "266410") : null;
 
+    private static RepairPlan? AccControlPlan(IEnumerable<string> evidence)
+    {
+        var ids = evidence.Select(RepairEvidencePolicy.AccControlFailure).ToHashSet();
+        if (ids.Contains("acc-trueforce")) return PlanForSignature("acc-trueforce");
+        return ids.Contains("acc-controls") ? PlanForSignature("acc-controls") : null;
+    }
+
     private static RepairPlan? PlanFromEvidence(string game, IEnumerable<string> evidence)
     {
         if (game.Equals("iRacing", StringComparison.OrdinalIgnoreCase))
@@ -250,6 +270,10 @@ public static class RepairPlanner
             if (preservedPlan is not null) return preservedPlan;
         }
 
+        if (game == "Assetto Corsa Competizione" && AccControlPlan(evidence) is { } accControl)
+            return accControl;
+        if (game == "Automobilista 2" && evidence.Any(ChampionshipSavePolicy.IsFailure))
+            return ChampionshipSavePolicy.FromEvidence(evidence);
         var text = string.Join("\n", evidence);
         if (game.Equals("Assetto Corsa EVO", StringComparison.OrdinalIgnoreCase)
             && evidence.Any(line => line.Contains("vr.videosettings", StringComparison.OrdinalIgnoreCase)
@@ -257,6 +281,10 @@ public static class RepairPlanner
             return ScopedConfigurationRepair.CreatePlan(GameKind.AssettoCorsaEvo, "ace-vr-video-settings");
         foreach (var entry in RepairKnowledgeBase.Entries.Where(x => !x.IsGuidanceOnly && x.Game.Equals(game, StringComparison.OrdinalIgnoreCase)))
         {
+            if (entry.Id is "iracing-track-loading-errors" or "iracing-car-loading-errors"
+                && System.Text.RegularExpressions.Regex.IsMatch(text, @"\bloading error\s+" , System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+                && !System.Text.RegularExpressions.Regex.IsMatch(text, @"\bloading error\s+(49|62|71)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) continue;
+            if (entry.Id is "ams2-championship-state" or "acc-controls" or "acc-trueforce") continue;
             if (entry.Id == "raceroom-browser-cache" && !evidence.Any(RepairEvidencePolicy.RaceRoomLocalCacheFailure)) continue;
             if (entry.Id == "ace-video-settings" && text.Contains("vr.videosettings", StringComparison.OrdinalIgnoreCase)) continue;
             if (entry.Id is "ace-video-settings" or "raceroom-graphics-config" or "acc-game-user-settings" or "ams2-graphics-config")
@@ -464,9 +492,8 @@ public static class RepairPlanner
         "acc-ffb" => Simple("acc-ffb-reset", "Reset ACC force-feedback settings",
             "PitMedic will preserve ffbUserSettings.json and remove the active copy so ACC can regenerate force-feedback settings.",
             "Assetto Corsa Competizione", RepairSafety.Significant, 1, true, new[] { "Confirm ACC is closed", "Back up FFB settings", "Remove active FFB config", "Retest force feedback" }),
-        "acc-trueforce" => Simple("acc-trueforce-disable", "Disable ACC Logitech TrueForce extras",
-            "PitMedic will back up controls.json and disable ACC manufacturer extras when the captured failure points to the Logitech TrueForce integration.",
-            "Assetto Corsa Competizione", RepairSafety.Significant, 1, true, new[] { "Confirm ACC is closed", "Back up controls.json", "Set enableManufacturerExtras to false", "Retest ACC" }),
+        "acc-trueforce" => ScopedConfigurationRepair.CreatePlan(GameKind.AssettoCorsaCompetizione, "acc-trueforce-disable"),
+
         "acc-control-presets" => Simple("acc-control-presets-reset", "Quarantine ACC control presets",
             "PitMedic will preserve the saved Customs\\Controls presets and move the active folder aside when an old preset is crashing the Controls menu.",
             "Assetto Corsa Competizione", RepairSafety.Significant, 1, true, new[] { "Confirm ACC is closed", "Back up saved control presets", "Move active preset folder aside", "Retest Controls menu" }),
@@ -492,12 +519,6 @@ public static class RepairPlanner
         "ams2-tuning-setups" => Simple("ams2-tuning-reset", "Reset incompatible AMS2 car setups",
             "PitMedic will preserve tuning setup folders and move the active copies aside when older setups are incompatible with physics updates.",
             "Automobilista 2", RepairSafety.Significant, 1, true, new[] { "Confirm AMS2 is closed", "Back up tuning setups", "Move stale setup data aside", "Retest affected cars" }),
-        "ams2-championship-state" => Simple("ams2-championship-reset", "Quarantine corrupted AMS2 championship state",
-            "PitMedic will preserve championship save files and move the active championship state aside so Automobilista 2 can rebuild it without deleting other profile data.",
-            "Automobilista 2", RepairSafety.Significant, 1, true, new[] { "Confirm AMS2 is closed", "Preserve championship saves", "Move active championship state aside", "Retest Championship mode" }),
-        "ams2-default-profile" => Simple("ams2-default-profile-reset", "Reset AMS2 default profile settings",
-            "PitMedic will preserve default.sav and remove the active copy so Automobilista 2 can rebuild the default profile state.",
-            "Automobilista 2", RepairSafety.Significant, 1, true, new[] { "Confirm AMS2 is closed", "Back up default.sav", "Remove active default profile file", "Retest AMS2" }),
         "ams2-user-profile" => Simple("ams2-profile-reset", "Reset AMS2 user profile",
             "PitMedic will preserve the complete Documents\\Automobilista 2 folder and move the active copy aside so the simulator can create clean user data.",
             "Automobilista 2", RepairSafety.Significant, 3, true, new[] { "Confirm AMS2 is closed", "Preserve user data", "Move active profile aside", "Allow AMS2 to create clean settings" }),

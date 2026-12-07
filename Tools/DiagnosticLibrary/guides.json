@@ -340,17 +340,18 @@
   },
   "iracing-car-loading-errors": {
     "heading": "iRacing Loading Error 22 or 71",
-    "modified": "2026-11-30",
+    "modified": "2026-12-06",
     "title": "iRacing Loading Error 22 or 71: Repair Car Files | PitMedic",
     "description": "Loading Error 22 or 71 usually points to damaged or outdated iRacing car content. Identify the affected car, preserve unrelated files, and redownload only what is needed.",
-    "intro": "Loading Errors 22 and 71 usually point to missing, outdated, or damaged car files. PitMedic starts with the affected car before considering a reset of shared car metadata.",
+    "intro": "Error 22 can affect a single car. Error 71 has a different content-recovery procedure. Check the exact number and installation channel before approving a repair.",
     "meaning": "If other cars load at the same track, check the affected vehicle's files first. Error 71 can also involve shared car metadata or the pace-car safety directory. If every car fails, a single-car repair may not be enough.",
     "checks": [
       "Record which car or multiclass session triggers the loading error.",
       "Test a different car at the same track to separate car content from track content.",
       "Close iRacing before changing files in its installation directory.",
       "Start with the named car when it is identifiable. If several cars fail, review the shared-metadata recovery rather than removing the full cars directory.",
-      "From PitMedic 1.0.0.12, exact Loading Error 77 is routed to supported reacquisition. Only a single car/track folder identified by the Error 77 evidence may be isolated; ambiguous targets use the updater or Steam validation without folder removal."
+      "From PitMedic 1.0.0.12, exact Loading Error 77 is routed to supported reacquisition. Only a single car/track folder identified by the Error 77 evidence may be isolated; ambiguous targets use the updater or Steam validation without folder removal.",
+      "For a one-item repair in 1.0.0.16, review the exact folder before approving. Wait for downloads to finish and retry the same session. For a repeat failure, use the linked iRacing escalation steps. Repair Tools can restore the original and preserve a replacement download."
     ],
     "result": "iRacing should offer the removed car or shared metadata as an update. After it is downloaded again, retry the same car-and-track combination and confirm that other installed content remains available.",
     "related": [
@@ -359,7 +360,8 @@
       "iracing-content-corruption",
       "iracing-update-verification"
     ],
-    "limits": "The exact car folder must be identified before a targeted replacement. Shared metadata resets are broader; do not promise that every car error can be parsed to one folder or erase personal setups and paints. Error 77 content recovery preserves the affected folder and starts reacquisition; wait for downloads and retest before treating the problem as resolved."
+    "limits": "The single-item operation in 1.0.0.16 requires the registered direct helper and updater in Program Files and one matching failure-line path. Ambiguous paths, Steam installs and unverified custom locations require a separate diagnosis. Shared indexes are preserved by this operation.",
+    "repair": "In 1.0.0.15 the index repair can remove shared metadata on the first attempt. From 1.0.0.16, exact Error 22 on a verified direct Program Files install can preserve and reacquire just the car named on the failing line. Restore is available. Check Error 71 separately."
   },
   "iracing-eac-error73": {
     "heading": "iRacing Error 73 / Easy Anti-Cheat failure",
@@ -722,19 +724,20 @@
     "repair": "Identify the conflicting setting or installation first, then use the matching fix. Moving Documents or uninstalling software requires your approval."
   },
   "iracing-track-loading-errors": {
-    "modified": "2026-12-04",
+    "modified": "2026-12-06",
     "intro": "Record the exact track loading error and whether you use Steam or the direct iRacing installer. Steam Error 49 and direct-install update failures need different repair steps.",
     "meaning": "Record the exact track loading error and whether you use Steam or the direct iRacing installer. Steam Error 49 and direct-install update failures need different repair steps.",
     "checks": [
       "Record the complete loading error, track layout, car, and whether the installation is managed by Steam.",
       "Try the same car at another track to see whether the failure follows the track.",
       "Close iRacing and preserve track index metadata before the supported reset or validation.",
-      "From PitMedic 1.0.0.12, exact Loading Error 77 is routed to supported reacquisition. Only a single car/track folder identified by the Error 77 evidence may be isolated; ambiguous targets use the updater or Steam validation without folder removal."
+      "From PitMedic 1.0.0.12, exact Loading Error 77 is routed to supported reacquisition. Only a single car/track folder identified by the Error 77 evidence may be isolated; ambiguous targets use the updater or Steam validation without folder removal.",
+      "For a one-item repair in 1.0.0.16, review the exact folder before approving. Wait for downloads to finish and retry the same session. For a repeat failure, use the linked iRacing escalation steps. Repair Tools can restore the original and preserve a replacement download."
     ],
     "result": "Complete Steam validation or the direct iRacing update, then retry the original track and layout. Check that the exact loading error has cleared.",
-    "limits": "Steam verification is a handoff, not proof that the track now works. Standalone or unknown installations do not use the Steam Error 49 action. Do not delete all tracks or assume every numbered error has the same cause. Exact Error 77 retains its separate, backed-up single-target recovery.",
+    "limits": "The single-item operation in 1.0.0.16 requires the registered direct helper and updater in Program Files and one matching failure-line path. Ambiguous paths, Steam installs and unverified custom locations require a separate diagnosis. Shared indexes are preserved by this operation.",
     "description": "Record the exact track loading error and whether you use Steam or the direct iRacing installer.",
-    "repair": "From PitMedic 1.0.0.15, a confirmed Steam Loading Error 49 starts Steam verification first. This first step leaves track folders and index/version metadata intact. Wait for validation and downloads, then retry the same track. Persistent cases need a separate diagnosis that identifies the affected track and updater."
+    "repair": "Steam Error 49 starts Steam verification in 1.0.0.15 and later. The 1.0.0.15 track index repair can also remove shared metadata. From 1.0.0.16 exact Error 61 or 72 on a verified direct Program Files install can isolate just the named track and start the updater. Restore is available."
   },
   "iracing-trueforce-stale-state": {
     "modified": "2026-11-30",
@@ -935,10 +938,11 @@
     "description": "Custom Engine.ini settings can be involved in an ACC rendering error, although drivers or other graphics problems can cause similar failures."
   },
   "acc-controls": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-06",
     "intro": "If ACC's controls configuration is damaged, the Controls menu or device inputs may stop working.",
     "meaning": "If ACC's controls configuration is damaged, the Controls menu or device inputs may stop working.",
     "checks": [
+      "If the error identifies TrueForce or the manufacturer library, try the targeted extras check first. A controls.json reset means remapping the wheel and pedals.",
       "Confirm Windows and the vendor app can see the device, then check ACC for controls.json or input-configuration errors.",
       "Close Assetto Corsa Competizione and preserve controls.json before removing its active copy.",
       "Write down the settings you will need to enter again. Change only the files named in this check."
@@ -1192,7 +1196,7 @@
     "repair": "For qualifying local cache evidence, the existing BrowserData recovery remains available. For HTTP 503, retry later or check RaceRoom service status. A CEF prefix on a 503 line is not proof of a damaged local cache."
   },
   "acc-trueforce": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-06",
     "intro": "If an ACC crash names the wheel manufacturer's library or extras, check that integration before resetting the rest of your controls.",
     "meaning": "If an ACC crash names the wheel manufacturer's library or extras, check that integration before resetting the rest of your controls.",
     "checks": [
@@ -1201,8 +1205,9 @@
       "Review the targeted enableManufacturerExtras change before testing with it set to false."
     ],
     "result": "Repeat the same menu action or session with manufacturer extras disabled and confirm ordinary steering and pedals still work. Compare the result before deciding whether to keep the change.",
-    "limits": "Manufacturer-specific features are disabled during the test. This is not a general wheel reset, firmware repair, or reason to change every control binding.",
-    "description": "If an ACC crash names the wheel manufacturer's library or extras, check that integration before resetting the rest of your controls."
+    "limits": "The test can disable wheel lights and manufacturer feedback. If the switch is already off, missing, duplicated, or found in two possible active files, investigate another cause.",
+    "description": "If an ACC crash names the wheel manufacturer's library or extras, check that integration before resetting the rest of your controls.",
+    "repair": "In 1.0.0.15 a wheel error may offer a full binding reset. From 1.0.0.16 a manufacturer-library failure offers a test of the existing enableManufacturerExtras switch. Other bytes in controls.json are preserved. After retesting, use Repair Tools to restore the original."
   },
   "acc-control-presets": {
     "modified": "2026-11-30",
@@ -1245,17 +1250,18 @@
     "description": "If a car goes back to its factory setup, check AMS2's setup-autoload setting first. Your saved tuning data may still be fine."
   },
   "ams2-championship-state": {
-    "modified": "2026-11-30",
-    "intro": "A damaged championship save can stop one AMS2 mode while other sessions still work. Check which championship file is involved before resetting it.",
-    "meaning": "A damaged championship save can stop one AMS2 mode while other sessions still work. Check which championship file is involved before resetting it.",
+    "modified": "2026-12-06",
+    "intro": "If only Championship fails, identify the affected slot before approving a reset. In 1.0.0.15, back up every profile's championship saves before using this repair.",
+    "meaning": "A recently written save may contain healthy progress. Check which profile and slot the error names.",
     "checks": [
-      "Record the championship and the action that fails, such as opening or continuing it.",
-      "Check whether a normal session still loads and whether the failure evidence names a championship or singlechamps save.",
-      "Close AMS2 and preserve only the implicated save-state files before moving their active copies aside."
+      "Check the version in About. In 1.0.0.15 the existing repair can move multiple slots, including earlier backups. Preserve your saves outside the savegame tree first.",
+      "From 1.0.0.16, inspect the named save on the approval screen. For a blank menu with one profile, Repair Tools can check for a file literally named .sav.",
+      "Close AMS2, approve only the affected slot, then reopen Championship. Confirm other slots still load."
     ],
     "result": "Test Championship mode with newly created state. Keep the original save available for restoration or support if the failure is unchanged.",
-    "limits": "Existing championship progress may be unavailable during this test. Rebuilding mode state does not guarantee recovery of a damaged championship and does not justify removing unrelated profile files.",
-    "description": "A damaged championship save can stop one AMS2 mode while other sessions still work. Check which championship file is involved before resetting it."
+    "limits": "A blank menu has several causes. With no unique file or profile, leave the saves in place. Version 1.0.0.16 Restore handles backups made by that scoped repair. Earlier sibling backups may require manual recovery.",
+    "description": "A damaged championship save can stop one AMS2 mode while other sessions still work. Check which championship file is involved before resetting it.",
+    "repair": "In 1.0.0.15 the championship operation can move healthy slots from multiple profiles. If About shows 1.0.0.16 or later, PitMedic isolates one positively identified save and preserves every other slot. A blank-menu request accepts only a unique blank-named save in a single identifiable profile. Restore keeps any replacement separately."
   },
   "companion-simucube-clean-recovery": {
     "modified": "2026-11-30",
@@ -1540,10 +1546,11 @@
   },
   "lmu-controller-config": {
     "available_from": "1.0.0.12",
-    "modified": "2026-11-30",
+    "modified": "2026-12-06",
     "intro": "If LMU's wheel, pedal, or button bindings stop working, PitMedic can back up and reset its four controller configuration files.",
     "meaning": "You choose this settings test yourself. It does not confirm a fault in the hardware, firmware, or game.",
     "checks": [
+      "If the wheel still steers and the pedals respond, assign Reset FFB in LMU's Controls menu and try it in practice. This resets the force-feedback effect without removing your bindings. A wheel that disappears from Windows needs a different check.",
       "Confirm Windows and the wheel/pedal vendor software can see the devices. Try reconnecting and rebinding before resetting.",
       "Check the installed LMU version before resetting bindings. The V1.4 notes include a fix for some devices that failed with DirectInput Fallback false. Current vendor advice still describes a fallback for certain GameInput-incompatible pedals; consult its version-specific instructions rather than guessing a JSON filename.",
       "Close LMU. Open its simulator page in PitMedic, choose Repair Tools, select the controls symptom and review the repair.",
@@ -1656,7 +1663,7 @@
     "description": "PitMedic can ask Steam to verify the original Assetto Corsa's installed files when its stock content needs checking."
   },
   "iracing-simhub-data-config": {
-    "modified": "2026-12-04",
+    "modified": "2026-12-06",
     "available_from": "1.0.0.15",
     "user_requested": true,
     "intro": "If iRacing runs but SimHub receives no live data, check whether the existing memory feed is disabled.",
@@ -1664,13 +1671,30 @@
     "checks": [
       "Close iRacing, its UI and updater.",
       "In iRacing Repair Tools, select SimHub receives no iRacing live data and approve the edit.",
-      "The existing [Misc] irsdkEnableMem setting must be uniquely present as 0 or 1; a value already at 1 is unchanged."
+      "The existing [Misc] irsdkEnableMem setting must be uniquely present as 0 or 1; a value already at 1 is unchanged.",
+      "If the dash receives data but the wrong wheel LED profile loads on startup, check SimHub's version. For 9.13.10, use the maintainer's 9.13.11 hotfix, reselect the intended profile, restart SimHub and retest the LEDs."
     ],
     "result": "PitMedic verifies the file edit. Start the same practice session with SimHub and confirm live values. If it does not help, close iRacing and use Restore last backup.",
     "limits": "Only irsdkEnableMem changes. Missing/duplicate sections, unsupported values, unknown encoding, file changes and links stop the edit. File readback does not prove telemetry works; a live SimHub session still needs testing.",
     "related": [
       "iracing-ui-safe",
       "iracing-ui-cache"
+    ]
+  },
+  "ac-crewchief-spotter": {
+    "available_from": "1.0.0.15",
+    "modified": "2026-12-06",
+    "intro": "Crew Chief needs its CrewChiefEx integration to report nearby cars in the original Assetto Corsa.",
+    "meaning": "Start with the selected game, the installed module and its activation setting.",
+    "checks": [
+      "Select the original Assetto Corsa and the correct executable mode in Crew Chief. Start the application and confirm that you hear its startup audio.",
+      "If Crew Chief offers to install its AC integration, use that installer. If already installed, look for CrewChiefEx in the game’s apps settings or Content Manager’s Assetto Corsa Python Apps settings. Enable the matching module.",
+      "Restart the game and run a stock race with AI opponents. Check for a spotter call with a car alongside."
+    ],
+    "result": "A call about a nearby car confirms the spotter is receiving usable opponent data and audio is working.",
+    "limits": "These are manual checks. PitMedic does not install Python code or change the activation setting. This guide applies to original AC only.",
+    "related": [
+      "ac-controls-config"
     ]
   }
 }

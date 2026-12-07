@@ -12,10 +12,17 @@
       "product": "iRacing",
       "issue": "SimHub receives no iRacing shared-memory data",
       "detection": "The user selects the missing SimHub data symptom after checking SimHub configuration. An unrelated crash does not select this action.",
-      "repair": "With approval and iRacing, UI and updates closed, change only the existing irsdkEnableMem value from 0 to 1 under [Misc] in app.ini. Preserve encoding, comments, logging rate and UTF-8 preferences. Verify the setting and provide Restore. Retest a practice session with SimHub; file readback alone does not establish live telemetry.",
+      "repair": "With approval and iRacing, UI and updates closed, change only the existing irsdkEnableMem value from 0 to 1 under [Misc] in app.ini. Preserve encoding, comments, logging rate and UTF-8 preferences. Verify the setting and provide Restore. Retest a practice session with SimHub; file readback alone does not establish live telemetry. If telemetry works but the wrong LED profile loads on startup, check SimHub 9.13.10 and its 9.13.11 hotfix before changing the iRacing feed.",
       "safety": "Ask first / one-key configuration test / retained backup and Restore",
       "signatures": [],
       "references": [
+        {
+          "title": "LED profile hotfix",
+          "source": "SimHub",
+          "url": "https://www.simhubdash.com/download-2/",
+          "note": "Version 9.13.10 was withdrawn after its LED profile selection regression.",
+          "official": true
+        },
         {
           "title": "SimHub game configuration",
           "source": "SimHub developer",
@@ -339,6 +346,29 @@
       "reviewCadenceDays": 180
     },
     {
+      "id": "ac-crewchief-spotter",
+      "displayKind": "Diagnostic guidance",
+      "product": "Assetto Corsa",
+      "issue": "Crew Chief is running but the spotter is silent",
+      "detection": "Use these checks when the original Assetto Corsa runs and Crew Chief does not report nearby cars.",
+      "repair": "Select the original Assetto Corsa game in Crew Chief and start it. Use its own installation prompt if the module is missing. Check that CrewChiefEx is enabled in AC or Content Manager and test a stock race with AI opponents.",
+      "safety": "Guidance only / manual activation in the simulator",
+      "signatures": [],
+      "references": [
+        {
+          "title": "Original Assetto Corsa setup",
+          "source": "Crew Chief",
+          "url": "https://mr_belowski.gitlab.io/CrewChiefV4/GettingStarted_GameSpecific_AssettoCorsa.html",
+          "note": "The maintainer identifies the Python module and the game's activation step.",
+          "official": true
+        }
+      ],
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-12-06",
+      "reviewCadenceDays": 180
+    },
+    {
       "id": "ac-video-config",
       "displayKind": "Simulator repair",
       "product": "Assetto Corsa",
@@ -427,10 +457,17 @@
       "product": "Le Mans Ultimate",
       "issue": "Wheel, pedal or button configuration no longer works",
       "detection": "The user selects the matching controls symptom in Repair Tools. A crash or missing optional file alone does not trigger this reset.",
-      "repair": "With explicit consent, preserve and remove only direct input.json, current controls.json, keyboard.json and gamepad.json beneath UserData/player. Let LMU regenerate them, retest input, and use Restore last backup if needed.",
+      "repair": "With explicit consent, preserve and remove only direct input.json, current controls.json, keyboard.json and gamepad.json beneath UserData/player. Let LMU regenerate them, retest input, and use Restore last backup if needed. When input still works but force feedback drops out, first try the in-game Reset FFB command in practice.",
       "safety": "Ask first / bindings may need remapping / retained backup",
       "signatures": [],
       "references": [
+        {
+          "title": "Troubleshooting force feedback",
+          "source": "Le Mans Ultimate Support",
+          "url": "https://guide.lemansultimate.com/hc/en-gb/articles/15769340918927-Troubleshooting-Force-Feedback-FFB",
+          "note": "Describes the assignable Reset FFB command.",
+          "official": true
+        },
         {
           "title": "Controller recovery",
           "source": "Le Mans Ultimate Support",
@@ -1070,7 +1107,7 @@
       "product": "iRacing",
       "issue": "Loading Error 49 / 61 / 62 / 72 and damaged track content",
       "detection": "iRacing reports a numbered track loading error or a track-specific content failure during sim launch.",
-      "repair": "In PitMedic 1.0.0.15, exact Loading Error 49 on a verified Steam install starts approval-gated Steam verification first and preserves every track folder and metadata file. Wait for downloads and retry the same track. Persistent cases need a separate, track-specific diagnosis. Other exact content errors retain their scoped repair paths.",
+      "repair": "Steam Error 49 starts Steam verification in 1.0.0.15 and later. The 1.0.0.15 track index repair can also remove shared metadata. From 1.0.0.16 exact Error 61 or 72 on a verified direct Program Files install can isolate just the named track and start the updater. Restore is available.",
       "safety": "Reversible; Steam validation may require approval because it can exceed two minutes",
       "signatures": [
         "Loading Error 49",
@@ -1121,7 +1158,7 @@
       "product": "iRacing",
       "issue": "Loading Error 22 / 71 and damaged car content",
       "detection": "iRacing reports Loading Error 22/71 or car-data corruption while other content remains available.",
-      "repair": "Prefer targeted removal of the affected vehicle folder when identifiable. If several cars are implicated, reset cars.dat/version.txt and let iRacing redownload content.",
+      "repair": "In 1.0.0.15 the index repair can remove shared metadata on the first attempt. From 1.0.0.16, exact Error 22 on a verified direct Program Files install can preserve and reacquire just the car named on the failing line. Restore is available. Check Error 71 separately.",
       "safety": "Reversible / one-click when the affected content can be identified",
       "signatures": [
         "Loading Error 22",
@@ -1694,7 +1731,7 @@
       "displayKind": "Simulator repair",
       "product": "Assetto Corsa Competizione",
       "issue": "Damaged controller or wheel configuration",
-      "detection": "ACC reports invalid controller, DirectInput, wheel, or controls.json state around a Controls-menu or input failure.",
+      "detection": "From 1.0.0.16 the bindings reset requires evidence that controls.json itself is invalid or unreadable. A wheel disconnect alone does not qualify.",
       "repair": "Preserve controls.json, remove the active copy, and allow ACC to create a clean controller configuration. The user must remap controls afterward.",
       "safety": "Significant / reversible / ask first",
       "signatures": [
@@ -1750,7 +1787,7 @@
       "product": "Assetto Corsa Competizione",
       "issue": "Logitech TrueForce or manufacturer-library conflict",
       "detection": "ACC reports TrueForce, manufacturer extras, or wheel-library failure near a controller-related crash.",
-      "repair": "Back up controls.json and set enableManufacturerExtras to false so ACC stops calling external wheel-manufacturer libraries during the controlled retest.",
+      "repair": "In 1.0.0.15 a wheel error may offer a full binding reset. From 1.0.0.16 a manufacturer-library failure offers a test of the existing enableManufacturerExtras switch. Other bytes in controls.json are preserved. After retesting, use Repair Tools to restore the original.",
       "safety": "Significant / reversible / ask first",
       "signatures": [
         "TrueForce",
@@ -2022,8 +2059,8 @@
       "displayKind": "Simulator repair",
       "product": "Automobilista 2",
       "issue": "Corrupted custom championship state",
-      "detection": "A championship or singlechamps save file changed immediately before a Championship-mode failure and no stronger system fault is present.",
-      "repair": "Preserve only the implicated championship save-state files and move them aside so AMS2 can rebuild the mode without deleting other profile data.",
+      "detection": "1.0.0.15 can recommend a repair after a recent save write. From 1.0.0.16 a named slot needs a championship-file failure. A blank Championship menu can be selected in Repair Tools.",
+      "repair": "In 1.0.0.15 the championship operation can move healthy slots from multiple profiles. If About shows 1.0.0.16 or later, PitMedic isolates one positively identified save and preserves every other slot. A blank-menu request accepts only a unique blank-named save in a single identifiable profile. Restore keeps any replacement separately.",
       "safety": "Significant / reversible / ask first",
       "signatures": [
         "championship",
@@ -2031,6 +2068,13 @@
         "championship save"
       ],
       "references": [
+        {
+          "title": "Championship mode bug",
+          "source": "Reiza community",
+          "url": "https://forum.reizastudios.com/threads/championship-mode-bug.32498/",
+          "note": "Includes a recovered blank-menu case and a report with no qualifying save.",
+          "official": false
+        },
         {
           "title": "Automobilista 2 troubleshooting",
           "source": "Reiza Studios Forum",

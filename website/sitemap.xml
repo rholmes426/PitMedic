@@ -7,8 +7,8 @@
   <url><loc>https://pitmedic.com/simulators/automobilista-2/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pitmedic.com/simulators/raceroom/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
   <url><loc>https://pitmedic.com/simulators/assetto-corsa-evo/</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
-  <url><loc>https://pitmedic.com/diagnostic-library/</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://pitmedic.com/diagnostic-library/iracing-simhub-data-config/</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pitmedic.com/diagnostic-library/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://pitmedic.com/diagnostic-library/iracing-simhub-data-config/</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/windows-integrity-check/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/windows-system-file-integrity/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/windows-dns-cache-recovery/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -20,10 +20,11 @@
   <url><loc>https://pitmedic.com/diagnostic-library/rfactor2-shader-cache/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/rfactor2-steam-content/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/rfactor2-trace-log/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pitmedic.com/diagnostic-library/ac-crewchief-spotter/</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/ac-video-config/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/ac-controls-config/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/ac-steam-content/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://pitmedic.com/diagnostic-library/lmu-controller-config/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pitmedic.com/diagnostic-library/lmu-controller-config/</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/iracing-socket-connection/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/iracing-spotter-loading-error-63/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/lmu-content-corruption/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -45,8 +46,8 @@
   <url><loc>https://pitmedic.com/diagnostic-library/iracing-could-not-find-sim/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/iracing-content-file-locked/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/iracing-missing-file-privileges/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://pitmedic.com/diagnostic-library/iracing-track-loading-errors/</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://pitmedic.com/diagnostic-library/iracing-car-loading-errors/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pitmedic.com/diagnostic-library/iracing-track-loading-errors/</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pitmedic.com/diagnostic-library/iracing-car-loading-errors/</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/iracing-loading-error-3/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/iracing-trueforce-stale-state/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/iracing-compatibility-flags/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -64,9 +65,9 @@
   <url><loc>https://pitmedic.com/diagnostic-library/raceroom-steam-content/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/acc-game-user-settings/</loc><lastmod>2026-12-04</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/acc-engine-config/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://pitmedic.com/diagnostic-library/acc-controls/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pitmedic.com/diagnostic-library/acc-controls/</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/acc-ffb/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://pitmedic.com/diagnostic-library/acc-trueforce/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pitmedic.com/diagnostic-library/acc-trueforce/</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/acc-control-presets/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/acc-user-profile/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/acc-steam-content/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
@@ -75,7 +76,7 @@
   <url><loc>https://pitmedic.com/diagnostic-library/ams2-controller-config/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/ams2-ffb-custom/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/ams2-tuning-setups/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
-  <url><loc>https://pitmedic.com/diagnostic-library/ams2-championship-state/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://pitmedic.com/diagnostic-library/ams2-championship-state/</loc><lastmod>2026-12-06</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/ams2-default-profile/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/ams2-user-profile/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://pitmedic.com/diagnostic-library/ams2-steam-content/</loc><lastmod>2026-11-30</lastmod><changefreq>monthly</changefreq><priority>0.7</priority></url>

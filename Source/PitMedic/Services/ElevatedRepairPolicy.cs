@@ -6,6 +6,9 @@ public static class ElevatedRepairPolicy
     {
         "lmu-controller-config",
         "lmu-controller-config-restore",
+        IRacingSingleContentPolicy.CarId,
+        IRacingSingleContentPolicy.TrackId,
+        IRacingSingleContentPolicy.RestoreId,
         "iracing-error77-content-reacquire",
         "iracing-error77-verify",
         // Le Mans Ultimate files beneath the Steam installation.

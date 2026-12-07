@@ -15,6 +15,7 @@ internal static class ScoutRepairTests
 
     public static void Run()
     {
+        QueuedRepairTests.Run();
         const string json = "{\r\n \"RacelabLMUPlugin.dll\": {\" Enabled\": 1, \"Options\":{\"Enabled\":1}},\r\n \"Legacy.dll\":{\"Enabled\":1}, \"Off.dll\":{\" Enabled\":0}, \"Metadata\":{\"Enabled\":1}\r\n}";
         var expected = json.Replace("\" Enabled\": 1", "\" Enabled\": 0").Replace("\"Legacy.dll\":{\"Enabled\":1}", "\"Legacy.dll\":{\"Enabled\":0}");
         var raw = Encoding.UTF8.GetBytes(json);
