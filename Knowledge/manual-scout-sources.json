@@ -7,6 +7,32 @@
   "qualification": "Official/developer evidence or independently corroborated first-hand reports may support proposals. Community advice alone remains explicitly unvalidated until current applicability and tests are established.",
   "additionalSources": [
     {
+      "id": "crewchief-original-ac-integration",
+      "products": [
+        "Assetto Corsa"
+      ],
+      "authority": "developer",
+      "category": "integration-documentation",
+      "url": "https://mr_belowski.gitlab.io/CrewChiefV4/GettingStarted_GameSpecific_AssettoCorsa.html",
+      "searchTemplate": "site:mr_belowski.gitlab.io/CrewChiefV4 Assetto Corsa CrewChiefEx {symptom}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-06",
+      "notes": "The maintainer identifies the CrewChiefEx module, its installed location, and in-game activation. Crew Chief already offers installation. Validate the installed module and active INI mapping separately."
+    },
+    {
+      "id": "reiza-championship-save-outcomes",
+      "products": [
+        "Automobilista 2"
+      ],
+      "authority": "community",
+      "category": "vendor-operated-community",
+      "url": "https://forum.reizastudios.com/threads/championship-mode-bug.32498/",
+      "searchTemplate": "site:forum.reizastudios.com singlechamps championship save {symptom}",
+      "access": "thread-and-outcomes-opened",
+      "checkedOn": "2026-12-06",
+      "notes": "A user confirmed recovery after isolating a blank-named .sav. Another user had no such folder. Also check legitimate named championship slots and earlier backups."
+    },
+    {
       "id": "crewchief-rfactor2-integration",
       "products": [
         "rFactor 2"
