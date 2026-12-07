@@ -1,5 +1,18 @@
 # PitMedic pending updates
 
+## Manual Scout review — December 6, 2026
+
+[Evidence, affected code paths, acceptance tests and source coverage](Research/KnowledgeScoutReview-2026-12-06.md). Based on signed 1.0.0.15. All six items below are proposals.
+
+| Priority and ID | Queued work | Diagnostic Library deliverable |
+| --- | --- | --- |
+| First · KS-MAN-AMS2-CHAMP-SCOPE | Require championship-specific evidence and isolate one implicated save in the selected profile. Keep healthy slots, other profiles and prior backups intact across retries. | Update `ams2-championship-state` |
+| Next · KS-MAN-IR-SINGLE-CONTENT-FIRST | For exact Errors 22, 61 and 72 on a verified direct installation, reacquire one identified car or track first. Preserve shared metadata until a separately confirmed, persistent case. | Update `iracing-car-loading-errors` and `iracing-track-loading-errors` |
+| Next · KS-MAN-ACC-TRUEFORCE-ROUTING | Resolve overlapping wheel/TrueForce evidence consistently in live and saved plans. Offer the targeted extras test only on specific evidence and preserve working bindings. | Update `acc-trueforce` and `acc-controls` |
+| New repair · KS-MAN-AC-CREWCHIEF-ENABLE | Enable only a verified, already-installed, disabled CrewChiefEx module for original AC. Validate the active INI mapping, stock-session spotter output and Restore alongside the pending MOZA work. | New `ac-crewchief-spotter` |
+| Guidance · KS-MAN-SIMHUB-LED-91310 | Distinguish SimHub 9.13.10's LED-profile substitution at startup from missing simulator data. Document the maintainer's 9.13.11 hotfix and retest. | Update `iracing-simhub-data-config` troubleshooting |
+| Guidance · KS-MAN-LMU-FFB-BIND | For loss of force feedback with steering and pedals still present, document LMU's in-game Reset FFB control before offering a binding reset. | Update `lmu-controller-config` |
+
 ## Signed 1.0.0.15 — December 4, 2026
 
 [Signed release](https://github.com/rholmes426/PitMedic/releases/tag/v1.0.0.15)
