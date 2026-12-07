@@ -118,8 +118,9 @@ public sealed class IRacingLiveLogMonitor : ILiveLogMonitor
     {
         if (IRacingUpdateGuard.SuppressDiagnostic(id, updating)) return;
         var now = _now();
-        if (_seenSignatures.TryGetValue(id, out var last) && now - last < TimeSpan.FromSeconds(75)) return;
-        _seenSignatures[id] = now;
+        var key = id == "single-content-error" ? id + ":" + IRacingSingleContentPolicy.EvidenceKey(message) : id;
+        if (_seenSignatures.TryGetValue(key, out var last) && now - last < TimeSpan.FromSeconds(75)) return;
+        _seenSignatures[key] = now;
         found.Add(new LiveFaultEvidence(now, id, category, message, source, GameKind.IRacing));
     }
 
@@ -191,13 +192,17 @@ public sealed class IRacingLiveLogMonitor : ILiveLogMonitor
         if (System.Text.RegularExpressions.Regex.IsMatch(lower, @"\b(?:error|socket error)\s*[:#-]?\s*(10057|10035|10054)\b"))
             return Match("socket-connection-error", "iRacing socket connection failure", line, out id, out category, out message);
 
+        if (IRacingSingleContentPolicy.IsStagedError(line))
+            return Match("single-content-error", "iRacing car or track loading failure",
+                IRacingSingleContentPolicy.BoundedEvidence(line),
+                out id, out category, out message);
         if (lower.Contains("loading error 3"))
             return Match("loading-error-3", "iRacing user configuration/content failure", line, out id, out category, out message);
 
-        if (lower.Contains("loading error 61") || lower.Contains("loading error 62") || lower.Contains("loading error 72"))
+        if (System.Text.RegularExpressions.Regex.IsMatch(lower, @"\bloading error 62\b"))
             return Match("track-loading-error", "iRacing track content failure", line, out id, out category, out message);
 
-        if (lower.Contains("loading error 22") || lower.Contains("loading error 71"))
+        if (System.Text.RegularExpressions.Regex.IsMatch(lower, @"\bloading error 71\b"))
             return Match("car-loading-error", "iRacing car content failure", line, out id, out category, out message);
 
         if (lower.Contains("loading error 49"))

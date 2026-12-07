@@ -52,6 +52,13 @@ public sealed class LogCollector
         var affectedContent = new List<string>();
         var repairSignatures = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+        var currentSessionLogs = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        void RememberSessionLog(FileInfo source, string copied)
+        {
+            if (source.CreationTimeUtc >= sessionCutoff.UtcDateTime && source.LastWriteTimeUtc <= incidentTime.UtcDateTime.AddSeconds(1))
+                currentSessionLogs.Add(copied);
+        }
+
         if (game.Kind == GameKind.IRacing)
         {
             var iracing = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "iRacing");
@@ -59,7 +66,7 @@ public sealed class LogCollector
                 f.Name.StartsWith("iRacingSim64Dx11", StringComparison.OrdinalIgnoreCase)
                 || f.Name.Equals("eos_anticheat_errors.txt", StringComparison.OrdinalIgnoreCase)
                 || f.Name.Equals("sim_launch.txt", StringComparison.OrdinalIgnoreCase)
-                || f.Extension.Equals(".log", StringComparison.OrdinalIgnoreCase));
+                || f.Extension.Equals(".log", StringComparison.OrdinalIgnoreCase), copiedFile: RememberSessionLog);
         }
         else if (game.Kind == GameKind.LeMansUltimate)
         {
@@ -105,7 +112,7 @@ public sealed class LogCollector
         else if (game.Kind == GameKind.AssettoCorsaCompetizione)
         {
             var saved = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AC2", "Saved");
-            logFiles += CopyRecent(Path.Combine(saved, "Logs"), logsDest, logCutoff, f => f.Extension.Equals(".log", StringComparison.OrdinalIgnoreCase) || f.Extension.Equals(".txt", StringComparison.OrdinalIgnoreCase));
+            logFiles += CopyRecent(Path.Combine(saved, "Logs"), logsDest, logCutoff, f => f.Extension.Equals(".log", StringComparison.OrdinalIgnoreCase) || f.Extension.Equals(".txt", StringComparison.OrdinalIgnoreCase), copiedFile: RememberSessionLog);
             dumpFiles += CopyRecent(Path.Combine(saved, "Crashes"), dumpsDest, dumpCutoff, f => f.Extension.Equals(".dmp", StringComparison.OrdinalIgnoreCase) || f.Extension.Equals(".log", StringComparison.OrdinalIgnoreCase));
         }
         else if (game.Kind == GameKind.RFactor2)
@@ -123,7 +130,7 @@ public sealed class LogCollector
             var ams2 = GetAms2DocumentsRoot();
             // AMS2 does not provide a consistently documented always-on support log. Collect any
             // recent simulator-owned diagnostic text that exists, plus Windows/CrashDumps below.
-            logFiles += CopyRecent(ams2, logsDest, logCutoff, f => f.Extension.Equals(".log", StringComparison.OrdinalIgnoreCase));
+            logFiles += CopyRecent(ams2, logsDest, logCutoff, f => f.Extension.Equals(".log", StringComparison.OrdinalIgnoreCase), copiedFile: RememberSessionLog);
         }
 
         var crashDumps = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "CrashDumps");
@@ -160,7 +167,7 @@ public sealed class LogCollector
                     foreach (var relative in LmuLogEvidenceParser.ExtractAffectedInstalledContent(text))
                         affectedContent.Add(relative);
 
-                DetectRepairSignatures(game, text, repairSignatures, hints);
+                DetectRepairSignatures(game, text, repairSignatures, hints, currentSessionLogs.Contains(file));
 
                 if (game.Kind == GameKind.LeMansUltimate
                     && Path.GetFileName(file).StartsWith("trace", StringComparison.OrdinalIgnoreCase))
@@ -196,25 +203,6 @@ public sealed class LogCollector
                 repairSignatures.Add("lmu-ghub-conflict");
         }
 
-        if (game.Kind == GameKind.Automobilista2)
-        {
-            try
-            {
-                var savegame = Path.Combine(GetAms2DocumentsRoot(), "savegame");
-                if (Directory.Exists(savegame))
-                {
-                    var recentChampionshipState = Directory.EnumerateFiles(savegame, "*.sav", SearchOption.AllDirectories)
-                        .Select(f => new FileInfo(f))
-                        .Any(f => f.LastWriteTimeUtc >= incidentTime.AddMinutes(-10).UtcDateTime
-                            && (f.Name.Contains("championship", StringComparison.OrdinalIgnoreCase)
-                                || (f.DirectoryName?.Contains("singlechamps", StringComparison.OrdinalIgnoreCase) ?? false)
-                                || f.Name.Equals(".sav", StringComparison.OrdinalIgnoreCase)));
-                    if (recentChampionshipState) repairSignatures.Add("ams2-championship-state");
-                }
-            }
-            catch { }
-        }
-
         var collected = new CollectedEvidence(
             logFiles,
             dumpFiles,
@@ -226,10 +214,22 @@ public sealed class LogCollector
         return ExitLogEvidencePolicy.Normalize(game.Kind, collected);
     }
 
-    internal static void DetectRepairSignatures(GameDefinition game, string text, ISet<string> signatures, ICollection<string> hints)
+    internal static void DetectRepairSignatures(GameDefinition game, string text, ISet<string> signatures, ICollection<string> hints, bool currentSessionFile = true)
     {
         foreach (var line in text.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries))
         {
+            if (game.Kind == GameKind.IRacing && currentSessionFile && IRacingSingleContentPolicy.IsStagedError(line) && line.Length <= 512 && hints.Count < 8)
+                hints.Add(line);
+            if (game.Kind == GameKind.AssettoCorsaCompetizione && RepairEvidencePolicy.AccControlFailure(line) is not null)
+            {
+                if (!currentSessionFile || line.Length > 512) continue;
+                if (hints.Count < 8) hints.Add(line);
+            }
+            if (game.Kind == GameKind.Automobilista2 && ChampionshipSavePolicy.IsFailure(line))
+            {
+                if (!currentSessionFile || line.Length > 512) continue;
+                if (hints.Count < 8) hints.Add(line);
+            }
             if (game.Kind == GameKind.RaceRoom && hints.Count < 12)
             {
                 if (RepairEvidencePolicy.RaceRoomLocalCacheFailure(line)) hints.Add("RaceRoom local cache failure: " + line[..Math.Min(512, line.Length)]);
@@ -298,8 +298,7 @@ public sealed class LogCollector
         {
             if ((lower.Contains("gameusersettings") || lower.Contains("resolution") || lower.Contains("fullscreen")) && IsFailureText(lower)) signatures.Add("acc-game-user-settings");
             if (IsAccGraphicsFailure(lower)) signatures.Add("acc-engine-config");
-            if ((lower.Contains("controls.json") || lower.Contains("directinput") || lower.Contains("controller")) && IsFailureText(lower)) signatures.Add("acc-controls");
-            if ((lower.Contains("trueforce") || lower.Contains("manufacturerextras") || lower.Contains("manufacturer extras")) && (lower.Contains("failed") || lower.Contains("error") || lower.Contains("crash"))) signatures.Add("acc-trueforce");
+            if (RepairEvidencePolicy.AccControlFailure(lower) is { } control) signatures.Add(control);
             if (lower.Contains("ffb") && (lower.Contains("failed") || lower.Contains("invalid") || lower.Contains("error"))) signatures.Add("acc-ffb");
             if (lower.Contains("customs\\controls") && (lower.Contains("crash") || lower.Contains("failed") || lower.Contains("invalid"))) signatures.Add("acc-control-presets");
             if (IsAccContentFailure(lower)) signatures.Add("acc-steam-content");
@@ -312,7 +311,7 @@ public sealed class LogCollector
             if ((lower.Contains("controllersettings") || lower.Contains("controller config")) && IsFailureText(lower)) signatures.Add("ams2-controller-config");
             if (lower.Contains("ffb_custom_settings") && IsFailureText(lower)) signatures.Add("ams2-ffb-custom");
             if ((lower.Contains("tuningsetups") || lower.Contains("tuning setup")) && IsFailureText(lower)) signatures.Add("ams2-tuning-setups");
-            if ((lower.Contains("championship") || lower.Contains("singlechamps")) && IsFailureText(lower)) signatures.Add("ams2-championship-state");
+            if (ChampionshipSavePolicy.IsFailure(lower)) signatures.Add("ams2-championship-state");
             if (lower.Contains("default.sav") && lower.Contains("profile") && IsFailureText(lower)) signatures.Add("ams2-default-profile");
             if ((lower.Contains("file") || lower.Contains("package")) && (lower.Contains("missing") || lower.Contains("corrupt") || lower.Contains("failed to load"))) signatures.Add("ams2-steam-content");
             if (lower.Contains("profile") && (lower.Contains("corrupt") || lower.Contains("invalid") || lower.Contains("parse"))) signatures.Add("ams2-user-profile");
@@ -461,7 +460,7 @@ public sealed class LogCollector
     }
 
     private static int CopyRecent(string source, string destination, DateTimeOffset cutoff,
-        Func<FileInfo, bool> predicate, SearchOption searchOption = SearchOption.AllDirectories)
+        Func<FileInfo, bool> predicate, SearchOption searchOption = SearchOption.AllDirectories, Action<FileInfo, string>? copiedFile = null)
     {
         if (!Directory.Exists(source)) return 0;
         var copied = 0;
@@ -478,6 +477,7 @@ public sealed class LogCollector
                     var target = Path.Combine(destination, safe);
                     if (File.Exists(target)) target = Path.Combine(destination, $"{Path.GetFileNameWithoutExtension(safe)}_{Guid.NewGuid():N}{info.Extension}");
                     info.CopyTo(target, false);
+                    copiedFile?.Invoke(info, target);
                     copied++;
                 }
                 catch { }

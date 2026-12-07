@@ -29,6 +29,34 @@ public static class IRacingLocator
         catch { return root.Contains("steamapps", StringComparison.OrdinalIgnoreCase); }
     }
 
+    // Elevated content operations use the machine-installed service as the
+    // authority for the root. Per-user registry hints cannot establish it.
+    public static string? VerifiedDirectRoot()
+    {
+        if (!OperatingSystem.IsWindows()) return null;
+        try
+        {
+            using var machine = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
+            using var service = machine.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\iRacingService");
+            var command = Environment.ExpandEnvironmentVariables(service?.GetValue("ImagePath") as string ?? "");
+            var match = System.Text.RegularExpressions.Regex.Match(command,
+                @"^\s*""?(?<exe>[a-z]:\\[^""]+?\\iRacingService64\.exe)(?:""|\s|$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+            if (!match.Success) return null;
+            var root = Path.GetDirectoryName(Path.GetFullPath(match.Groups["exe"].Value))!;
+            if (root.Split(Path.DirectorySeparatorChar).Contains("steamapps", StringComparer.OrdinalIgnoreCase) || IsSteamInstall(root))
+                return null;
+            // Start the existing vendor updater only in a machine-managed Program Files installation.
+            var managed = new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 }
+                .Select(Environment.GetFolderPath).Where(p => !string.IsNullOrEmpty(p))
+                .Any(p => root.StartsWith(Path.TrimEndingDirectorySeparator(p) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase));
+            if (!managed || !root.Equals(FindRoot(), StringComparison.OrdinalIgnoreCase)) return null;
+            var serviceFile = ScopedConfigurationRepair.CheckPath(root, "iRacingService64.exe");
+            return File.Exists(serviceFile) && new[] { "iRacingUpdater.exe", Path.Combine("updater", "iRacingUpdater.exe") }
+                .Any(name => File.Exists(ScopedConfigurationRepair.CheckPath(root, name))) ? root : null;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Security.SecurityException or ArgumentException) { return null; }
+    }
+
     private static IReadOnlyList<string> DirectCandidates()
     {
         var result = new List<string>();

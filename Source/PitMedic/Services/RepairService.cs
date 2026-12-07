@@ -48,6 +48,7 @@ public sealed class RepairService : IDisposable
     {
         if (WindowsRepairPolicy.IsSupported(plan.Id)
             && (automatic || WindowsRepairPolicy.FromRequest(incident)?.Id != plan.Id)) return false;
+        if (automatic && plan.Id is IRacingSingleContentPolicy.CarId or IRacingSingleContentPolicy.TrackId or IRacingSingleContentPolicy.RestoreId) return false;
         if (automatic && (ScopedConfigurationRepair.IsSupported(plan.Id) || plan.Id == UserRequestedRepairPolicy.RFactor2VerificationId)) return false;
         if (IRacingDiagnosticPolicy.IsStatusOnlyFinding(incident)
             || LegacyProcessExitPolicy.IsUnverifiedRunningStatus(incident)) return false;
@@ -430,6 +431,8 @@ public sealed class RepairService : IDisposable
         {
             "ac-steam-verify" => await RepairAssettoCorsaVerifyAsync(incident, plan, backupRoot, token),
             _ when ScopedConfigurationRepair.IsSupported(plan.Id) => await RepairScopedConfigurationAsync(incident, plan, backupRoot, token),
+            IRacingSingleContentPolicy.CarId or IRacingSingleContentPolicy.TrackId or IRacingSingleContentPolicy.RestoreId
+                => RepairSingleIRacingContent(plan, token),
             "iracing-error77-verify" => await RepairIRacingError77VerifyAsync(incident, plan, backupRoot, token),
             "iracing-error77-content-reacquire" => await RepairIRacingError77Async(incident, plan, backupRoot, token),
             "iracing-error49-verify" => await RequestError49VerificationAsync(incident, plan, backupRoot, token),
@@ -484,9 +487,8 @@ public sealed class RepairService : IDisposable
 
             "acc-game-user-settings-reset" => await RepairAccFileAsync(incident, plan, backupRoot, token, "GameUserSettings.ini", Path.Combine(GetAccLocalConfigRoot(), "GameUserSettings.ini"), "display/startup settings"),
             "acc-engine-config-reset" => await RepairAccFileAsync(incident, plan, backupRoot, token, "Engine.ini", Path.Combine(GetAccLocalConfigRoot(), "Engine.ini"), "engine configuration"),
-            "acc-controls-reset" => await RepairAccFileAsync(incident, plan, backupRoot, token, "controls.json", Path.Combine(GetAccDocumentsRoot(), "Config", "controls.json"), "controller configuration"),
+            "acc-controls-reset" => await RepairAccFileAsync(incident, plan, backupRoot, token, "controls.json", Path.Combine(RepairEvidencePolicy.AccConfigRoot(GetAccDocumentsRoot()), "controls.json"), "controller configuration"),
             "acc-ffb-reset" => await RepairAccFileAsync(incident, plan, backupRoot, token, "ffbUserSettings.json", Path.Combine(GetAccDocumentsRoot(), "Config", "ffbUserSettings.json"), "force-feedback settings"),
-            "acc-trueforce-disable" => await RepairAccTrueForceAsync(incident, plan, backupRoot, token),
             "acc-control-presets-reset" => await RepairAccControlPresetsAsync(incident, plan, backupRoot, token),
             "acc-profile-reset" => await RepairAccProfileAsync(incident, plan, backupRoot, token),
             "acc-steam-verify" => await RepairSteamVerifyAsync(incident, plan, backupRoot, token, GameKind.AssettoCorsaCompetizione, "Assetto Corsa Competizione", "805550"),
@@ -497,7 +499,6 @@ public sealed class RepairService : IDisposable
             "ams2-ffb-reset" => await RepairAms2FilesAsync(incident, plan, backupRoot, token, "custom FFB settings", new[] { Path.Combine(GetAms2DocumentsRoot(), "ffb_custom_settings.txt") }),
             "ams2-tuning-reset" => await RepairAms2TuningAsync(incident, plan, backupRoot, token),
             "ams2-default-profile-reset" => await RepairAms2FilesAsync(incident, plan, backupRoot, token, "default profile", FindAms2ProfileFiles("default.sav")),
-            "ams2-championship-reset" => await RepairAms2ChampionshipAsync(incident, plan, backupRoot, token),
             "ams2-profile-reset" => await RepairAms2ProfileAsync(incident, plan, backupRoot, token),
             "ams2-steam-verify" => await RepairSteamVerifyAsync(incident, plan, backupRoot, token, GameKind.Automobilista2, "Automobilista 2", "1066890"),
             _ => throw new NotSupportedException($"This repair playbook is not implemented yet: {plan.Id}")
@@ -516,6 +517,8 @@ public sealed class RepairService : IDisposable
         if (option.Game == GameKind.RFactor2) EnsureRFactor2ToolsClosed();
         var root = option.Game switch
         {
+            GameKind.Automobilista2 => Path.Combine(GetAms2DocumentsRoot(), "savegame"),
+            GameKind.AssettoCorsaCompetizione => RepairEvidencePolicy.AccConfigRoot(GetAccDocumentsRoot()),
             GameKind.AssettoCorsa => AssettoCorsaPolicy.ConfigurationRoot,
             GameKind.IRacing => option.Id == "iracing-ui-cache" ? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) : GetIRacingDocumentsRoot(),
             GameKind.AssettoCorsaEvo => UserConfigurationLocations.AceSavedGamesRoot(),
@@ -527,7 +530,8 @@ public sealed class RepairService : IDisposable
         UpdateSimple(incident, plan, 15, "Creating backup", "Preserving the repair's files before making changes...", 1, 3, backupRoot);
         var storage = _executeElevatedRepairsLocally ? AppPaths.ElevatedRepairs : AppPaths.Repairs;
         EnsureGameNotRunning(option.Game, plan.Game);
-        var result = ScopedConfigurationRepair.Execute(plan.Id, root, backupRoot, Path.Combine(storage, "Backups"), token);
+        var result = ScopedConfigurationRepair.Execute(plan.Id, root, backupRoot, Path.Combine(storage, "Backups"), token,
+            option.Id == ChampionshipSavePolicy.RepairId ? plan.AffectedContentRelativePaths.SingleOrDefault() : null);
         if (option.Id == "iracing-ui-cache" && !ScopedConfigurationRepair.IsRestore(plan.Id))
         {
             await RestartIRacingServiceAsync(IRacingLocator.FindRoot() ?? throw new DirectoryNotFoundException("iRacing was not found."), token);
@@ -543,6 +547,20 @@ public sealed class RepairService : IDisposable
         AssettoCorsaPolicy.EnsureConfigurationWritersClosed();
         await RepairSteamVerifyAsync(incident, plan, backupRoot, token, GameKind.AssettoCorsa, "Assetto Corsa", AssettoCorsaPolicy.SteamAppId);
         return "Steam verification for original Assetto Corsa was started. Wait for Steam to finish and test a stock car and track. Steam may replace modified stock files; third-party mods are not repaired.";
+    }
+
+    private string RepairSingleIRacingContent(RepairPlan plan, CancellationToken token)
+    {
+        EnsureGameNotRunning(GameKind.IRacing, "iRacing");
+        var root = IRacingLocator.VerifiedDirectRoot() ?? throw new InvalidOperationException("The direct iRacing installation and updater could not be verified.");
+        if (plan.Id == IRacingSingleContentPolicy.RestoreId) return IRacingSingleContentPolicy.Restore(root, token);
+        var relative = plan.AffectedContentRelativePaths.Single();
+        return IRacingSingleContentPolicy.Reacquire(root, relative, () =>
+        {
+            EnsureGameNotRunning(GameKind.IRacing, "iRacing");
+            token.ThrowIfCancellationRequested();
+            StartIRacingUpdater(root, string.Empty);
+        }, token);
     }
 
     private async Task<string> RepairIRacingError77VerifyAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
@@ -1269,20 +1287,6 @@ public sealed class RepairService : IDisposable
         return $"ACC {fileName} was reset. The original file is preserved in the PitMedic repair backup.";
     }
 
-    private async Task<string> RepairAccTrueForceAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
-    {
-        EnsureGameNotRunning(GameKind.AssettoCorsaCompetizione, "Assetto Corsa Competizione");
-        var file = Path.Combine(GetAccDocumentsRoot(), "Config", "controls.json");
-        if (!File.Exists(file)) throw new FileNotFoundException("ACC controls.json was not found.", file);
-        UpdateSimple(incident, plan, 24, "Backing up ACC controller settings", "Preserving controls.json before changing the TrueForce compatibility setting...", 1, 3, backupRoot);
-        await BackupPathAsync(file, Path.Combine(backupRoot, "ACC-TrueForce"), Path.GetDirectoryName(file)!, token);
-        var node = JsonNode.Parse(await File.ReadAllTextAsync(file, token)) as JsonObject ?? throw new InvalidDataException("ACC controls.json could not be parsed.");
-        node["enableManufacturerExtras"] = false;
-        await File.WriteAllTextAsync(file, node.ToJsonString(JsonOptions), token);
-        UpdateSimple(incident, plan, 72, "TrueForce extras disabled", "ACC manufacturer extras were disabled for this controller profile...", 2, 3, backupRoot);
-        return "ACC manufacturer extras were disabled in controls.json. The original file is preserved in the PitMedic repair backup.";
-    }
-
     private async Task<string> RepairAccControlPresetsAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
     {
         EnsureGameNotRunning(GameKind.AssettoCorsaCompetizione, "Assetto Corsa Competizione");
@@ -1349,43 +1353,6 @@ public sealed class RepairService : IDisposable
         await File.WriteAllLinesAsync(Path.Combine(backupRoot, "ams2-tuningsetups-backup-locations.txt"), moved, token);
         UpdateSimple(incident, plan, 78, "AMS2 setups reset", "Old tuning setup folders are preserved and no longer active...", 2, 3, backupRoot);
         return $"Moved {moved.Count} Automobilista 2 tuning setup folder(s) aside intact.";
-    }
-
-    private async Task<string> RepairAms2ChampionshipAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
-    {
-        EnsureGameNotRunning(GameKind.Automobilista2, "Automobilista 2");
-        var savegame = Path.Combine(GetAms2DocumentsRoot(), "savegame");
-        if (!Directory.Exists(savegame)) throw new DirectoryNotFoundException("Automobilista 2 savegame folder was not found.");
-        var candidates = new List<string>();
-        try
-        {
-            foreach (var f in Directory.EnumerateFiles(savegame, "*.sav", SearchOption.AllDirectories))
-            {
-                var name = Path.GetFileName(f);
-                var dir = Path.GetDirectoryName(f) ?? string.Empty;
-                if (name.Contains("championship", StringComparison.OrdinalIgnoreCase)
-                    || dir.Contains("singlechamps", StringComparison.OrdinalIgnoreCase)
-                    || (name.Equals(".sav", StringComparison.OrdinalIgnoreCase) && dir.Contains("automobilista 2", StringComparison.OrdinalIgnoreCase)))
-                    candidates.Add(f);
-            }
-        }
-        catch { }
-        if (candidates.Count == 0) throw new FileNotFoundException("No Automobilista 2 championship save-state files were found.");
-        var moved = new List<string>();
-        foreach (var file in candidates.Distinct(StringComparer.OrdinalIgnoreCase))
-        {
-            token.ThrowIfCancellationRequested();
-            var parent = Path.GetDirectoryName(file)!;
-            var quarantine = Path.Combine(parent, "PitMedic Championship Backup");
-            Directory.CreateDirectory(quarantine);
-            var dest = Path.Combine(quarantine, Path.GetFileName(file));
-            if (File.Exists(dest)) dest = Path.Combine(quarantine, $"{Path.GetFileNameWithoutExtension(file)}-{DateTime.Now:yyyyMMdd-HHmmssfff}{Path.GetExtension(file)}");
-            File.Move(file, dest);
-            moved.Add(dest);
-        }
-        await File.WriteAllLinesAsync(Path.Combine(backupRoot, "ams2-championship-backup-locations.txt"), moved, token);
-        UpdateSimple(incident, plan, 78, "AMS2 championship state quarantined", "Corrupted championship saves were moved aside intact...", 2, 3, backupRoot);
-        return $"Moved {moved.Count} Automobilista 2 championship state file(s) aside intact.";
     }
 
     private async Task<string> RepairAms2ProfileAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
@@ -1703,6 +1670,12 @@ public sealed class RepairService : IDisposable
 
     private static async Task LaunchIRacingUpdaterAsync(string root, string arguments, CancellationToken token)
     {
+        StartIRacingUpdater(root, arguments);
+        await Task.Delay(1500, token);
+    }
+
+    private static void StartIRacingUpdater(string root, string arguments)
+    {
         var updater = new[]
         {
             Path.Combine(root, "iRacingUpdater.exe"),
@@ -1717,7 +1690,6 @@ public sealed class RepairService : IDisposable
             UseShellExecute = true
         };
         using var updaterProcess = Process.Start(info) ?? throw new InvalidOperationException("iRacingUpdater could not be started.");
-        await Task.Delay(1500, token);
     }
 
     private static string? FindFileIgnoreCase(string root, string name)

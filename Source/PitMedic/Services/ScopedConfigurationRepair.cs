@@ -20,6 +20,12 @@ public static class ScopedConfigurationRepair
 
     public static IReadOnlyList<ConfigurationRepairOption> Options { get; } = new[]
     {
+        new ConfigurationRepairOption(ChampionshipSavePolicy.RepairId, GameKind.Automobilista2,
+            "The Championship menu is blank",
+            "Back up and isolate only the blank-named .sav in a single unambiguous AMS2 profile. Named slots and previous backups are preserved. Reopen Championship to test. Restore is available.", new[] { ".sav" }),
+        new ConfigurationRepairOption("acc-trueforce-disable", GameKind.AssettoCorsaCompetizione,
+            "Test a reported manufacturer wheel-library failure",
+            "With ACC closed, disable the existing manufacturer-extras switch. Wheel lights or TrueForce may stop during the test. Bindings are preserved. Retry the same action and use Restore to undo the change.", new[] { "controls.json" }),
         new ConfigurationRepairOption("iracing-ui-cache", GameKind.IRacing,
             "iRacing UI is blank, frozen or stuck loading",
             "Preserve and clear the current user's iracing-electron cache, then restart the Helper Service. Close iRacing, its UI and updater first. This can sign you out and discard unsaved UI state. Restore is available. Start the UI again and retest the same screen.", new[] { "iracing-electron" }, IsCache: true),
@@ -116,7 +122,7 @@ public static class ScopedConfigurationRepair
         return game is null ? null : CreatePlan(game.Kind, line[RequestPrefix.Length..]);
     }
 
-    public static string Execute(string id, string root, string backupRoot, string backupsParent, CancellationToken token)
+    public static string Execute(string id, string root, string backupRoot, string backupsParent, CancellationToken token, string? selectedSave = null)
     {
         var option = Find(id) ?? throw new InvalidOperationException("Unsupported configuration repair.");
         if (!Directory.Exists(root)) throw new DirectoryNotFoundException("The simulator configuration folder was not found.");
@@ -126,6 +132,12 @@ public static class ScopedConfigurationRepair
 
         if (IsRestore(id)) return Restore(option, root, backupRoot, backupsParent, token);
 
+        if (option.Id == ChampionshipSavePolicy.RepairId)
+        {
+            var name = selectedSave ?? ChampionshipSavePolicy.BlankSave(root);
+            if (!ChampionshipSavePolicy.IsAllowed(name)) throw new InvalidDataException("Unexpected championship save path.");
+            option = option with { Files = new[] { name } };
+        }
         var originals = ReadFiles(option, root);
         if (originals.Count == 0) throw new FileNotFoundException(option.IsCache
             ? "No supported cached files were found. Nothing was changed."
@@ -138,6 +150,7 @@ public static class ScopedConfigurationRepair
                 "iracing-simhub-data-config" => SetExistingBoolean(bytes, "Misc", "irsdkEnableMem", "1"),
                 "iracing-ui-safe" => SetExistingBoolean(bytes, "Graphics DX11", "UISafe", "0"),
                 "lmu-disable-plugins" => PluginConfigurationPolicy.DisableEnabled(bytes),
+                "acc-trueforce-disable" => DisableManufacturerExtras(bytes),
                 _ => null
             };
         if (replacements.All(x => x.Value is not null && originals[x.Key].SequenceEqual(x.Value)))
@@ -180,6 +193,30 @@ public static class ScopedConfigurationRepair
         return option.Id == "iracing-socket-connection"
             ? "connect_sockets was set to 1 in [Communications]. The original core.ini is preserved. Retry the same connection; use Restore last backup if it does not help."
             : "The selected configuration change was verified and the original files were preserved. Start the simulator and retest the same symptom. Use Restore last backup to return to the previous configuration.";
+    }
+
+    internal static byte[] DisableManufacturerExtras(byte[] bytes)
+    {
+        var (encoding, preamble) = EncodingFor(bytes);
+        var utf8 = Encoding.UTF8.GetBytes(encoding.GetString(bytes, preamble, bytes.Length - preamble));
+        using var document = JsonDocument.Parse(utf8);
+        if (document.RootElement.ValueKind != JsonValueKind.Object) throw new InvalidDataException("Expected an ACC settings object.");
+        const string key = "enableManufacturerExtras";
+        var matches = document.RootElement.EnumerateObject().Where(p => p.Name.Equals(key, StringComparison.OrdinalIgnoreCase)).ToArray();
+        if (matches.Length != 1 || matches[0].Name != key || matches[0].Value.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+            throw new InvalidDataException("The existing ACC manufacturer-extras switch could not be identified uniquely.");
+        if (!matches[0].Value.GetBoolean()) return bytes;
+        var reader = new Utf8JsonReader(utf8);
+        while (reader.Read())
+        {
+            if (reader.TokenType != JsonTokenType.PropertyName || reader.CurrentDepth != 1 || !reader.ValueTextEquals(key)) continue;
+            reader.Read();
+            var start = checked((int)reader.TokenStartIndex);
+            var end = checked((int)reader.BytesConsumed);
+            var text = Encoding.UTF8.GetString(utf8.AsSpan(0, start)) + "false" + Encoding.UTF8.GetString(utf8.AsSpan(end));
+            return bytes[..preamble].Concat(encoding.GetBytes(text)).ToArray();
+        }
+        throw new InvalidDataException("ACC configuration changed during parsing.");
     }
 
     public static byte[] EnableSocketConnection(byte[] bytes) => SetExistingBoolean(bytes, "Communications", "connect_sockets", "1");
@@ -273,6 +310,7 @@ public static class ScopedConfigurationRepair
 
     private static bool IsAllowedFile(ConfigurationRepairOption option, string name)
     {
+        if (option.Id == ChampionshipSavePolicy.RepairId) return ChampionshipSavePolicy.IsAllowed(name);
         if (!option.IsCache) return option.Files.Contains(name, StringComparer.OrdinalIgnoreCase);
         if (option.Id == "iracing-ui-cache")
             return name.StartsWith("iracing-electron" + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase)
@@ -331,8 +369,16 @@ public static class ScopedConfigurationRepair
             if (!File.Exists(path) || new FileInfo(path).Length > (option.IsCache ? 256 * 1024 : 32768)) continue;
             Manifest? manifest;
             try { manifest = JsonSerializer.Deserialize<Manifest>(File.ReadAllText(path)); } catch { continue; }
-            if (manifest is null || !manifest.Completed || manifest.IsRestore || manifest.RepairId != option.Id
+            if (manifest is null || string.IsNullOrWhiteSpace(manifest.Root) || manifest.Files is null || manifest.IsRestore || manifest.RepairId != option.Id
                 || !Path.GetFullPath(manifest.Root).Equals(Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase)) continue;
+            if (!manifest.Completed)
+            {
+                // A process interruption after removing one save must leave a usable
+                // recovery journal. Ignore preparations whose original still exists.
+                if (option.Id != ChampionshipSavePolicy.RepairId || manifest.Files is not { Length: 1 }
+                    || !ChampionshipSavePolicy.IsAllowed(manifest.Files[0].Name)
+                    || File.Exists(CheckPath(root, manifest.Files[0].Name))) continue;
+            }
             selected = manifest; selectedFolder = folder; break;
         }
         if (selected is null || selectedFolder is null) throw new FileNotFoundException("No completed backup for this repair and configuration folder was found.");
@@ -350,6 +396,8 @@ public static class ScopedConfigurationRepair
             restoreFiles.Add(snapshot.Name, bytes);
             bytesRemaining -= bytes.Length;
         }
+        if (option.Id == ChampionshipSavePolicy.RepairId)
+            option = option with { Files = restoreFiles.Keys.ToArray() };
         var current = ReadFiles(option, root);
         var safety = Preserve(option, root, backupRoot, current, true);
         var changed = new List<string>();
@@ -387,7 +435,7 @@ public static class ScopedConfigurationRepair
     }
 
     private static void WriteManifest(string root, Manifest value) =>
-        File.WriteAllText(CheckPath(root, ManifestName), JsonSerializer.Serialize(value, new JsonSerializerOptions { WriteIndented = true }));
+        WriteAtomic(CheckPath(root, ManifestName), JsonSerializer.SerializeToUtf8Bytes(value, new JsonSerializerOptions { WriteIndented = true }));
 
     private static string Hash(byte[] value) => Convert.ToHexString(SHA256.HashData(value));
     private static void RequireBytes(string path, byte[] expected)
@@ -396,7 +444,7 @@ public static class ScopedConfigurationRepair
             throw new IOException("Configuration changed while the repair was being prepared. Nothing else will be changed.");
     }
 
-    private static string CheckPath(string root, string name)
+    internal static string CheckPath(string root, string name)
     {
         if (string.IsNullOrWhiteSpace(root) || !Path.IsPathFullyQualified(root) || Path.IsPathRooted(name))
             throw new InvalidDataException("A repair path is invalid.");

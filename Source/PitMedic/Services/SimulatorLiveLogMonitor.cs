@@ -182,10 +182,9 @@ public sealed class SimulatorLiveLogMonitor : ILiveLogMonitor
             return ("acc-game-user-settings", "ACC display/startup configuration failure", l);
         if (IsAccGraphicsFailure(x))
             return ("acc-engine-config", "ACC engine/graphics configuration failure", l);
-        if ((x.Contains("controls.json") || x.Contains("controller") || x.Contains("directinput") || x.Contains("wheel")) && Bad(x))
-            return ("acc-controls", "ACC controller configuration failure", l);
-        if ((x.Contains("trueforce") || x.Contains("manufacturerextras") || x.Contains("manufacturer extras")) && Bad(x))
-            return ("acc-trueforce", "ACC Logitech TrueForce integration failure", l);
+        var control = RepairEvidencePolicy.AccControlFailure(l);
+        if (control == "acc-trueforce") return (control, "ACC manufacturer wheel-library failure", l);
+        if (control == "acc-controls") return (control, "ACC controls.json read failure", l);
         if (x.Contains("ffb") && Bad(x)) return ("acc-ffb", "ACC force-feedback configuration failure", l);
         if (IsAccContentFailure(x))
             return ("acc-steam-content", "ACC local content failure", l);

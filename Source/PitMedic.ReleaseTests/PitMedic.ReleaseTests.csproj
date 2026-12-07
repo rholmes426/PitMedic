@@ -6,6 +6,8 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../PitMedic/Services/IRacingSingleContentPolicy.cs" Link="IRacingSingleContentPolicy.cs" />
+    <Compile Include="../PitMedic/Services/ChampionshipSavePolicy.cs" Link="ChampionshipSavePolicy.cs" />
     <Compile Include="../PitMedic/Services/RepairEvidencePolicy.cs" Link="RepairEvidencePolicy.cs" />
     <Compile Include="../PitMedic/Services/PluginConfigurationPolicy.cs" Link="PluginConfigurationPolicy.cs" />
     <Compile Include="../PitMedic/Services/AssettoCorsaPolicy.cs" Link="AssettoCorsaPolicy.cs" />

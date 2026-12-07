@@ -144,7 +144,7 @@ public static class IncidentDetailsService
             RepairPlan = plan,
             IsResolved = resolved,
             NeedsRetest = resolved && plan is not null && (ScopedConfigurationRepair.IsSupported(plan.Id)
-                || plan.Id.StartsWith("iracing-error77-", StringComparison.Ordinal)
+                || plan.Id.StartsWith("iracing-error77-", StringComparison.Ordinal) || plan.Id is IRacingSingleContentPolicy.CarId or IRacingSingleContentPolicy.TrackId or IRacingSingleContentPolicy.RestoreId
                 || (WindowsRepairPolicy.IsSupported(plan.Id) && plan.Id != WindowsRepairPolicy.IntegrityCheckId)
                 || plan.Id is "ac-steam-verify" or UserRequestedRepairPolicy.RFactor2VerificationId),
             RepairAttempted = repairAttempted,
@@ -184,11 +184,13 @@ public static class IncidentDetailsService
             return plan.Id == WindowsRepairPolicy.IntegrityCheckId
                 ? ("Windows checks completed", statusMessage, "Review the saved command output before choosing a repair. Completed verification does not establish that Windows was corrupt.")
                 : ("Windows action completed; retest needed", statusMessage, "Review the recorded results and repeat the original Windows or application symptom.");
-        if (resolved && plan is not null && (ScopedConfigurationRepair.IsSupported(plan.Id) || plan.Id.StartsWith("iracing-error77-", StringComparison.Ordinal) || plan.Id == "ac-steam-verify"))
+        if (resolved && plan is not null && (ScopedConfigurationRepair.IsSupported(plan.Id) || plan.Id.StartsWith("iracing-error77-", StringComparison.Ordinal) || plan.Id is IRacingSingleContentPolicy.CarId or IRacingSingleContentPolicy.TrackId or IRacingSingleContentPolicy.RestoreId || plan.Id == "ac-steam-verify"))
             return (plan.Id == "ac-steam-verify" ? "Verification started; retest needed" : "Repair applied; retest needed", statusMessage,
                 ScopedConfigurationRepair.IsSupported(plan.Id)
                     ? $"Start {incident.Game} and retry the same symptom. If ineffective, close the simulator and use Restore last backup in Repair Tools."
-                    : plan.Id == "ac-steam-verify"
+                    : plan.Id == IRacingSingleContentPolicy.RestoreId
+                        ? "Start iRacing and retry the same car or track using the restored content."
+                        : plan.Id == "ac-steam-verify"
                         ? "Wait for Steam to finish, then test a stock car and track. Third-party mods may need separate troubleshooting."
                         : "Let downloads finish, then retry the same car/track. Original content remains in the repair backup.");
         if (resolved)
