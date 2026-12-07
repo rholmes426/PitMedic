@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -22,6 +23,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+    env:
+      PAGES_ARTIFACT: github-pages-${{ github.run_attempt }}
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -31,12 +34,31 @@ jobs:
         with:
           enablement: true
       - name: Upload website
+        id: upload
         uses: actions/upload-pages-artifact@v5
         with:
+          name: ${{ env.PAGES_ARTIFACT }}
           path: website
+      - name: Wait for the Pages artifact to be listed
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPLOADED_ID: ${{ steps.upload.outputs.artifact_id }}
+        run: |
+          for attempt in {1..12}; do
+            if ids=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+                -f name="$PAGES_ARTIFACT" --jq '.artifacts[] | select(.expired == false) | .id') &&
+                [[ -n "$UPLOADED_ID" && "$ids" == "$UPLOADED_ID" ]]; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Pages could not find the uploaded artifact $UPLOADED_ID ($PAGES_ARTIFACT)."
+          exit 1
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v5
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT }}
       - name: Verify GitHub README, latest release, live version and installer checksum
         env:
           GITHUB_TOKEN: ${{ github.token }}
