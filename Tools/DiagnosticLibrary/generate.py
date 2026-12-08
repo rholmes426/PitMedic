@@ -28,7 +28,6 @@ LOGO_URL = "https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png"
 INDEX_MODIFIED = "2026-11-30"
 
 GAME_SLUGS = {
-    "Windows": "windows",
     "Le Mans Ultimate": "le-mans-ultimate",
     "iRacing": "iracing",
     "Assetto Corsa EVO": "assetto-corsa-evo",
@@ -352,7 +351,12 @@ def write_issue_page(entry: dict[str, object], all_entries: list[dict[str, objec
         for item in related
     )
     sim_slug = GAME_SLUGS.get(product)
-    product_link = f'<a class="button button-secondary" href="/simulators/{sim_slug}/">Support for {esc(product)}</a>' if sim_slug else '<a class="button button-secondary" href="/diagnostic-library/">Browse all diagnostics</a>'
+    if product == "Windows":
+        product_link = '<a class="button button-secondary" href="/diagnostic-library/#windows">Browse Windows troubleshooting</a>'
+    elif sim_slug:
+        product_link = f'<a class="button button-secondary" href="/simulators/{sim_slug}/">Support for {esc(product)}</a>'
+    else:
+        product_link = '<a class="button button-secondary" href="/diagnostic-library/">Browse all diagnostics</a>'
     intro = str(editorial.get("intro") or "PitMedic checks for this problem before recommending a repair.")
     meaning = str(editorial.get("meaning") or "")
     checks = editorial.get("checks", [])
