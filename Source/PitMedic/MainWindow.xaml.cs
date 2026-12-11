@@ -145,6 +145,18 @@ public partial class MainWindow : Window
         HomeMemoryValue.Text = s.MemoryLoadPct.HasValue ? $"{s.MemoryLoadPct.Value:0}%" : "--%";
         HomeGpuPower.Text = Power(s.GpuPowerW);
         if (SimulatorPage.Visibility == Visibility.Visible) DrawChart();
+        if (SystemPage.Visibility == Visibility.Visible) RefreshSystemTelemetry(s, vramDetail);
+    }
+
+    private void RefreshSystemTelemetry(TelemetrySample sample, string vramDetail)
+    {
+        SystemCpuReadings.Text = $"{Temp(sample.CpuTempC)} package · {Power(sample.CpuPowerW)}";
+        SystemCpuActivity.Text = SubLine(sample.CpuLoadPct, sample.CpuClockMhz);
+        SystemGpuReadings.Text = $"{Temp(sample.GpuTempC)} core · {Temp(sample.GpuHotspotC)} hotspot · {Temp(sample.GpuMemoryTempC)} VRAM";
+        var fan = sample.GpuFanRpm is float rpm ? $" · {rpm:0} RPM" : string.Empty;
+        SystemGpuActivity.Text = $"{SubLine(sample.GpuLoadPct, sample.GpuClockMhz)} · {Power(sample.GpuPowerW)}{fan}";
+        SystemVramReadings.Text = vramDetail;
+        SystemMemoryReadings.Text = sample.MemoryLoadPct is float load ? $"{load:0}% used" : "Usage unavailable";
     }
 
     private string SubLine(float? load, float? clock)
@@ -231,6 +243,7 @@ public partial class MainWindow : Window
     {
         SystemToolsHost.Content ??= new SystemToolsPanel();
         ShowPage(SystemPage);
+        if (_latestTelemetry is not null) UpdateTelemetry(_latestTelemetry, record: false);
     }
 
     private void OpenSystem_Click(object sender, RoutedEventArgs e) => SystemNav.IsChecked = true;
