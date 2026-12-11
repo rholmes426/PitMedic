@@ -48,7 +48,7 @@
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBlock Text="SYSTEM TOOLS" Foreground="{DynamicResource MutedBrush}" FontSize="11.5" FontWeight="Bold"/>
+            <TextBlock Text="Windows tools" Foreground="{DynamicResource MutedBrush}" FontSize="11.5" FontWeight="Bold"/>
             <TextBlock x:Name="LastRefreshText" Grid.Column="1" Text="Windows performance shortcuts" Foreground="{DynamicResource MutedBrush}" FontSize="12"/>
         </Grid>
 

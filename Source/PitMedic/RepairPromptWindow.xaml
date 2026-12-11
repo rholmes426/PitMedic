@@ -38,7 +38,7 @@
 
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="AFFECTED CONTENT" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="Bold"/>
+                        <TextBlock Text="Affected content" Foreground="{DynamicResource TextBrush}" FontSize="12" FontWeight="Bold"/>
                         <ItemsControl x:Name="AffectedList" Margin="0,8,0,0">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>

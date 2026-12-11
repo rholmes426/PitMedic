@@ -6,7 +6,6 @@ namespace PitMedic;
 
 public partial class MainWindow
 {
-    private SystemToolsPanel? _systemToolsPanel;
     private bool _inAppUpdateHooked;
 
     static MainWindow()
@@ -14,7 +13,7 @@ public partial class MainWindow
         EventManager.RegisterClassHandler(
             typeof(MainWindow),
             FrameworkElement.LoadedEvent,
-            new RoutedEventHandler(OnMainWindowLoadedForSystemTools));
+            new RoutedEventHandler(OnMainWindowLoadedForInAppUpdate));
 
         // v0.6.0.1 wired this button directly to the browser. Intercept the routed
         // click at the Button class level before the legacy instance handler runs,
@@ -25,13 +24,10 @@ public partial class MainWindow
             new RoutedEventHandler(OnButtonClickForInAppUpdate));
     }
 
-    private static void OnMainWindowLoadedForSystemTools(object sender, RoutedEventArgs e)
+    private static void OnMainWindowLoadedForInAppUpdate(object sender, RoutedEventArgs e)
     {
         if (sender is MainWindow window)
-        {
-            window.InstallSystemToolsPanel();
             window.ConfigureInAppUpdateUi();
-        }
     }
 
     private static void OnButtonClickForInAppUpdate(object sender, RoutedEventArgs e)
@@ -81,37 +77,6 @@ public partial class MainWindow
             string.Equals(candidate.Content as string, "Download update", StringComparison.Ordinal));
         if (button is not null)
             button.Content = "Install update";
-    }
-
-    private void InstallSystemToolsPanel()
-    {
-        if (_systemToolsPanel is not null || HomeMonitoringSummary is null) return;
-
-        var readinessCard = FindVisualAncestor<Border>(HomeMonitoringSummary);
-        if (readinessCard?.Parent is not StackPanel homeStack) return;
-
-        var index = homeStack.Children.IndexOf(readinessCard);
-        if (index < 0) return;
-
-        _systemToolsPanel = new SystemToolsPanel
-        {
-            Margin = readinessCard.Margin
-        };
-
-        homeStack.Children.RemoveAt(index);
-        homeStack.Children.Insert(index, _systemToolsPanel);
-    }
-
-    private static T? FindVisualAncestor<T>(DependencyObject? start) where T : DependencyObject
-    {
-        var current = start;
-        while (current is not null)
-        {
-            if (current is T match) return match;
-            current = VisualTreeHelper.GetParent(current);
-        }
-
-        return null;
     }
 
     private static T? FindVisualDescendant<T>(DependencyObject parent, Func<T, bool> predicate) where T : DependencyObject
