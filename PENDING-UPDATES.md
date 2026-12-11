@@ -1,11 +1,11 @@
 # PitMedic pending updates
 
-## Desktop redesign queued for the next app release
+## Desktop redesign prepared for 1.1.0.0
 
 - Home opens the outstanding finding that needs review and summarizes the last session and live hardware. System contains Windows health, repair tools, PC details and detected companion software.
 - Findings brings review and history into the app with software and status filters. Existing records still open through the repair review flow.
 - Simulator pages show the last session first, with separate temperature and GPU power traces. Dialogs and navigation share a graphite palette, restrained blue accents and sentence-case labels.
-- Release gate: Windows Build Validation must pass before the queued redesign is included in a signed release.
+- Windows Build Validation passed for the redesign in [pull request #251](https://github.com/rholmes426/PitMedic/pull/251), including unsigned installer packaging.
 
 ## Signed 1.0.0.16 — December 7, 2026
 
