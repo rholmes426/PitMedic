@@ -24,6 +24,7 @@ public sealed class RepairService : IDisposable
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
 
     public event Action<RepairStatus>? StatusChanged;
+    internal Func<Process, Action?>? ExpectCompanionExit { get; init; }
 
     public RepairService(
         UsageStatsService? usage,
@@ -613,6 +614,9 @@ public sealed class RepairService : IDisposable
         if (!recovery.RepairId.Equals(plan.Id, StringComparison.OrdinalIgnoreCase))
             throw new InvalidOperationException("The saved companion recovery no longer matches the affected software.");
 
+        const string alreadyRunning = "MOZA Pit House is already running in a newer process. No restart was needed.";
+        if (HasRunningMozaReplacement(incident)) return alreadyRunning;
+
         foreach (var game in GameDefinition.Supported)
             EnsureGameNotRunning(game.Kind, game.DisplayName);
 
@@ -625,8 +629,11 @@ public sealed class RepairService : IDisposable
 
         UpdateSimple(incident, plan, 42, $"Closing {software.DisplayName}",
             $"Closing only {software.DisplayName}'s remaining processes before relaunch...", 2, totalSteps, backupRoot);
-        await CloseProcessesAsync(software.RecoveryProcessNames, token);
+        // A replacement may appear between the initial check and the close or relaunch.
+        var mozaIncident = software.Kind == CompanionSoftwareKind.MozaPitHouse ? incident : null;
+        await CloseProcessesAsync(software.RecoveryProcessNames, token, ExpectCompanionExit, mozaIncident);
         await Task.Delay(750, token);
+        if (mozaIncident is not null && HasRunningMozaReplacement(mozaIncident)) return alreadyRunning;
 
         if (software.Kind == CompanionSoftwareKind.LogitechGHub)
         {
@@ -1409,6 +1416,39 @@ public sealed class RepairService : IDisposable
             throw new InvalidOperationException($"{displayName} is still running. Close the simulator before applying this repair.");
     }
 
+    internal static bool HasRunningMozaReplacement(IncidentRecord incident)
+    {
+        if (!CompanionRecoveryPolicy.IsMoza(incident.Game)) return false;
+        var software = CompanionSoftwareDefinition.Supported.Single(item => item.Kind == CompanionSoftwareKind.MozaPitHouse);
+
+        foreach (var name in software.ProcessNames)
+        {
+            Process[] processes;
+            try { processes = Process.GetProcessesByName(name); }
+            catch (InvalidOperationException) { continue; }
+            catch (System.ComponentModel.Win32Exception) { continue; }
+
+            try
+            {
+                foreach (var process in processes)
+                {
+                    try
+                    {
+                        if (!process.HasExited && CompanionRecoveryPolicy.IsReplacement(incident, process.StartTime))
+                            return true;
+                    }
+                    catch (InvalidOperationException) { }
+                    catch (System.ComponentModel.Win32Exception) { }
+                }
+            }
+            finally
+            {
+                foreach (var process in processes) process.Dispose();
+            }
+        }
+        return false;
+    }
+
     private static string? ResolveCompanionExecutable(CompanionSoftwareDefinition software, string capturedPath)
     {
         foreach (var candidate in new[] { capturedPath }.Concat(software.DefaultExecutablePaths))
@@ -1817,7 +1857,9 @@ public sealed class RepairService : IDisposable
         return process.ExitCode;
     }
 
-    private static async Task<int> CloseProcessesAsync(IReadOnlyList<string> names, CancellationToken token)
+    private static async Task<int> CloseProcessesAsync(
+        IReadOnlyList<string> names, CancellationToken token, Func<Process, Action?>? expectExit = null,
+        IncidentRecord? mozaIncident = null)
     {
         var closed = 0;
         foreach (var name in names)
@@ -1828,10 +1870,20 @@ public sealed class RepairService : IDisposable
             {
                 using (process)
                 {
+                    Action? forgetExit = null;
+                    var closeRequested = false;
                     try
                     {
                         if (process.HasExited) continue;
-                        try { process.CloseMainWindow(); } catch { }
+                        if (mozaIncident is not null && CompanionRecoveryPolicy.IsReplacement(mozaIncident, process.StartTime))
+                            continue;
+                        forgetExit = expectExit?.Invoke(process);
+                        try { closeRequested = process.CloseMainWindow(); } catch { }
+                        if (!closeRequested)
+                        {
+                            forgetExit?.Invoke();
+                            forgetExit = null;
+                        }
                         var deadline = DateTimeOffset.Now.AddSeconds(3);
                         while (!process.HasExited && DateTimeOffset.Now < deadline)
                         {
@@ -1839,10 +1891,19 @@ public sealed class RepairService : IDisposable
                             await Task.Delay(150, token);
                             try { process.Refresh(); } catch { break; }
                         }
-                        if (!process.HasExited) process.Kill(true);
+                        if (!process.HasExited)
+                        {
+                            forgetExit ??= expectExit?.Invoke(process);
+                            process.Kill(true);
+                            closeRequested = true;
+                        }
                         closed++;
                     }
                     catch { }
+                    finally
+                    {
+                        if (!closeRequested) forgetExit?.Invoke();
+                    }
                 }
             }
         }

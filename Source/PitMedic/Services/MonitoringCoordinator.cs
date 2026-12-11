@@ -32,8 +32,8 @@ public sealed class MonitoringCoordinator : IDisposable
     {
         _settings = settings;
         _games = new GameWatchService(_buffer, _incidents, _settings);
-        _repairs = new RepairService(_usage, games: _games);
         _companions = new CompanionSoftwareWatchService(_buffer, _incidents, _settings);
+        _repairs = new RepairService(_usage, games: _games) { ExpectCompanionExit = _companions.ExpectRecoveryExit };
         _games.GameStatusChanged += (g, running) =>
         {
             if (running) _usage.RecordSessionStarted();
@@ -105,6 +105,11 @@ public sealed class MonitoringCoordinator : IDisposable
     public bool AcknowledgeIncident(string folder) => _incidents.Acknowledge(folder);
 
     public void CancelRepair() => _repairs.Cancel();
+
+    internal bool HasRunningMozaReplacement(IncidentSummary summary) =>
+        CompanionRecoveryPolicy.IsMoza(summary.Game)
+        && _incidents.LoadRecord(summary.Folder) is { } incident
+        && RepairService.HasRunningMozaReplacement(incident);
 
     public bool BeginRepair(string incidentFolder, bool automatic = false)
     {

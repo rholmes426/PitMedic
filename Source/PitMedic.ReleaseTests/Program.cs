@@ -380,6 +380,35 @@ AssertTrue(
     CompanionRecoveryPolicy.Supported.Select(item => item.RepairId).Distinct(StringComparer.OrdinalIgnoreCase).Count()
         == CompanionRecoveryPolicy.Supported.Count,
     "Companion recovery identifiers must be unique.");
+var companionExits = new CompanionRecoveryExitTracker();
+var companionStarted = new DateTimeOffset(2026, 12, 11, 14, 0, 0, TimeSpan.Zero);
+var companionClosed = companionStarted.AddMinutes(10);
+companionExits.Expect(42, companionStarted, companionClosed);
+AssertTrue(!companionExits.Consume(42, companionClosed.AddSeconds(1), companionClosed.AddSeconds(4)),
+    "A recovery shutdown must not suppress a new launch crash, even when Windows reuses the PID.");
+AssertTrue(companionExits.Consume(42, companionStarted, companionClosed.AddSeconds(5)),
+    "The watcher ignores the confirmed exit of the exact process PitMedic closed for recovery.");
+AssertTrue(!companionExits.Consume(42, companionStarted, companionClosed.AddSeconds(6)),
+    "The expected exit is consumed only once.");
+companionExits.Expect(43, companionStarted, companionClosed);
+companionExits.Forget(43, companionStarted);
+AssertTrue(!companionExits.Consume(43, companionStarted, companionClosed.AddSeconds(5)),
+    "An unsuccessful close attempt does not hide a later independent exit.");
+companionExits.Expect(44, companionStarted, companionClosed);
+AssertTrue(!companionExits.Consume(44, companionStarted, companionClosed.AddMinutes(3)),
+    "An unused recovery marker expires.");
+var mozaFinding = new IncidentRecord
+{
+    Game = "MOZA Pit House",
+    SessionStarted = companionStarted,
+    IncidentTime = companionClosed
+};
+AssertTrue(CompanionRecoveryPolicy.IsMoza(mozaFinding.Game)
+    && CompanionRecoveryPolicy.IsReplacement(mozaFinding, companionClosed.AddSeconds(-1))
+    && !CompanionRecoveryPolicy.IsReplacement(mozaFinding, companionStarted)
+    && !CompanionRecoveryPolicy.IsMoza("Logitech G HUB"),
+    "A newer running MOZA process can suppress a stale restart prompt without affecting other companion apps.");
+
 var gHubRecovery = CompanionRecoveryPolicy.For(CompanionSoftwareKind.LogitechGHub);
 AssertTrue(
     gHubRecovery.WindowsServiceName.Equals("LGHUBUpdaterService", StringComparison.Ordinal)
