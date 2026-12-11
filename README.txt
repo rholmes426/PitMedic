@@ -1,4 +1,4 @@
-PITMEDIC v1.0.0.14 - FULL DEVELOPMENT PACKAGE
+PITMEDIC v1.1.0.0 - FULL DEVELOPMENT PACKAGE
 ===============================================
 
 PitMedic is a free, open-source Windows sim-racing diagnostics and automated
@@ -10,7 +10,15 @@ This repository contains the full source tree, PitMedic assets, repair knowledge
 base, documentation, website, telemetry services, and Windows build/run command
 file. It is not a patch-only package.
 
-WHAT CHANGED IN v1.0.0.14
+WHAT CHANGED IN v1.1.0.0
+------------------------
+- Redesigned the Windows app with graphite surfaces, muted blue accents, and clearer navigation.
+- Home puts findings that need attention first and shows the latest session and live hardware readings at a glance.
+- Findings includes a review queue, history, and filters by software and status.
+- System brings together hardware readings, Windows and network health, repair tools, and detected companion software.
+- Simulator pages put the last session first and show separate temperature and GPU power charts. Both charts have labeled axes, and the temperature chart shows min, max, and average for the selected range.
+
+PREVIOUS UPDATE v1.0.0.14
 -------------------------
 - Automatic, local Windows and network health checks and recommendations.
 - Quiet per-session network and supported Intel CPU/NVIDIA GPU thermal reports.
