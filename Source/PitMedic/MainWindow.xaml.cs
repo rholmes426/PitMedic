@@ -322,6 +322,7 @@ public partial class MainWindow : Window
         _ = Dispatcher.BeginInvoke(async () =>
         {
             await Task.Delay(450);
+            if (_monitoring.HasRunningMozaReplacement(incident)) return;
             var currentSettings = _monitoring.Settings.Current;
             if (incident.EstimatedMinutes <= 2
                 && !incident.RequiresRepairApproval

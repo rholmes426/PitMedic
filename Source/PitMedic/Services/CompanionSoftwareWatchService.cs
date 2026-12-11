@@ -12,6 +12,7 @@ public sealed class CompanionSoftwareWatchService : IDisposable
     private readonly HashSet<CompanionSoftwareKind> _detected = new();
     private readonly HashSet<CompanionSoftwareKind> _installed = new();
     private readonly HashSet<CompanionSoftwareKind> _runningWithoutTracking = new();
+    private readonly CompanionRecoveryExitTracker _recoveryExits = new();
     private readonly TelemetryBuffer _buffer;
     private readonly IncidentRecorder _recorder;
     private readonly SettingsService _settings;
@@ -135,6 +136,21 @@ public sealed class CompanionSoftwareWatchService : IDisposable
         }
     }
 
+    internal Action? ExpectRecoveryExit(Process process)
+    {
+        try
+        {
+            var processId = process.Id;
+            DateTimeOffset started = process.StartTime;
+            _recoveryExits.Expect(processId, started, DateTimeOffset.UtcNow);
+            return () => _recoveryExits.Forget(processId, started);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return null;
+        }
+    }
+
     private void TriggerExit(TrackedCompanion tracked)
     {
         // Scan is the sole producer; status failures retain this tracked session.
@@ -159,6 +175,12 @@ public sealed class CompanionSoftwareWatchService : IDisposable
         AppLog.Write($"{tracked.Software.DisplayName} exited: PID {pid}, exitCode={(exitCode.HasValue ? $"0x{unchecked((uint)exitCode.Value):X8}" : "unknown")}");
         try
         {
+            if (_recoveryExits.Consume(pid, tracked.Started, ended))
+            {
+                AppLog.Write($"Ignored recovery-initiated exit for {tracked.Software.DisplayName}: PID {pid}");
+                return;
+            }
+
             if (_settings.Current.MonitorCompanionSoftware)
             {
                 var settings = _settings.Current;

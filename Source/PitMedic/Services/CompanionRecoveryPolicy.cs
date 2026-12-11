@@ -112,6 +112,14 @@ public static class CompanionRecoveryPolicy
             })
     };
 
+    internal static bool IsMoza(string game) =>
+        CompanionSoftwareDefinition.Supported.Any(software =>
+            software.Kind == CompanionSoftwareKind.MozaPitHouse
+            && software.DisplayName.Equals(game, StringComparison.OrdinalIgnoreCase));
+
+    internal static bool IsReplacement(IncidentRecord incident, DateTimeOffset processStarted) =>
+        processStarted > (incident.SessionStarted == default ? incident.IncidentTime : incident.SessionStarted);
+
     public static CompanionRecoveryDefinition For(CompanionSoftwareKind kind) =>
         Supported.First(item => item.Kind == kind);
 

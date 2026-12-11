@@ -35,6 +35,7 @@
     <Compile Include="../PitMedic/Services/AnonymousUsageThrottlePolicy.cs" Link="AnonymousUsageThrottlePolicy.cs" />
     <Compile Include="../PitMedic/Services/CrashClassifier.cs" Link="CrashClassifier.cs" />
     <Compile Include="../PitMedic/Services/CompanionRecoveryPolicy.cs" Link="CompanionRecoveryPolicy.cs" />
+    <Compile Include="../PitMedic/Services/CompanionRecoveryExitTracker.cs" Link="CompanionRecoveryExitTracker.cs" />
     <Compile Include="../PitMedic/Services/ElevatedRepairPolicy.cs" Link="ElevatedRepairPolicy.cs" />
     <Compile Include="../PitMedic/Services/ExitLogEvidencePolicy.cs" Link="ExitLogEvidencePolicy.cs" />
     <Compile Include="../PitMedic/Services/ILiveLogMonitor.cs" Link="ILiveLogMonitor.cs" />
