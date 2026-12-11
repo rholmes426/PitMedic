@@ -62,40 +62,40 @@ public partial class IncidentDetailsWindow : Window
     {
         if (_details.NeedsRetest)
         {
-            SetState("RETEST NEEDED", "↻", "WarnSoftBrush", "WarnBorderBrush", "WarnBrush", "WarnTextBrush");
+            SetState("Retest needed", "↻", "WarnSoftBrush", "WarnBorderBrush", "WarnBrush", "WarnTextBrush");
             return;
         }
         if (_details.IsResolved)
         {
-            SetState("RESOLVED", "✓", "GoodSoftBrush", "GoodBorderBrush", "GoodBrush", "GoodTextBrush");
+            SetState("Resolved", "✓", "GoodSoftBrush", "GoodBorderBrush", "GoodBrush", "GoodTextBrush");
             return;
         }
 
         if (_details.RepairInProgress)
         {
-            SetState("REPAIR RUNNING", "↻", "InfoSoftBrush", "InfoBorderBrush", "TelemetryBrush", "InfoTextBrush");
+            SetState("Repair in progress", "↻", "InfoSoftBrush", "InfoBorderBrush", "TelemetryBrush", "InfoTextBrush");
             return;
         }
 
         if (_details.RepairFailed)
         {
-            SetState("NEEDS ATTENTION", "!", "DangerSoftBrush", "DangerBorderBrush", "DangerBrush", "DangerTextBrush");
+            SetState("Needs attention", "!", "DangerSoftBrush", "DangerBorderBrush", "DangerBrush", "DangerTextBrush");
             return;
         }
 
         if (_details.RepairCancelled)
         {
-            SetState("REPAIR CANCELLED", "!", "WarnSoftBrush", "WarnBorderBrush", "WarnBrush", "WarnTextBrush");
+            SetState("Repair cancelled", "!", "WarnSoftBrush", "WarnBorderBrush", "WarnBrush", "WarnTextBrush");
             return;
         }
 
         if (_details.RepairPlan is not null)
         {
-            SetState("REPAIR AVAILABLE", "!", "WarnSoftBrush", "WarnBorderBrush", "AccentBrush", "WarnTextBrush");
+            SetState("Repair available", "!", "WarnSoftBrush", "WarnBorderBrush", "AccentBrush", "WarnTextBrush");
             return;
         }
 
-        SetState("CAPTURED", "i", "InfoSoftBrush", "InfoBorderBrush", "TelemetryBrush", "InfoTextBrush");
+        SetState("Evidence captured", "i", "InfoSoftBrush", "InfoBorderBrush", "TelemetryBrush", "InfoTextBrush");
     }
 
     private void SetState(string label, string icon, string background, string border, string dot, string foreground)
@@ -115,17 +115,17 @@ public partial class IncidentDetailsWindow : Window
     {
         if (_details.RepairAttempted)
         {
-            RepairWorkHeading.Text = "WHAT PITMEDIC DID";
-            RepairActivityList.Visibility = Visibility.Visible;
+            RepairWorkHeading.Text = "Repair activity";
+            RepairActivityExpander.Visibility = _details.RepairActivity.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             RepairActivityList.ItemsSource = _details.RepairActivity;
             NoChangesPanel.Visibility = _details.RepairActivity.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
             RepairWorkStatus.Text = _details.IsResolved
-                ? "COMPLETED"
-                : _details.RepairInProgress ? "IN PROGRESS"
-                : _details.RepairCancelled ? "CANCELLED"
-                : _details.RepairFailed ? "INCOMPLETE"
-                : "RECORDED";
+                ? "Completed"
+                : _details.RepairInProgress ? "In progress"
+                : _details.RepairCancelled ? "Cancelled"
+                : _details.RepairFailed ? "Incomplete"
+                : "Recorded";
             RepairWorkStatus.SetResourceReference(TextBlock.ForegroundProperty,
                 _details.IsResolved ? "GoodTextBrush"
                 : _details.RepairFailed ? "DangerTextBrush"
@@ -134,11 +134,11 @@ public partial class IncidentDetailsWindow : Window
         }
         else
         {
-            RepairWorkHeading.Text = _details.RepairPlan is null ? "WHAT PITMEDIC DID" : "WHAT PITMEDIC WILL DO";
-            RepairWorkStatus.Text = _details.RepairPlan is null ? "NO CHANGES" : "PENDING APPROVAL";
+            RepairWorkHeading.Text = _details.RepairPlan is null ? "Repair activity" : "Repair plan";
+            RepairWorkStatus.Text = _details.RepairPlan is null ? "No changes" : "Pending approval";
             RepairWorkStatus.SetResourceReference(TextBlock.ForegroundProperty,
                 _details.RepairPlan is null ? "MutedBrush" : "WarnTextBrush");
-            RepairActivityList.Visibility = Visibility.Collapsed;
+            RepairActivityExpander.Visibility = Visibility.Collapsed;
             NoChangesPanel.Visibility = Visibility.Visible;
         }
 
@@ -147,7 +147,6 @@ public partial class IncidentDetailsWindow : Window
             && !_details.RepairInProgress
             && _runAutomaticRepair is not null;
         ProposedRepairPanel.Visibility = canRunRepair ? Visibility.Visible : Visibility.Collapsed;
-        RunAutomaticRepairButton.Visibility = canRunRepair ? Visibility.Visible : Visibility.Collapsed;
         FooterRepairButton.Visibility = canRunRepair ? Visibility.Visible : Visibility.Collapsed;
 
         if (_details.RepairPlan is not null)

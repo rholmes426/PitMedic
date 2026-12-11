@@ -3,52 +3,145 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              ShutdownMode="OnExplicitShutdown">
     <Application.Resources>
-        <!-- Typography and geometry follow pitmedic.com/styles.css. -->
-        <FontFamily x:Key="BodyFont">Trebuchet MS, Segoe UI</FontFamily>
+        <FontFamily x:Key="BodyFont">Segoe UI</FontFamily>
         <FontFamily x:Key="HeadingFont">Segoe UI</FontFamily>
-        <CornerRadius x:Key="ControlCornerRadius">2</CornerRadius>
-        <CornerRadius x:Key="CardCornerRadius">2</CornerRadius>
-        <!-- PitMedic fixed visual identity: Carbon / Lime dark surfaces with semantic status accents. -->
-        <SolidColorBrush x:Key="BgBrush" Color="#0B0F0D"/>
-        <SolidColorBrush x:Key="PanelBrush" Color="#171D19"/>
-        <SolidColorBrush x:Key="Panel2Brush" Color="#1C241F"/>
-        <SolidColorBrush x:Key="BorderBrush" Color="#394A3E"/>
-        <SolidColorBrush x:Key="TextBrush" Color="#F3F7F1"/>
-        <SolidColorBrush x:Key="MutedBrush" Color="#AAB8AD"/>
-        <SolidColorBrush x:Key="TitleBarBrush" Color="#0B0F0D"/>
-        <SolidColorBrush x:Key="TitleTextBrush" Color="#F3F7F1"/>
-        <SolidColorBrush x:Key="TitleMutedBrush" Color="#AAB8AD"/>
-        <SolidColorBrush x:Key="TitleHoverBrush" Color="#263329"/>
-        <SolidColorBrush x:Key="TitlePressedBrush" Color="#344536"/>
-        <SolidColorBrush x:Key="InsetBrush" Color="#111712"/>
-        <SolidColorBrush x:Key="HoverBrush" Color="#263329"/>
-        <SolidColorBrush x:Key="PressedBrush" Color="#344536"/>
-        <SolidColorBrush x:Key="AccentBrush" Color="#B6FF38"/>
-        <SolidColorBrush x:Key="AccentSoftBrush" Color="#243219"/>
-        <SolidColorBrush x:Key="AccentBorderBrush" Color="#719A36"/>
-        <SolidColorBrush x:Key="AccentHoverBrush" Color="#C9FF70"/>
-        <SolidColorBrush x:Key="AccentPressedBrush" Color="#9DE329"/>
-        <SolidColorBrush x:Key="AccentTextBrush" Color="#0B0F0D"/>
-        <SolidColorBrush x:Key="TelemetryBrush" Color="#FFE34D"/>
-        <SolidColorBrush x:Key="CpuBrush" Color="#B6FF38"/>
-        <SolidColorBrush x:Key="HotspotBrush" Color="#FF9638"/>
-        <SolidColorBrush x:Key="GoodBrush" Color="#B6FF38"/>
-        <SolidColorBrush x:Key="WarnBrush" Color="#FFE34D"/>
-        <SolidColorBrush x:Key="DangerBrush" Color="#FF505C"/>
-        <SolidColorBrush x:Key="InfoSoftBrush" Color="#1D2B20"/>
-        <SolidColorBrush x:Key="InfoBorderBrush" Color="#64834F"/>
-        <SolidColorBrush x:Key="InfoTextBrush" Color="#D1EDA9"/>
-        <SolidColorBrush x:Key="GoodSoftBrush" Color="#243219"/>
-        <SolidColorBrush x:Key="GoodBorderBrush" Color="#719A36"/>
-        <SolidColorBrush x:Key="GoodTextBrush" Color="#B6FF38"/>
-        <SolidColorBrush x:Key="WarnSoftBrush" Color="#342D15"/>
-        <SolidColorBrush x:Key="WarnBorderBrush" Color="#9C8834"/>
-        <SolidColorBrush x:Key="WarnTextBrush" Color="#FFE34D"/>
-        <SolidColorBrush x:Key="DangerSoftBrush" Color="#341D22"/>
-        <SolidColorBrush x:Key="DangerBorderBrush" Color="#A74A55"/>
-        <SolidColorBrush x:Key="DangerTextBrush" Color="#FF808A"/>
+        <CornerRadius x:Key="ControlCornerRadius">6</CornerRadius>
+        <CornerRadius x:Key="CardCornerRadius">8</CornerRadius>
+        <!-- Neutral surfaces with separate interaction, success, and warning colors. -->
+        <SolidColorBrush x:Key="BgBrush" Color="#12161C"/>
+        <SolidColorBrush x:Key="PanelBrush" Color="#1B2129"/>
+        <SolidColorBrush x:Key="Panel2Brush" Color="#222B35"/>
+        <SolidColorBrush x:Key="BorderBrush" Color="#384352"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#F2F5F9"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#AEBBC9"/>
+        <SolidColorBrush x:Key="TitleBarBrush" Color="#141920"/>
+        <SolidColorBrush x:Key="TitleTextBrush" Color="#F2F5F9"/>
+        <SolidColorBrush x:Key="TitleMutedBrush" Color="#AEBBC9"/>
+        <SolidColorBrush x:Key="TitleHoverBrush" Color="#293440"/>
+        <SolidColorBrush x:Key="TitlePressedBrush" Color="#354354"/>
+        <SolidColorBrush x:Key="InsetBrush" Color="#151B22"/>
+        <SolidColorBrush x:Key="HoverBrush" Color="#293440"/>
+        <SolidColorBrush x:Key="PressedBrush" Color="#354354"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#9AC5E7"/>
+        <SolidColorBrush x:Key="AccentSoftBrush" Color="#233647"/>
+        <SolidColorBrush x:Key="AccentBorderBrush" Color="#546F86"/>
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#B8DAF4"/>
+        <SolidColorBrush x:Key="AccentPressedBrush" Color="#80B0D7"/>
+        <SolidColorBrush x:Key="AccentTextBrush" Color="#101C27"/>
+        <SolidColorBrush x:Key="TelemetryBrush" Color="#E7B784"/>
+        <SolidColorBrush x:Key="CpuBrush" Color="#8EBEE8"/>
+        <SolidColorBrush x:Key="HotspotBrush" Color="#C3A9E3"/>
+        <SolidColorBrush x:Key="GoodBrush" Color="#86CCA5"/>
+        <SolidColorBrush x:Key="WarnBrush" Color="#F0C078"/>
+        <SolidColorBrush x:Key="DangerBrush" Color="#EF8A91"/>
+        <SolidColorBrush x:Key="InfoSoftBrush" Color="#202F3E"/>
+        <SolidColorBrush x:Key="InfoBorderBrush" Color="#4A637C"/>
+        <SolidColorBrush x:Key="InfoTextBrush" Color="#B9D6EE"/>
+        <SolidColorBrush x:Key="GoodSoftBrush" Color="#1C3029"/>
+        <SolidColorBrush x:Key="GoodBorderBrush" Color="#416353"/>
+        <SolidColorBrush x:Key="GoodTextBrush" Color="#A4DDBB"/>
+        <SolidColorBrush x:Key="WarnSoftBrush" Color="#302719"/>
+        <SolidColorBrush x:Key="WarnBorderBrush" Color="#645136"/>
+        <SolidColorBrush x:Key="WarnTextBrush" Color="#F3CD91"/>
+        <SolidColorBrush x:Key="DangerSoftBrush" Color="#37252B"/>
+        <SolidColorBrush x:Key="DangerBorderBrush" Color="#794752"/>
+        <SolidColorBrush x:Key="DangerTextBrush" Color="#F4A6AD"/>
 
-        <!-- Keep stock control surfaces readable in the fixed dark palette. -->
+        <Style x:Key="PageTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="34"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+        </Style>
+        <Style x:Key="MetricValueStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="23"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,4,0,0"/>
+        </Style>
+
+        <Style x:Key="SegmentOptionStyle" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource InsetBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="Option" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="1" CornerRadius="{StaticResource ControlCornerRadius}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Option" Property="Background" Value="{DynamicResource HoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource AccentHoverBrush}"/>
+                                <Setter TargetName="Option" Property="Background" Value="{DynamicResource AccentSoftBrush}"/>
+                                <Setter TargetName="Option" Property="BorderBrush" Value="{DynamicResource AccentBorderBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Option" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ScrollPageButtonStyle" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="Transparent"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ScrollBar">
+            <Style.Triggers>
+                <Trigger Property="Orientation" Value="Vertical">
+                    <Setter Property="Width" Value="12"/>
+                    <Setter Property="Template">
+                        <Setter.Value>
+                            <ControlTemplate TargetType="ScrollBar">
+                                <Border Background="{DynamicResource InsetBrush}" Padding="2">
+                                    <Track x:Name="PART_Track" IsDirectionReversed="True" Orientation="Vertical">
+                                        <Track.DecreaseRepeatButton>
+                                            <RepeatButton Command="ScrollBar.PageUpCommand" Style="{StaticResource ScrollPageButtonStyle}"/>
+                                        </Track.DecreaseRepeatButton>
+                                        <Track.Thumb>
+                                            <Thumb>
+                                                <Thumb.Template>
+                                                    <ControlTemplate TargetType="Thumb">
+                                                        <Border x:Name="ThumbSurface" Background="{DynamicResource AccentBorderBrush}" CornerRadius="4"/>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="ThumbSurface" Property="Background" Value="{DynamicResource MutedBrush}"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Thumb.Template>
+                                            </Thumb>
+                                        </Track.Thumb>
+                                        <Track.IncreaseRepeatButton>
+                                            <RepeatButton Command="ScrollBar.PageDownCommand" Style="{StaticResource ScrollPageButtonStyle}"/>
+                                        </Track.IncreaseRepeatButton>
+                                    </Track>
+                                </Border>
+                            </ControlTemplate>
+                        </Setter.Value>
+                    </Setter>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Keep stock control surfaces readable in the dark palette. -->
         <Style TargetType="ToolTip">
             <Setter Property="Background" Value="{DynamicResource Panel2Brush}"/>
             <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>

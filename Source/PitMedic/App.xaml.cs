@@ -1,4 +1,6 @@
+using System.Runtime.InteropServices;
 using System.Threading;
+using System.Windows.Interop;
 using System.Windows;
 using PitMedic.Services;
 
@@ -51,6 +53,9 @@ public partial class App : System.Windows.Application
             Timeout.Infinite,
             executeOnlyOnce: false);
 
+        EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
+            new RoutedEventHandler(ApplyDarkTitleBar));
+
         AppPaths.EnsureCreated();
         FirstLaunchReport.Initialize();
         _settings = new SettingsService();
@@ -73,6 +78,24 @@ public partial class App : System.Windows.Application
         _updates.Start();
         AppLog.Write($"PitMedic v{AppInfo.Version} started on .NET 10. Monitoring runs unelevated; protected CPU telemetry uses the installed read-only service and allowlisted protected repairs use the one-shot repair helper.");
     }
+
+    private static void ApplyDarkTitleBar(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Window window || e.OriginalSource != window || window.WindowStyle == WindowStyle.None)
+            return;
+
+        var handle = new WindowInteropHelper(window).Handle;
+        if (handle == IntPtr.Zero) return;
+
+        const int useImmersiveDarkMode = 20;
+        const int legacyUseImmersiveDarkMode = 19;
+        var enabled = 1;
+        if (DwmSetWindowAttribute(handle, useImmersiveDarkMode, in enabled, sizeof(int)) != 0)
+            _ = DwmSetWindowAttribute(handle, legacyUseImmersiveDarkMode, in enabled, sizeof(int));
+    }
+
+    [DllImport("dwmapi.dll")]
+    private static extern int DwmSetWindowAttribute(IntPtr window, int attribute, in int value, int size);
 
     private void MainWindow_ContentRendered(object? sender, EventArgs e)
     {

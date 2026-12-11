@@ -32,7 +32,8 @@ public partial class MainWindow : Window
     private bool _repairBannerDismissed;
     private GameKind _selectedGame = GameKind.LeMansUltimate;
     private IncidentSummary? _selectedPrimaryIncident;
-    private IncidentSummary? _homeLatestIncident;
+    private IncidentSummary? _homeAttentionIncident;
+    private SimulatorSessionSummary? _homeLastSession;
     private AvailableUpdate? _availableUpdate;
     private TelemetrySample? _latestTelemetry;
 
@@ -121,10 +122,6 @@ public partial class MainWindow : Window
         GpuPowerValue.Text = Power(s.GpuPowerW);
         GpuPowerSub.Text = s.GpuFanRpm.HasValue ? $"Fan {s.GpuFanRpm.Value:0} RPM" : "—";
 
-        GraphCpuValue.Text = Temp(s.CpuTempC);
-        GraphGpuValue.Text = Temp(s.GpuTempC);
-        GraphPowerValue.Text = Power(s.GpuPowerW);
-
         SetBar(CpuLoadBar, CpuLoadLabel, s.CpuLoadPct);
         SetBar(GpuLoadBar, GpuLoadLabel, s.GpuLoadPct);
         SetBar(RamLoadBar, RamLoadLabel, s.MemoryLoadPct);
@@ -142,12 +139,24 @@ public partial class MainWindow : Window
         VramLoadLabel.ToolTip = vramDetail;
 
         HomeCpuTemp.Text = Temp(s.CpuTempC);
-        HomeCpuDetail.Text = s.CpuLoadPct.HasValue ? $"{s.CpuLoadPct.Value:0}% load" : "Sensor active";
+        HomeCpuDetail.Text = s.CpuLoadPct is float cpuLoad ? $"{cpuLoad:0}% load" : string.Empty;
         HomeGpuTemp.Text = Temp(s.GpuTempC);
-        HomeGpuDetail.Text = s.GpuLoadPct.HasValue ? $"{s.GpuLoadPct.Value:0}% load" : "Sensor active";
+        HomeGpuDetail.Text = s.GpuLoadPct is float gpuLoad ? $"{gpuLoad:0}% load" : string.Empty;
         HomeMemoryValue.Text = s.MemoryLoadPct.HasValue ? $"{s.MemoryLoadPct.Value:0}%" : "--%";
         HomeGpuPower.Text = Power(s.GpuPowerW);
-        DrawChart();
+        if (SimulatorPage.Visibility == Visibility.Visible) DrawChart();
+        if (SystemPage.Visibility == Visibility.Visible) RefreshSystemTelemetry(s, vramDetail);
+    }
+
+    private void RefreshSystemTelemetry(TelemetrySample sample, string vramDetail)
+    {
+        SystemCpuReadings.Text = $"{Temp(sample.CpuTempC)} package · {Power(sample.CpuPowerW)}";
+        SystemCpuActivity.Text = SubLine(sample.CpuLoadPct, sample.CpuClockMhz);
+        SystemGpuReadings.Text = $"{Temp(sample.GpuTempC)} core · {Temp(sample.GpuHotspotC)} hotspot · {Temp(sample.GpuMemoryTempC)} VRAM";
+        var fan = sample.GpuFanRpm is float rpm ? $" · {rpm:0} RPM" : string.Empty;
+        SystemGpuActivity.Text = $"{SubLine(sample.GpuLoadPct, sample.GpuClockMhz)} · {Power(sample.GpuPowerW)}{fan}";
+        SystemVramReadings.Text = vramDetail;
+        SystemMemoryReadings.Text = sample.MemoryLoadPct is float load ? $"{load:0}% used" : "Usage unavailable";
     }
 
     private string SubLine(float? load, float? clock)
@@ -190,7 +199,20 @@ public partial class MainWindow : Window
         foreach (var button in _navButtons.Values)
             button.Checked += SimulatorNav_Checked;
 
-        HomeNav.Checked += HomeNav_Checked;
+        HomeNav.Checked += (_, _) =>
+        {
+            ShowPage(HomePage);
+            RefreshHomePage();
+        };
+        SystemNav.Checked += (_, _) => ShowSystemPage();
+        FindingsNav.Checked += (_, _) =>
+        {
+            ShowPage(FindingsPage);
+            FindingsPage.ShowFindings(history: false);
+        };
+        AboutNav.Checked += (_, _) => ShowPage(AboutPage);
+        FindingsPage.ReviewRequested += OpenIncident;
+        FindingsPage.RefreshRequested += RefreshIncidents;
         HomeOsText.Text = WindowsVersionInfo.GetDisplayName();
         HomeArchitectureText.Text = $"{RuntimeInformation.OSArchitecture} · {(Environment.Is64BitOperatingSystem ? "64-bit" : "32-bit")}";
         HomeProcessorText.Text = $"{Environment.ProcessorCount} logical processors";
@@ -208,13 +230,28 @@ public partial class MainWindow : Window
         RefreshHomePage();
     }
 
-    private void HomeNav_Checked(object sender, RoutedEventArgs e)
+    private void ShowPage(FrameworkElement selected)
     {
-        if (HomePage is null || SimulatorPage is null || AboutPage is null) return;
-        HomePage.Visibility = Visibility.Visible;
-        SimulatorPage.Visibility = Visibility.Collapsed;
-        AboutPage.Visibility = Visibility.Collapsed;
-        RefreshHomePage();
+        HomePage.Visibility = selected == HomePage ? Visibility.Visible : Visibility.Collapsed;
+        FindingsPage.Visibility = selected == FindingsPage ? Visibility.Visible : Visibility.Collapsed;
+        SystemPage.Visibility = selected == SystemPage ? Visibility.Visible : Visibility.Collapsed;
+        SimulatorPage.Visibility = selected == SimulatorPage ? Visibility.Visible : Visibility.Collapsed;
+        AboutPage.Visibility = selected == AboutPage ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    private void ShowSystemPage()
+    {
+        SystemToolsHost.Content ??= new SystemToolsPanel();
+        ShowPage(SystemPage);
+        if (_latestTelemetry is not null) UpdateTelemetry(_latestTelemetry, record: false);
+    }
+
+    private void OpenSystem_Click(object sender, RoutedEventArgs e) => SystemNav.IsChecked = true;
+
+    private void OpenLastSession_Click(object sender, RoutedEventArgs e)
+    {
+        if (_homeLastSession is { } session && _navButtons.TryGetValue(session.Game, out var navigationButton))
+            navigationButton.IsChecked = true;
     }
 
     private void SimulatorNav_Checked(object sender, RoutedEventArgs e)
@@ -225,10 +262,9 @@ public partial class MainWindow : Window
             return;
 
         _selectedGame = game;
-        HomePage.Visibility = Visibility.Collapsed;
-        SimulatorPage.Visibility = Visibility.Visible;
-        AboutPage.Visibility = Visibility.Collapsed;
+        ShowPage(SimulatorPage);
         RefreshSelectedSimulatorPage();
+        DrawChart();
     }
 
     private void UpdateGame(GameKind game, bool running)
@@ -253,6 +289,7 @@ public partial class MainWindow : Window
             navigationButton.IsChecked = true;
 
         if (session.Game == _selectedGame) RefreshSelectedSimulatorPage();
+        RefreshHomeLastSession();
     }
 
     private void UpdateLiveFault(LiveFaultEvidence fault)
@@ -396,13 +433,14 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            if (!_allowClose && revision == _incidentRefreshRevision) FindingsPage.ShowLoadFailure();
             AppLog.Write($"Could not load simulator incident history: {ex.Message}");
         }
     }
 
     private void RefreshSimulatorViews()
     {
-        AllFindingsCountText.Text = _incidents.Count(i => !i.IsDismissed).ToString();
+        FindingsPage.UpdateItems(_incidents);
         foreach (var game in GameDefinition.Supported)
             RefreshNavItem(game.Kind);
         RefreshSelectedSimulatorPage();
@@ -414,94 +452,80 @@ public partial class MainWindow : Window
         if (!_navStatuses.TryGetValue(game, out var status) || !_navDots.TryGetValue(game, out var dot)) return;
 
         var hasIssue = ActiveIncidentFor(game) is not null || _liveFaultGames.Contains(game);
-        if (hasIssue)
-        {
-            status.Text = "Issue detected";
-            dot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "AccentBrush");
-            return;
-        }
-
-        if (!IsMonitored(game))
-        {
-            status.Text = "Monitoring off";
-            dot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, "SidebarMutedBrush");
-            return;
-        }
-
-        var running = _gameRunning.TryGetValue(game, out var isRunning) && isRunning;
-        status.Text = running ? "Running" : "Not running";
-        dot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, running ? "GoodBrush" : "SidebarMutedBrush");
+        var running = _gameRunning[game];
+        status.Visibility = hasIssue || running ? Visibility.Visible : Visibility.Collapsed;
+        dot.Visibility = status.Visibility;
+        status.Text = hasIssue ? "Needs attention" : "Running";
+        dot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, hasIssue ? "WarnBrush" : "GoodBrush");
+        _navButtons[game].ToolTip = IsMonitored(game) ? null : "Monitoring is off";
     }
 
     private void RefreshHomePage()
     {
-        if (HomeStatusText is null) return;
-        RefreshPassiveHealth();
+        var monitored = GameDefinition.Supported.Count(game => IsMonitored(game.Kind));
+        var running = GameDefinition.Supported.Where(game => _gameRunning[game.Kind]).Select(game => UiGameName(game.Kind)).ToArray();
+        var companions = _monitoring.CompanionSoftwareStatuses().Where(software => software.IsDetected).ToArray();
+        var monitoringEnabled = monitored > 0 || (_settings.MonitorCompanionSoftware && companions.Length > 0)
+            || _settings.MonitorWindowsHealth;
 
-        var supported = GameDefinition.Supported.Select(x => x.Kind).ToArray();
-        var monitored = supported.Count(IsMonitored);
-        var running = supported.Count(game => _gameRunning.TryGetValue(game, out var value) && value);
-        var companions = _monitoring.CompanionSoftwareStatuses().Where(x => x.IsDetected).ToArray();
-        var companionRunning = companions.Count(x => x.IsRunning);
-        var companionMonitoring = _settings.MonitorCompanionSoftware && companions.Length > 0;
-        var activeFindings = _incidents.Count(i => !i.IsDismissed && !i.IsResolved && i.Category != "Manual diagnostic snapshot" && IsRecentFinding(i));
-
-        HomeMonitoringSummary.Text = $"{monitored} monitored · {running} running";
-        SetHomeReadiness(HomeLmuStatus, GameKind.LeMansUltimate);
-        SetHomeReadiness(HomeIRacingStatus, GameKind.IRacing);
-        SetHomeReadiness(HomeAcStatus, GameKind.AssettoCorsa);
-        SetHomeReadiness(HomeAceStatus, GameKind.AssettoCorsaEvo);
-        SetHomeReadiness(HomeRaceRoomStatus, GameKind.RaceRoom);
-        SetHomeReadiness(HomeAccStatus, GameKind.AssettoCorsaCompetizione);
-        SetHomeReadiness(HomeAms2Status, GameKind.Automobilista2);
-        SetHomeReadiness(HomeRFactor2Status, GameKind.RFactor2);
         RefreshHomeCompanionSoftware(companions);
+        RefreshPassiveHealth();
+        RefreshHomeLastSession();
 
+        HomeMonitoringSummary.Text = running.Length == 0 ? "No simulator running" : string.Join(", ", running) + " running";
         if (_monitoring.CurrentRepair?.IsActive == true)
-        {
-            SetHomeStatus("REPAIR RUNNING", "InfoSoftBrush", "InfoBorderBrush", "TelemetryBrush", "InfoTextBrush");
-        }
-        else if (activeFindings > 0)
-        {
-            SetHomeStatus(activeFindings == 1 ? "1 FINDING NEEDS REVIEW" : $"{activeFindings} FINDINGS NEED REVIEW",
-                "WarnSoftBrush", "WarnBorderBrush", "AccentBrush", "WarnTextBrush");
-        }
-        else if (monitored == 0 && !companionMonitoring)
-        {
-            SetHomeStatus("MONITORING OFF", "Panel2Brush", "BorderBrush", "MutedBrush", "MutedBrush");
-        }
-        else if (running == 0 && companionRunning == 0)
-        {
-            SetHomeStatus("WAITING FOR SIMULATOR", "Panel2Brush", "BorderBrush", "MutedBrush", "MutedBrush");
-        }
+            SetHomeStatus("Repair in progress", "InfoSoftBrush", "InfoBorderBrush", "AccentBrush", "InfoTextBrush");
+        else if (monitoringEnabled)
+            SetHomeStatus("Monitoring active", "PanelBrush", "BorderBrush", "GoodBrush", "TextBrush");
         else
+            SetHomeStatus("Monitoring off", "PanelBrush", "BorderBrush", "MutedBrush", "MutedBrush");
+
+        var review = _incidents.Where(NeedsReview).OrderByDescending(item => item.Timestamp).ToArray();
+        FindingsCountBadge.Visibility = review.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        AllFindingsCountText.Text = review.Length.ToString();
+
+        _homeAttentionIncident = review.FirstOrDefault();
+        HomeAttentionCard.Visibility = _homeAttentionIncident is null ? Visibility.Collapsed : Visibility.Visible;
+        if (_homeAttentionIncident is { } finding)
         {
-            SetHomeStatus("MONITORING ACTIVE", "GoodSoftBrush", "GoodBorderBrush", "GoodBrush", "GoodTextBrush");
+            HomeAttentionTitle.Text = $"{finding.Game} · {finding.Category}";
+            HomeAttentionSummary.Text = finding is { RepairAvailable: true, EstimatedMinutes: > 0 }
+                ? $"Repair available · Estimated time {finding.EstimatedMinutes} min"
+                : finding.RepairAvailable ? "Repair available" : finding.Summary;
+            HomeReviewFindingButton.Content = finding.RepairAvailable ? "Review repair" : "Review finding";
         }
 
-        _homeLatestIncident = _incidents.Where(x => !x.IsDismissed && IsRecentFinding(x)).OrderByDescending(x => x.Timestamp).FirstOrDefault();
-        if (_homeLatestIncident is null)
+        var recent = _incidents.Where(item => !item.IsDismissed && !NeedsReview(item)
+                                             && item.Category != "Manual diagnostic snapshot")
+            .OrderByDescending(item => item.Timestamp).Take(3).ToArray();
+        HomeRecentActivity.Visibility = recent.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+        HomeRecentList.ItemsSource = recent;
+    }
+
+    internal static bool NeedsReview(IncidentSummary incident)
+        => !incident.IsDismissed && !incident.IsResolved && incident.Category != "Manual diagnostic snapshot"
+           && IsRecentFinding(incident);
+
+    private void RefreshHomeLastSession()
+    {
+        _homeLastSession = GameDefinition.Supported.Select(game => _monitoring.LastSession(game.Kind))
+            .OfType<SimulatorSessionSummary>()
+            .MaxBy(session => session.Ended);
+        if (_homeLastSession is not { } last)
         {
-            HomeLatestFindingTime.Text = string.Empty;
-            HomeLatestFindingTitle.Text = "No recent findings";
-            HomeLatestFindingSummary.Text = "Nothing needing attention was captured in the past 48 hours.";
-            HomeLatestFindingIcon.Text = "✓";
-            HomeLatestFindingIconBorder.SetResourceReference(Border.BackgroundProperty, "GoodSoftBrush");
-            HomeLatestFindingIcon.SetResourceReference(TextBlock.ForegroundProperty, "GoodTextBrush");
-            HomeReviewFindingButton.Visibility = Visibility.Collapsed;
+            HomeLastSessionTitle.Text = "No completed session yet";
+            HomeLastSessionOutcome.Text = string.Empty;
+            HomeLastSessionMeta.Text = string.Empty;
+            HomeLastSessionButton.Visibility = Visibility.Collapsed;
             return;
         }
 
-        var latest = _homeLatestIncident;
-        HomeLatestFindingTime.Text = latest.Timestamp.ToString("MMM d · h:mm tt");
-        HomeLatestFindingTitle.Text = $"{latest.Game} · {latest.Category}";
-        HomeLatestFindingSummary.Text = latest.IsResolved
-            ? (string.IsNullOrWhiteSpace(latest.ResolutionText) ? "The repair record and evidence are available for review." : latest.ResolutionText)
-            : string.IsNullOrWhiteSpace(latest.Summary) ? "PitMedic preserved this simulator or companion-software event for review." : latest.Summary;
-        HomeLatestFindingIcon.Text = latest.IsResolved ? "✓" : "!";
-        HomeLatestFindingIconBorder.SetResourceReference(Border.BackgroundProperty, latest.IsResolved ? "GoodSoftBrush" : "WarnSoftBrush");
-        HomeLatestFindingIcon.SetResourceReference(TextBlock.ForegroundProperty, latest.IsResolved ? "GoodTextBrush" : "WarnTextBrush");
-        HomeReviewFindingButton.Visibility = Visibility.Visible;
+        HomeLastSessionTitle.Text = UiGameName(last.Game);
+        var (outcome, brush) = DescribeSessionOutcome(last.Outcome);
+        HomeLastSessionOutcome.Text = outcome;
+        HomeLastSessionOutcome.SetResourceReference(TextBlock.ForegroundProperty, brush);
+        HomeLastSessionMeta.Text = $"{FormatSessionDuration(last.Duration)} · {last.Ended.ToLocalTime():MMM d, h:mm tt}";
+        HomeLastSessionButton.Visibility = Visibility.Visible;
     }
 
     private void RefreshHomeCompanionSoftware(IReadOnlyList<CompanionSoftwareStatus> companions)
@@ -565,27 +589,6 @@ public partial class MainWindow : Window
         HomeStatusText.SetResourceReference(TextBlock.ForegroundProperty, foreground);
     }
 
-    private void SetHomeReadiness(TextBlock label, GameKind game)
-    {
-        if (ActiveIncidentFor(game) is not null || _liveFaultGames.Contains(game))
-        {
-            label.Text = "Issue detected";
-            label.SetResourceReference(TextBlock.ForegroundProperty, "WarnTextBrush");
-            return;
-        }
-
-        if (!IsMonitored(game))
-        {
-            label.Text = "Monitoring off";
-            label.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
-            return;
-        }
-
-        var isRunning = _gameRunning.TryGetValue(game, out var running) && running;
-        label.Text = isRunning ? "Running" : "Ready";
-        label.SetResourceReference(TextBlock.ForegroundProperty, isRunning ? "GoodTextBrush" : "MutedBrush");
-    }
-
     private void RefreshSelectedSimulatorPage()
     {
         if (SelectedSimulatorTitle is null) return;
@@ -597,7 +600,7 @@ public partial class MainWindow : Window
         _selectedPrimaryIncident = active ?? latest;
 
         SelectedSimulatorTitle.Text = name;
-        SelectedFindingsHeading.Text = $"{FindingsPrefix(_selectedGame)} · LAST 48 HOURS";
+        SelectedFindingsHeading.Text = $"{FindingsPrefix(_selectedGame)} · Last 48 hours";
 
         var hasIssue = active is not null || _liveFaultGames.Contains(_selectedGame);
         var running = _gameRunning.TryGetValue(_selectedGame, out var isRunning) && isRunning;
@@ -606,13 +609,13 @@ public partial class MainWindow : Window
             ? $"No findings were captured for {name} in the past 48 hours."
             : $"Enable {name} in Settings to begin monitoring.";
         if (hasIssue)
-            SetHeaderStatus("ISSUE DETECTED", "WarnSoftBrush", "WarnBorderBrush", "AccentBrush", "WarnTextBrush");
+            SetHeaderStatus("Needs attention", "WarnSoftBrush", "WarnBorderBrush", "WarnBrush", "WarnTextBrush");
         else if (running)
-            SetHeaderStatus("SESSION LIVE", "GoodSoftBrush", "GoodBorderBrush", "GoodBrush", "GoodTextBrush");
+            SetHeaderStatus("Session live", "GoodSoftBrush", "GoodBorderBrush", "GoodBrush", "GoodTextBrush");
         else if (!monitored)
-            SetHeaderStatus("MONITORING OFF", "Panel2Brush", "BorderBrush", "MutedBrush", "MutedBrush");
+            SetHeaderStatus("Monitoring off", "Panel2Brush", "BorderBrush", "MutedBrush", "MutedBrush");
         else
-            SetHeaderStatus("WAITING FOR SIMULATOR", "Panel2Brush", "BorderBrush", "MutedBrush", "MutedBrush");
+            SetHeaderStatus("Waiting for simulator", "Panel2Brush", "BorderBrush", "MutedBrush", "MutedBrush");
 
         RefreshSessionStory(active ?? latest, running, monitored);
         RefreshLastSession(_monitoring.LastSession(_selectedGame));
@@ -636,13 +639,7 @@ public partial class MainWindow : Window
 
         LastSessionDateTime.Text = session.Started.ToLocalTime().ToString("MMM d, yyyy · h:mm tt");
         LastSessionDuration.Text = FormatSessionDuration(session.Duration);
-        var (label, brush) = session.Outcome switch
-        {
-            SimulatorSessionOutcome.NoErrorObserved => ("No error observed", "GoodTextBrush"),
-            SimulatorSessionOutcome.ErrorObserved => ("Error observed", "WarnTextBrush"),
-            SimulatorSessionOutcome.ReviewNeeded => ("Review needed", "WarnTextBrush"),
-            _ => ("Result unavailable", "MutedBrush")
-        };
+        var (label, brush) = DescribeSessionOutcome(session.Outcome);
         LastSessionOutcome.Text = label;
         LastSessionOutcome.SetResourceReference(TextBlock.ForegroundProperty, brush);
         LastSessionOutcomeDot.SetResourceReference(
@@ -652,9 +649,33 @@ public partial class MainWindow : Window
                 : "MutedBrush");
     }
 
+    private static (string Label, string Brush) DescribeSessionOutcome(SimulatorSessionOutcome outcome) => outcome switch
+    {
+        SimulatorSessionOutcome.NoErrorObserved => ("No error observed", "GoodTextBrush"),
+        SimulatorSessionOutcome.ErrorObserved => ("Error observed", "WarnTextBrush"),
+        SimulatorSessionOutcome.ReviewNeeded => ("Review needed", "WarnTextBrush"),
+        _ => ("Result unavailable", "MutedBrush")
+    };
+
     private void RefreshPassiveHealth()
     {
         var status = _monitoring.PassiveHealth;
+        var hasNetworkIssue = status.Enabled && status.Network is { Recommendations: not NetworkRecommendation.None };
+        var windowsFindings = status.Enabled ? status.Windows?.Findings : null;
+        var hasWindowsIssue = windowsFindings is { Count: > 0 };
+        HomeSystemAlertCard.Visibility = hasNetworkIssue || hasWindowsIssue ? Visibility.Visible : Visibility.Collapsed;
+        if (hasNetworkIssue || hasWindowsIssue)
+        {
+            HomeSystemAlertTitle.Text = (hasNetworkIssue, hasWindowsIssue) switch
+            {
+                (true, true) => "Windows and network checks need attention",
+                (true, false) => "Network check needs attention",
+                _ => "Windows check needs attention"
+            };
+            HomeSystemAlertSummary.Text = hasWindowsIssue
+                ? windowsFindings![0].Guidance
+                : NetworkReportText.Recommendations(status.Network!.Recommendations).FirstOrDefault() ?? string.Empty;
+        }
         HomeNetworkHealth.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
         HomeWindowsHealth.SetResourceReference(TextBlock.ForegroundProperty, "MutedBrush");
         if (!status.Enabled)
@@ -907,7 +928,8 @@ public partial class MainWindow : Window
 
     private void HomeReviewFinding_Click(object sender, RoutedEventArgs e)
     {
-        if (_homeLatestIncident is not null) OpenIncident(_homeLatestIncident);
+        if (_homeAttentionIncident is { } incident && NeedsReview(incident)) OpenIncident(incident);
+        else RefreshHomePage();
     }
 
     private void OpenIncident(IncidentSummary incident)
@@ -966,10 +988,17 @@ public partial class MainWindow : Window
     private bool AcknowledgeIncident(IncidentSummary incident)
     {
         if (!_monitoring.AcknowledgeIncident(incident.Folder)) return false;
-        _incidents.Remove(incident);
+        for (var index = 0; index < _incidents.Count; index++)
+        {
+            var item = _incidents[index];
+            if (!item.Folder.Equals(incident.Folder, StringComparison.OrdinalIgnoreCase)) continue;
+            _incidents[index] = item with { IsDismissed = true };
+            break;
+        }
         if (TryGetGame(incident.Game, out var game)) _liveFaultGames.Remove(game);
         RefreshSimulatorViews();
         RecorderStatus.Text = "Finding acknowledged";
+        RefreshIncidents();
         return true;
     }
 
@@ -979,31 +1008,63 @@ public partial class MainWindow : Window
         RepairBanner.Visibility = Visibility.Collapsed;
     }
 
+    private bool ShowingPowerChart => PowerChartOption.IsChecked == true;
+
+    private void ChartMetric_Checked(object sender, RoutedEventArgs e)
+    {
+        if (PowerChartOption is null || ChartAxisTop is null || _settings is null) return;
+        HideThermalHover();
+        DrawChart();
+    }
+
     private void DrawChart()
     {
         var width = Math.Max(1, ThermalCanvas.ActualWidth);
         var height = Math.Max(1, ThermalCanvas.ActualHeight);
         var (windowStart, windowEnd, windowMinutes) = GetThermalWindow();
         var samples = _chart.Where(s => s.Timestamp >= windowStart && s.Timestamp <= windowEnd).ToArray();
-        var (cpuStatistics, gpuStatistics) = ThermalTraceStatistics.Calculate(samples);
-        UpdateGraphStatistics(GraphCpuStatistics, GraphCpuStatisticsValues, cpuStatistics);
-        UpdateGraphStatistics(GraphGpuStatistics, GraphGpuStatisticsValues, gpuStatistics);
-        var data = Downsample(samples, Math.Max(2, (int)Math.Ceiling(width)));
+        var showPower = ShowingPowerChart;
+        if (showPower)
+        {
+            GraphCpuStatistics.Visibility = Visibility.Collapsed;
+            GraphGpuStatistics.Visibility = Visibility.Collapsed;
+        }
+        else
+        {
+            var (cpuStatistics, gpuStatistics) = ThermalTraceStatistics.Calculate(samples);
+            UpdateGraphStatistics(GraphCpuStatistics, GraphCpuStatisticsValues, cpuStatistics);
+            UpdateGraphStatistics(GraphGpuStatistics, GraphGpuStatisticsValues, gpuStatistics);
+        }
 
-        ThermalWindowLabel.Text = $"{Math.Ceiling(windowMinutes):0} MIN";
+        ThermalWindowLabel.Text = $"Last {Math.Ceiling(windowMinutes):0} min";
+        ChartStartTime.Text = windowStart.ToLocalTime().ToString("t");
+        ChartEndTime.Text = windowEnd.ToLocalTime().ToString("t");
+        var powerScaleMax = showPower ? GetPowerScaleMax(samples) : 0;
+        ChartAxisTop.Text = showPower ? Power((float)powerScaleMax) : Temp(ChartMaximumC);
+        ChartAxisMiddle.Text = showPower ? Power((float)(powerScaleMax / 2)) : Temp((ChartMinimumC + ChartMaximumC) / 2);
+        ChartAxisBottom.Text = showPower ? Power(0) : Temp(ChartMinimumC);
         CpuLine.Points.Clear();
         GpuLine.Points.Clear();
         GpuPowerLine.Points.Clear();
-        if (data.Length < 2) return;
 
-        var powerScaleMax = GetPowerScaleMax(data);
+        var data = Downsample(samples, Math.Max(2, (int)Math.Ceiling(width)));
         foreach (var sample in data)
         {
             var x = ToThermalX(sample.Timestamp, windowStart, windowEnd, width);
-            if (sample.CpuTempC is float cpu) CpuLine.Points.Add(new System.Windows.Point(x, ToY(cpu, height)));
-            if (sample.GpuTempC is float gpu) GpuLine.Points.Add(new System.Windows.Point(x, ToY(gpu, height)));
-            if (sample.GpuPowerW is float power) GpuPowerLine.Points.Add(new System.Windows.Point(x, ToPowerY(power, height, powerScaleMax)));
+            if (showPower)
+            {
+                if (sample.GpuPowerW is float power)
+                    GpuPowerLine.Points.Add(new System.Windows.Point(x, ToPowerY(power, height, powerScaleMax)));
+            }
+            else
+            {
+                if (sample.CpuTempC is float cpu) CpuLine.Points.Add(new System.Windows.Point(x, ToY(cpu, height)));
+                if (sample.GpuTempC is float gpu) GpuLine.Points.Add(new System.Windows.Point(x, ToY(gpu, height)));
+            }
         }
+
+        var hasTrace = showPower ? GpuPowerLine.Points.Count > 1 : CpuLine.Points.Count > 1 || GpuLine.Points.Count > 1;
+        ChartEmptyText.Visibility = hasTrace ? Visibility.Collapsed : Visibility.Visible;
     }
 
     private void UpdateGraphStatistics(TextBlock? label, Run? values, TemperatureStatistics? statistics)
@@ -1048,10 +1109,13 @@ public partial class MainWindow : Window
         return Math.Clamp(elapsedSeconds / totalSeconds, 0.0, 1.0) * width;
     }
 
+    private const float ChartMinimumC = 20f;
+    private const float ChartMaximumC = 110f;
+
     private static double ToY(float tempC, double height)
     {
-        var clamped = Math.Clamp(tempC, 20f, 110f);
-        return height - ((clamped - 20f) / 90f * height);
+        var clamped = Math.Clamp(tempC, ChartMinimumC, ChartMaximumC);
+        return height * (ChartMaximumC - clamped) / (ChartMaximumC - ChartMinimumC);
     }
 
 
@@ -1122,8 +1186,8 @@ public partial class MainWindow : Window
         Show();
         if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
         Activate();
-        var window = new IncidentHistoryWindow(_monitoring) { Owner = this };
-        window.Show();
+        FindingsNav.IsChecked = true;
+        FindingsPage.ShowFindings(history: true);
     }
 
     private void OpenConfigurationRepairs_Click(object sender, RoutedEventArgs e)
@@ -1139,6 +1203,14 @@ public partial class MainWindow : Window
     }
 
     private void OpenIncidents_Click(object sender, RoutedEventArgs e) => OpenIncidentHistory();
+
+    private void OpenSimulatorHistory_Click(object sender, RoutedEventArgs e)
+    {
+        var software = _incidents.FirstOrDefault(item => IncidentMatches(item, _selectedGame))?.Game
+            ?? UiGameName(_selectedGame);
+        FindingsNav.IsChecked = true;
+        FindingsPage.ShowFindings(history: true, software);
+    }
 
     public void OpenSettingsDialog()
     {
@@ -1174,15 +1246,6 @@ public partial class MainWindow : Window
     }
 
     private void Settings_Click(object sender, RoutedEventArgs e) => OpenSettingsDialog();
-
-    private void About_Click(object sender, RoutedEventArgs e)
-    {
-        HomeNav.IsChecked = false;
-        foreach (var button in _navButtons.Values) button.IsChecked = false;
-        HomePage.Visibility = Visibility.Collapsed;
-        SimulatorPage.Visibility = Visibility.Collapsed;
-        AboutPage.Visibility = Visibility.Visible;
-    }
 
     private void ContactEmail_Click(object sender, RoutedEventArgs e) =>
         OpenExternalUrl($"mailto:{AppInfo.ContactEmail}");
@@ -1234,10 +1297,11 @@ public partial class MainWindow : Window
             return;
         }
 
-        var cpuAtCursor = InterpolateMetric(data, targetTime, s => s.CpuTempC);
-        var gpuAtCursor = InterpolateMetric(data, targetTime, s => s.GpuTempC);
-        var powerAtCursor = InterpolateMetric(data, targetTime, s => s.GpuPowerW);
-        var powerScaleMax = GetPowerScaleMax(data);
+        var showPower = ShowingPowerChart;
+        var cpuAtCursor = showPower ? null : InterpolateMetric(data, targetTime, s => s.CpuTempC);
+        var gpuAtCursor = showPower ? null : InterpolateMetric(data, targetTime, s => s.GpuTempC);
+        var powerAtCursor = showPower ? InterpolateMetric(data, targetTime, s => s.GpuPowerW) : null;
+        var powerScaleMax = showPower ? GetPowerScaleMax(data) : 0;
 
         // Only reveal graph details when the pointer is actually touching a plotted line.
         const double hitTolerance = 7.0;
@@ -1277,7 +1341,10 @@ public partial class MainWindow : Window
         else
             PositionPowerHoverDot(HoverPowerDot, x, powerAtCursor, ThermalCanvas.ActualHeight, powerScaleMax);
 
-        ThermalTooltipTime.Text = $"Time  {targetTime:h:mm:ss tt}";
+        ThermalTooltipTime.Text = targetTime.ToLocalTime().ToString("T");
+        ThermalTooltipCpu.Visibility = showPower ? Visibility.Collapsed : Visibility.Visible;
+        ThermalTooltipGpu.Visibility = ThermalTooltipCpu.Visibility;
+        ThermalTooltipPower.Visibility = showPower ? Visibility.Visible : Visibility.Collapsed;
         ThermalTooltipCpu.Text = $"CPU  {Temp(cpuAtCursor)}";
         ThermalTooltipGpu.Text = $"GPU  {Temp(gpuAtCursor)}";
         ThermalTooltipPower.Text = $"GPU Power  {Power(powerAtCursor)}";

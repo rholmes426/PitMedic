@@ -42,7 +42,7 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="APP UPDATES" Style="{StaticResource SectionHeader}" Foreground="{DynamicResource AccentBrush}"/>
+                            <TextBlock Text="Updates" Style="{StaticResource SectionHeader}" Foreground="{DynamicResource AccentBrush}"/>
                             <TextBlock Text="Keep PitMedic current" FontFamily="{DynamicResource HeadingFont}" FontSize="18" FontWeight="SemiBold"/>
                             <TextBlock Text="Check for the latest fixes and improvements. PitMedic never downloads or installs an update without your approval."
                                        Foreground="{DynamicResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,5,0,7"/>
@@ -51,14 +51,14 @@
                                        Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
                         </StackPanel>
                         <Button x:Name="CheckForUpdatesNow" Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}"
-                                Content="CHECK FOR UPDATES" Click="CheckForUpdatesNow_Click" Padding="20,12"
+                                Content="Check for updates" Click="CheckForUpdatesNow_Click" Padding="20,12"
                                 MinWidth="190" VerticalAlignment="Center"/>
                     </Grid>
                 </Border>
 
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="SIMULATORS" Style="{StaticResource SectionHeader}"/>
+                        <TextBlock Text="Simulators" Style="{StaticResource SectionHeader}"/>
                         <WrapPanel>
                             <CheckBox x:Name="MonitorLmu" Content="Le Mans Ultimate"/>
                             <CheckBox x:Name="MonitorIRacing" Content="iRacing"/>
@@ -74,14 +74,14 @@
 
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="COMPANION SOFTWARE" Style="{StaticResource SectionHeader}"/>
+                        <TextBlock Text="Companion software" Style="{StaticResource SectionHeader}"/>
                         <CheckBox x:Name="MonitorCompanionSoftware" Content="Monitor detected wheelbase and racing companion apps"/>
                     </StackPanel>
                 </Border>
 
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="HARDWARE TELEMETRY" Style="{StaticResource SectionHeader}"/>
+                        <TextBlock Text="Hardware telemetry" Style="{StaticResource SectionHeader}"/>
                         <TextBlock Text="Uncheck anything you do not want sampled or stored in issue reports." Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,0,0,8"/>
                         <TextBlock Text="CPU" FontWeight="SemiBold" Margin="0,6,0,2"/>
                         <WrapPanel>
@@ -108,7 +108,7 @@
 
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="APP BEHAVIOR" Style="{StaticResource SectionHeader}"/>
+                        <TextBlock Text="App behavior" Style="{StaticResource SectionHeader}"/>
                         <WrapPanel>
                             <CheckBox x:Name="StartWithWindows" Content="Start PitMedic with Windows"/>
                             <CheckBox x:Name="CaptureEveryExit" Content="Preserve ambiguous exits (diagnostic)" ToolTip="Normally off. Preserves exits whose status cannot be determined, but clean exit-code-0 sessions are never treated as issues."/>
@@ -131,7 +131,7 @@
 
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="REPAIR BEHAVIOR" Style="{StaticResource SectionHeader}"/>
+                        <TextBlock Text="Repair behavior" Style="{StaticResource SectionHeader}"/>
                         <TextBlock Text="PitMedic can perform known safe repairs after a diagnosis. Repairs expected to take more than 2 minutes always require your approval." Foreground="{DynamicResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,8"/>
                         <WrapPanel>
                             <CheckBox x:Name="AutoRunSafeRepairs" Content="Automatically run safe repairs expected under 2 minutes"/>
@@ -143,7 +143,7 @@
 
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="PRIVACY &amp; ANONYMOUS USAGE" Style="{StaticResource SectionHeader}"/>
+                        <TextBlock Text="Privacy and anonymous usage" Style="{StaticResource SectionHeader}"/>
                         <CheckBox x:Name="ShareAnonymousUsage" Content="Share basic usage counts"/>
                         <TextBlock Text="Optional usage counts and app version help us understand how many people use PitMedic. No names, files, or simulator activity are included. Turn this off at any time. See the data preview and privacy policy for details."
                                    Foreground="{DynamicResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,2,0,10"/>
@@ -157,7 +157,7 @@
 
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
                     <StackPanel>
-                        <TextBlock Text="DRIVERS AND SENSOR DIAGNOSTICS" Style="{StaticResource SectionHeader}"/>
+                        <TextBlock Text="Drivers and sensor diagnostics" Style="{StaticResource SectionHeader}"/>
                         <TextBlock Text="Generate a hardware sensor report if a reading is unavailable." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,0,0,12"/>
                         <TextBlock x:Name="DriverStatus" Text="Checking driver prerequisites..." TextWrapping="Wrap" Margin="0,0,0,12"/>
                         <Button Content="Open Windows Update" HorizontalAlignment="Left" Click="WindowsUpdate_Click" Margin="0,0,0,12"/>

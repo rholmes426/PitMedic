@@ -121,8 +121,13 @@ internal static class Program
         if (window.FindName("RepairNowButton") is Button primary)
         {
             var label = Descendants(primary).OfType<TextBlock>().FirstOrDefault(t => t.Text == "Repair now");
-            if (label?.Foreground is not SolidColorBrush brush || brush.Color != Color.FromRgb(11, 15, 13))
-                throw new InvalidOperationException("Primary button text must render dark on lime.");
+            if (label?.Foreground is not SolidColorBrush text
+                || primary.TryFindResource("AccentTextBrush") is not SolidColorBrush expectedText
+                || text.Color != expectedText.Color
+                || primary.Background is not SolidColorBrush background
+                || primary.TryFindResource("AccentBrush") is not SolidColorBrush expectedBackground
+                || background.Color != expectedBackground.Color)
+                throw new InvalidOperationException("The primary repair button did not render with its theme colors.");
         }
         var encoder = new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(bitmap));

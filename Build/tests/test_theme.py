@@ -1,4 +1,4 @@
-"""Keep the shared dark palette readable; run in the existing build test suite."""
+"""Check PitMedic branding and contrast for the desktop app and website."""
 from pathlib import Path
 import re
 import unittest
@@ -28,16 +28,18 @@ class ThemeTests(unittest.TestCase):
         cls.css = (ROOT / "website/styles.css").read_text()
         cls.tokens = dict(re.findall(r"--([\w-]+):\s*(#[\da-fA-F]{6})\s*;", cls.css))
 
-    def test_shared_identity(self):
-        for web, app in {"background": "BgBrush", "surface": "PanelBrush",
-                         "surface-raised": "Panel2Brush", "heading": "TitleTextBrush",
-                         "text": "TextBrush", "muted": "MutedBrush", "line": "BorderBrush",
-                         "accent-hover": "AccentHoverBrush", "accent-pressed": "AccentPressedBrush",
-                         "accent-text": "AccentTextBrush", "accent-soft": "AccentSoftBrush",
-                         "success": "GoodBrush",
-                         "accent": "AccentBrush", "warning": "WarnBrush",
-                         "caution": "HotspotBrush", "danger": "DangerBrush"}.items():
-            self.assertEqual(self.tokens[web].lower(), self.brushes[app].lower())
+    def test_shared_brand_icon(self):
+        app_icon = ROOT / "Source/PitMedic/Assets/PitMedic.png"
+        website_icon = ROOT / "website/assets/brand/pitmedic-icon-carbon-lime.png"
+        self.assertEqual(app_icon.read_bytes(), website_icon.read_bytes())
+
+    def test_app_telemetry_trace_contrast(self):
+        traces = ("CpuBrush", "TelemetryBrush", "AccentBrush")
+        for trace in traces:
+            with self.subTest(trace=trace):
+                self.assertGreaterEqual(
+                    contrast(self.brushes[trace], self.brushes["InsetBrush"]), 3.0
+                )
 
     def test_app_text_contrast(self):
         pairs = [(fg, bg) for fg in ("TextBrush", "MutedBrush")

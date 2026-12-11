@@ -25,12 +25,17 @@ public partial class SystemToolsPanel : UserControl
         };
         _refreshTimer.Tick += async (_, _) => await RefreshStatusesAsync();
 
-        Loaded += async (_, _) =>
+        IsVisibleChanged += async (_, _) =>
         {
+            if (!IsVisible)
+            {
+                _refreshTimer.Stop();
+                return;
+            }
+
             _refreshTimer.Start();
             await RefreshStatusesAsync();
         };
-        Unloaded += (_, _) => _refreshTimer.Stop();
     }
 
     private async Task RefreshStatusesAsync()
