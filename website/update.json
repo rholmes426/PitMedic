@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "latestVersion": "1.1.0.0",
-  "title": "PitMedic 1.1.0.0 signed release",
-  "downloadUrl": "https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.0/PitMedic-Setup-x64.exe",
-  "releaseUrl": "https://github.com/rholmes426/PitMedic/releases/tag/v1.1.0.0",
-  "sha256": "e87aa50973426b0ed131da560ea1c225e3d0754a2ae534a37eaa5dc9b89513fa"
+  "latestVersion": "1.1.0.1",
+  "title": "PitMedic 1.1.0.1 signed release",
+  "downloadUrl": "https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.1/PitMedic-Setup-x64.exe",
+  "releaseUrl": "https://github.com/rholmes426/PitMedic/releases/tag/v1.1.0.1",
+  "sha256": "4c78c8e734ca191c07fe5d4d2eb6a955ec170d7a4ba6086330b2c48ee8cd2824"
 }
