@@ -1,12 +1,14 @@
 # PitMedic pending updates
 
-## 1.1.0.1 — awaiting signed publication
+## Signed 1.1.0.1 — December 11, 2026
 
 ### MOZA Pit House recovery
 
 - PitMedic skips a recovery prompt and restart when a newer Pit House process is already running. The original finding stays available for review.
 - When PitMedic closes a companion process during recovery, the monitor ignores that specific exit once. A different process or a new session with a reused process ID is still monitored.
 - Release policy tests cover process identity, failed close attempts, expired markers and replacement detection. A read-only Windows check verified detection against a running copy of Pit House with simulated incident times. A full crash and restart with connected wheel hardware remains untested. No known compatibility blocker.
+
+The [signed release workflow](https://github.com/rholmes426/PitMedic/actions/runs/48928610901) verified the Windows app, both helpers and installer. See [PitMedic 1.1.0.1](https://github.com/rholmes426/PitMedic/releases/tag/v1.1.0.1) for the downloads and checksums.
 
 ## Signed 1.1.0.0 — December 11, 2026
 
