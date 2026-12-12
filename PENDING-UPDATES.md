@@ -1,6 +1,6 @@
 # PitMedic pending updates
 
-## Pending for the next app release
+## 1.1.0.1 — awaiting signed publication
 
 ### MOZA Pit House recovery
 

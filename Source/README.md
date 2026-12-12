@@ -1,6 +1,12 @@
-# PitMedic v1.1.0.0
+# PitMedic v1.1.0.1
 
 PitMedic is a Windows .NET 10 WPF simulator reliability monitor and repair assistant.
+
+## v1.1.0.1
+
+- Fixed a recovery loop that could keep asking you to restart MOZA Pit House after it had already reopened.
+- PitMedic now leaves the newer Pit House session running and keeps the original finding available for review.
+- When PitMedic closes a companion app during recovery, it ignores that specific exit once. Monitoring continues for the next session.
 
 ## v1.1.0.0
 

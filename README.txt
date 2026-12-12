@@ -1,4 +1,4 @@
-PITMEDIC v1.1.0.0 - FULL DEVELOPMENT PACKAGE
+PITMEDIC v1.1.0.1 - FULL DEVELOPMENT PACKAGE
 ===============================================
 
 PitMedic is a free, open-source Windows sim-racing diagnostics and automated
@@ -10,7 +10,13 @@ This repository contains the full source tree, PitMedic assets, repair knowledge
 base, documentation, website, telemetry services, and Windows build/run command
 file. It is not a patch-only package.
 
-WHAT CHANGED IN v1.1.0.0
+WHAT CHANGED IN v1.1.0.1
+------------------------
+- Fixed a recovery loop that could keep asking you to restart MOZA Pit House after it had already reopened.
+- PitMedic now leaves the newer Pit House session running and keeps the original finding available for review.
+- When PitMedic closes a companion app during recovery, it ignores that specific exit once. Monitoring continues for the next session.
+
+PREVIOUS UPDATE v1.1.0.0
 ------------------------
 - Redesigned the Windows app with graphite surfaces, muted blue accents, and clearer navigation.
 - Home puts findings that need attention first and shows the latest session and live hardware readings at a glance.
