@@ -569,10 +569,11 @@
     "description": "ReShade or another custom graphics runtime may be involved when LMU fails early in startup. Confirm the add-on is installed before changing its files."
   },
   "lmu-online-clock-eac": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-15",
     "intro": "If LMU will not join an online session, try an offline session first. Connection problems and local loading crashes need different checks.",
     "meaning": "If LMU will not join an online session, try an offline session first. Connection problems and local loading crashes need different checks.",
     "checks": [
+      "If LMU says \"Privacy Policy version is out of date\", start with the RaceControl steps below rather than verifying files or changing Windows settings.",
       "LMU 1.4.2 fixes shared-memory threading and specific temporary-car, car-position and session-join crashes. 1.4.2.1 fixes long synchronization into team events. For matching symptoms on older builds, review the supported update before resetting configuration. Missing TC/ABS data in RaceHub is separately addressed by RaceHub 4.5.1. Preserve evidence and retest the same session.",
       "Compare an offline session with the affected online join and record the server and time of failure.",
       "Check Windows date, time, and time-zone settings, and use the supported LMU launch path.",
@@ -580,6 +581,22 @@
     ],
     "result": "Retry the same online session after correcting a confirmed local issue. If offline play works but joining still fails, retain the exact message and timestamps for support.",
     "limits": "This is guided diagnosis. It does not justify broad network resets, security changes, or content deletion; online warping and a local application crash may have different causes.",
+    "manual_intro": "If LMU says \"Privacy Policy version is out of date\" and won’t save your choices in-game, players have reported getting back online by reviewing the prompts on RaceControl’s website. PitMedic does not perform this account step.",
+    "manual_steps": [
+      "Close Le Mans Ultimate and open the official RaceControl website using the link below.",
+      "Sign in with the same Steam account you use for LMU. Review any updated prompts and accept them if you agree.",
+      "Relaunch LMU and try Online again. If the same error persists, note the exact message and time and contact RaceControl support. You don’t need to reinstall or delete your settings for this error alone."
+    ],
+    "manual_sources": [
+      {
+        "title": "RaceControl website",
+        "url": "https://racecontrol.gg/"
+      },
+      {
+        "title": "RaceControl support",
+        "url": "https://support.racecontrol.gg/hc/en-gb/requests/new"
+      }
+    ],
     "related": [
       "lmu-vendor-update-guidance"
     ],
