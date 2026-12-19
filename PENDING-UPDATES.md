@@ -1,5 +1,25 @@
 # PitMedic pending updates
 
+## Manual Scout review, December 18, 2026
+
+[Evidence, code paths, rollback and acceptance tests](Research/KnowledgeScoutReview-2026-12-18.md). All items and guide changes below are **proposed**. Start with single-profile AMS2 recovery and G HUB settings persistence. The signed version remains 1.1.0.1.
+
+| Priority | Item | Scope | Diagnostic Library |
+| --- | --- | --- | --- |
+| Fix first | KS-MAN-AMS2-PROFILE-TARGET | Repair the missing default.sav route and limit it and controller recovery to one verified account. Suppress Steam and whole-profile fallbacks for these faults. | Update `ams2-default-profile`, Update `ams2-controller-config`, Update `ams2-user-profile` |
+| Fix | KS-MAN-AMS2-SETUP-TARGET | Distinguish expected setup behavior from a failed load. Stop selecting all legacy setup folders and verify the active format before isolating one file. | Update `ams2-tuning-setups` |
+| Fix | KS-MAN-AMS2-VR-TARGET | Require one implicated VR XML file. Preserve the other runtime and settings. | Update `ams2-vr-config` |
+| Fix | KS-MAN-LMU-DX11-TARGET | Limit graphics recovery to one verified active INI. Exclude archived and unrelated files in both app and helper. | Update `lmu-startup-config` |
+| New | KS-MAN-GHUB-SAVE-ATTR | For settings lost after sleep or restart, offer to clear only a verified read-only flag on the affected G HUB settings files. | New `companion-logitech-ghub-settings-save`, Update `companion-logitech-ghub-service-recovery` |
+| New | KS-MAN-IR-FARM-ROUTE | After paired route comparisons, test IPv4 on one selected iRacing farm. Keep global networking and other exclusions intact. | New `iracing-ipv6-farm-routing`, Update `iracing-socket-connection` |
+| New | KS-MAN-IR-IPV6-START | For a verified boot timing problem, offer the installation core.ini service-start setting with approval, manual reboot and Restore. | New `iracing-ipv6-service-start`, Update `iracing-helper-service` |
+| Validate | KS-MAN-LMU-XR-MASK | Reproduce the cropped OpenXR black border on a current build before testing the single hidden-area mask switch. | New `lmu-openxr-hidden-area-mask` |
+| Guidance | KS-MAN-IR-HPR-PATCH1 | Check 2027 Season 1 Patch 1 before changing P-HPR settings or diagnosing network loss. Retain the separate 360 Hz and legacy ownership tests. | Update `companion-simagic-clean-recovery`, Update `windows-network-health` |
+| Guidance | KS-MAN-LMU-1502 | Check the 1.5.0.2 fixes for recurring FFB pauses, replay loading and HUD crashes before a reset. | Update `lmu-controller-config`, Update `lmu-vendor-update-guidance` |
+| Guidance | KS-MAN-RR-09942 | Explain the standing-start fix and one-time manual clutch-assist change in 0.9.9.42. | Update `raceroom-loading-ffb-update-guidance` |
+| Guidance | KS-MAN-SIMHUB-91313 | Separate SimHub startup and CPU problems fixed in 9.13.13 from a disabled iRacing data feed. | Update `iracing-simhub-data-config` |
+| Guidance | KS-MAN-WIN-DEC26-081F | Explain the Windows 11 December update mitigation only after checking the KB, code and history. Event 20 alone is insufficient. | Update `windows-background-health` |
+
 ## Signed 1.1.0.1 — December 11, 2026
 
 ### MOZA Pit House recovery

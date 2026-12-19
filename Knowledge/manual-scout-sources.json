@@ -7,6 +7,84 @@
   "qualification": "Official/developer evidence or independently corroborated first-hand reports may support proposals. Community advice alone remains explicitly unvalidated until current applicability and tests are established.",
   "additionalSources": [
     {
+      "id": "logitech-ghub-settings-write",
+      "products": [
+        "Logitech G HUB"
+      ],
+      "authority": "official",
+      "category": "vendor-support",
+      "url": "https://support.logi.com/hc/en-gb/articles/1500005396981-How-can-I-make-sure-my-G-HUB-Settings-are-saved",
+      "searchTemplate": "site:support.logi.com G HUB settings.db settings.backup {symptom}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-18",
+      "notes": "Windows file attributes for settings lost after sleep or restart. Distinguish from a loading loop or database corruption."
+    },
+    {
+      "id": "iracing-ipv6-service-and-farms",
+      "products": [
+        "iRacing"
+      ],
+      "authority": "official",
+      "category": "vendor-support",
+      "url": "https://support.iracing.com/support/solutions/articles/31000151024-using-ipv6-or-a-mix-of-ipv4-and-ipv6-",
+      "searchTemplate": "site:support.iracing.com dependOnLanManWorkstation excludeIPv6OnFarms {symptom}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-18",
+      "notes": "The service reads installation core.ini. Farm exclusions belong in Documents app.ini. Compare measured routes before suggesting a change."
+    },
+    {
+      "id": "reiza-ams2-profile-bindings",
+      "products": [
+        "Automobilista 2"
+      ],
+      "authority": "community",
+      "category": "vendor-operated-community",
+      "url": "https://forum.reizastudios.com/threads/where-are-the-controller-settings-saved.33846/",
+      "searchTemplate": "site:forum.reizastudios.com profiles default.controllersettings {symptom}",
+      "access": "thread-and-outcomes-opened",
+      "checkedOn": "2026-12-18",
+      "notes": "A staff reply identifies the controller file under an individual account. It does not justify changing every profile."
+    },
+    {
+      "id": "reiza-ams2-17-setup-advice",
+      "products": [
+        "Automobilista 2"
+      ],
+      "authority": "developer",
+      "category": "vendor-operated-community",
+      "url": "https://forum.reizastudios.com/threads/automobilista-2-v1-7-0-released.36868/",
+      "searchTemplate": "site:forum.reizastudios.com setup auto-saves physics updates {symptom}",
+      "access": "thread-and-outcomes-opened",
+      "checkedOn": "2026-12-18",
+      "notes": "See the developer response in post 20 on setup persistence and relaunching after physics updates."
+    },
+    {
+      "id": "lmu-openxr-mask",
+      "products": [
+        "Le Mans Ultimate"
+      ],
+      "authority": "official",
+      "category": "vendor-support",
+      "url": "https://guide.lemansultimate.com/hc/en-gb/articles/17030344145935-V1-4-0-2-Update-V1-4-Hotfix-2",
+      "searchTemplate": "site:guide.lemansultimate.com hidden area mask OpenXR {symptom}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-18",
+      "notes": "Historical OpenXR cropping workaround. Verify the exact setting, symptoms and supported versions on a current install."
+    },
+    {
+      "id": "windows-11-25h2-status",
+      "products": [
+        "all"
+      ],
+      "authority": "official",
+      "category": "platform-support",
+      "url": "https://learn.microsoft.com/en-gb/windows/release-health/status-windows-11-25H2",
+      "searchTemplate": "site:learn.microsoft.com/windows/release-health {os_build} {symptom}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-18",
+      "notes": "Check current mitigation, affected platforms and servicing history before attributing a Windows Update failure."
+    },
+    {
       "id": "crewchief-original-ac-integration",
       "products": [
         "Assetto Corsa"
