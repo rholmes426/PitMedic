@@ -7,6 +7,98 @@
   ],
   "entries": [
     {
+      "id": "iracing-racelab-overlay",
+      "displayKind": "Simulator repair",
+      "product": "iRacing",
+      "issue": "Racelab overlay disappears while driving on a single monitor",
+      "detection": "Racelab is running and the selected overlay is enabled, but it disappears over the driving window in Monitor mode.",
+      "repair": "After approval PitMedic sets fullScreen and border to 0 in the Display section of rendererDX11Monitor.ini. Both flags must already be present. It keeps the window position, size, refresh rate and VR profiles intact.",
+      "safety": "Ask first / reversible setting change with Restore",
+      "signatures": [],
+      "references": [
+        {
+          "title": "Racelab overlay disappears while driving on a single monitor",
+          "source": "Racelab",
+          "url": "https://docs.racelab.app/docs/first-steps/iracing/",
+          "note": "Confirm the selected overlay is enabled and visible in Racelab. Exclude off-screen placement and missing data.",
+          "official": true
+        }
+      ],
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-12-22",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-ipv6-service-start",
+      "displayKind": "Simulator repair",
+      "product": "iRacing",
+      "issue": "IPv6 turns off after boot until the Helper Service restarts",
+      "detection": "Windows has working IPv6 and restarting the iRacing Helper Service reliably makes the IPv6 switch work again after a cold boot.",
+      "repair": "On a verified direct installation, PitMedic sets dependOnLanManWorkstation=1 in the installation core.ini under iRacingService. It preserves the original or records that it created the file. Restore removes a new file only if it is unchanged.",
+      "safety": "Ask first / reversible setting change with Restore",
+      "signatures": [],
+      "references": [
+        {
+          "title": "IPv6 turns off after boot until the Helper Service restarts",
+          "source": "iRacing Support",
+          "url": "https://support.iracing.com/support/solutions/articles/31000151024-using-ipv6-or-a-mix-of-ipv4-and-ipv6-",
+          "note": "Confirm that IPv6 works outside iRacing and compare the switch before and after a service restart.",
+          "official": true
+        }
+      ],
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-12-22",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-ipv6-farm-routing",
+      "displayKind": "Simulator repair",
+      "product": "iRacing",
+      "issue": "Test IPv4 on one race server farm",
+      "detection": "Use this when repeated comparisons in iRacing Connections show worse ping or loss on IPv6 for the same farm.",
+      "repair": "PitMedic adds your selected farm to excludeIPv6OnFarms in the Misc section of Documents/iRacing/app.ini. Other entries and Windows network settings stay in place. Restore preserves newer settings before putting the backup back.",
+      "safety": "Ask first / reversible setting change with Restore",
+      "signatures": [],
+      "references": [
+        {
+          "title": "Test IPv4 on one race server farm",
+          "source": "iRacing Support",
+          "url": "https://support.iracing.com/support/solutions/articles/31000151024-using-ipv6-or-a-mix-of-ipv4-and-ipv6-",
+          "note": "Confirm IPv6 is enabled in iRacing. Compare both protocols at similar times and loads.",
+          "official": true
+        }
+      ],
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-12-22",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "companion-logitech-ghub-settings-save",
+      "displayKind": "Windows repair",
+      "product": "Windows",
+      "issue": "Logitech G HUB forgets settings after sleep or restart",
+      "detection": "G HUB opens and accepts changes, but the next session starts with your old settings.",
+      "repair": "With G HUB and its agent closed, PitMedic records the identity and flags of settings.db and settings.backup in the current user’s LGHUB folder. It clears only Read-only and checks that the bytes stayed the same. Restore reapplies that bit on the same files.",
+      "safety": "Ask first / reversible setting change with Restore",
+      "signatures": [],
+      "references": [
+        {
+          "title": "Logitech G HUB forgets settings after sleep or restart",
+          "source": "Logitech Support",
+          "url": "https://support.logi.com/hc/en-gb/articles/1500005396981-How-can-I-make-sure-my-G-HUB-Settings-are-saved",
+          "note": "Look for a read-only settings.db or settings.backup in %LOCALAPPDATA%/LGHUB.",
+          "official": true
+        }
+      ],
+      "kind": "windows-repair",
+      "status": "active",
+      "lastVerified": "2026-12-22",
+      "reviewCadenceDays": 180
+    },
+    {
       "id": "iracing-simhub-data-config",
       "displayKind": "Simulator repair",
       "product": "iRacing",
@@ -634,8 +726,8 @@
       "product": "Le Mans Ultimate",
       "issue": "Startup / black-screen / early initialization failure",
       "detection": "LMU fails to read the active config_dx11.ini during graphics initialization.",
-      "repair": "Version 1.1.0.1 searches below UserData for both configuration names and can include backups. Check for archived copies before accepting a reset.",
-      "safety": "Check scope before continuing",
+      "repair": "With approval PitMedic preserves only UserData/config_dx11.ini and lets LMU regenerate it. A competing name blocks the change. Restore preserves newer settings.",
+      "safety": "Ask first / verify scope and retest",
       "signatures": [
         "CEF",
         "Config_DX11",
@@ -873,8 +965,8 @@
       "product": "iRacing",
       "issue": "iRacing Helper Service stopped / UI cannot launch",
       "detection": "The iRacing UI cannot reach the registered Helper Service after updates have finished.",
-      "repair": "Version 1.1.0.1 can request a restart. Confirm the service returns to Running before you open the UI.",
-      "safety": "Check scope before continuing",
+      "repair": "PitMedic checks the machine service and verifies the stop and start states. An explicit restart can start a stopped service. If cleanup fails, check Windows Services before continuing.",
+      "safety": "Ask first / verify scope and retest",
       "signatures": [
         "Not In Service",
         "iRacing.com Helper Service",
@@ -907,8 +999,8 @@
       "product": "iRacing",
       "issue": "iRacing UI black/white screen, frozen UI, or stale Electron cache",
       "detection": "The iRacing UI shows a persistent blank page or stale content after a restart.",
-      "repair": "Version 1.1.0.1 can preserve and clear the launcher cache. If you cancel during service recovery, check the service state before reopening iRacing.",
-      "safety": "Check scope before continuing",
+      "repair": "After approval PitMedic backs up the selected UI cache and verifies service recovery. A service that was stopped stays stopped. Restore is separate from a service restart.",
+      "safety": "Ask first / verify scope and retest",
       "signatures": [
         "white screen",
         "black screen",
@@ -1075,8 +1167,8 @@
       "product": "iRacing",
       "issue": "Steam Content File Locked during iRacing update",
       "detection": "Steam reports Content File Locked during an iRacing update. Wait until the updater is idle.",
-      "repair": "Version 1.1.0.1 may stop the Helper Service and ask Steam to verify the installation. If interrupted, reopen Windows Services and confirm the Helper Service returned to its previous state.",
-      "safety": "Check scope before continuing",
+      "repair": "For a verified Steam installation PitMedic checks the registered service, requests verification with approval and restores the prior running state even if the request is cancelled. A failed restart needs immediate attention.",
+      "safety": "Ask first / verify scope and retest",
       "signatures": [
         "Content File Locked",
         "Helper Service"
@@ -1101,8 +1193,8 @@
       "product": "iRacing",
       "issue": "Steam Missing File Privileges during an iRacing update",
       "detection": "Steam shows Missing File Privileges while updating iRacing.",
-      "repair": "Version 1.1.0.1 can offer a service restart for this message. Check access to the installation first and contact support if the error repeats.",
-      "safety": "Check scope before continuing",
+      "repair": "Check Steam library access, free space and security software history. PitMedic leaves the service alone for a permissions message.",
+      "safety": "Guidance only / manual checks",
       "signatures": [],
       "references": [
         {
@@ -1131,8 +1223,8 @@
       "product": "iRacing",
       "issue": "Loading Error 49 / 61 / 62 / 72 and damaged track content",
       "detection": "Start with the exact error number, track and installation type. Keep the message that names the track.",
-      "repair": "Version 1.1.0.1 can include shared metadata or tracks mentioned earlier in the log. If the exact track is uncertain, use the official updater to check that track first.",
-      "safety": "Check scope before continuing",
+      "repair": "On a verified direct install, Errors 61, 62 or 72 can isolate one track named by the failure after approval. Restore keeps any replacement. Error 49 can request Steam verification on a verified Steam installation. Shared indexes stay in place.",
+      "safety": "Ask first / verify scope and retest",
       "signatures": [
         "Loading Error 49",
         "Loading Error 61",
@@ -1182,8 +1274,8 @@
       "product": "iRacing",
       "issue": "Loading Error 22 / 71 and damaged car content",
       "detection": "Check whether the failure names one car or occurs only when joining a particular field.",
-      "repair": "Version 1.1.0.1 can offer a car index reset using names from other log lines. Cancel that action if the preview goes beyond the damaged car.",
-      "safety": "Check scope before continuing",
+      "repair": "A direct-install Error 22 can isolate one specific car with approval and Restore. Error 71 needs independent evidence of session cars and pace-car requirements. PitMedic leaves those files and the shared indexes in place.",
+      "safety": "Ask first / verify scope and retest",
       "signatures": [
         "Loading Error 22",
         "Loading Error 71",
@@ -1224,8 +1316,8 @@
       "product": "iRacing",
       "issue": "Loading Error 3 / damaged user configuration",
       "detection": "Loading Error 3 can involve an incompatible car and track, incomplete content or profile settings.",
-      "repair": "Version 1.1.0.1 may offer to rename your entire iRacing folder. Confirm the exact code and back up the folder independently before you consider this last step.",
-      "safety": "Check scope before continuing",
+      "repair": "Only a complete Loading Error 3 can offer the last-resort profile move. Confirm the simpler checks failed before continuing. Restore keeps any regenerated folder separately.",
+      "safety": "Ask first / verify scope and retest",
       "signatures": [
         "Loading Error 3",
         "Documents\\iRacing",
@@ -1543,8 +1635,8 @@
       "product": "RaceRoom Racing Experience",
       "issue": "Browser cache / Error 503 / UI loading problem",
       "detection": "Identify the RaceRoom Racing Experience folder the game actually used before changing BrowserData.",
-      "repair": "Version 1.1.0.1 can clear BrowserData in multiple installations. Verify that the issue is local before considering a cache refresh.",
-      "safety": "Check scope before continuing",
+      "repair": "With the game closed, PitMedic offers one selected location in Repair Tools. It moves only BrowserData aside in that profile and offers Restore. You may need to sign in again. A remote HTTP 503 alone cannot establish local cache damage.",
+      "safety": "Ask first / verify scope and retest",
       "signatures": [
         "503",
         "BrowserData",
@@ -1578,8 +1670,8 @@
       "product": "RaceRoom Racing Experience",
       "issue": "Broken graphics / resolution configuration",
       "detection": "Identify the RaceRoom Racing Experience folder the game actually used before changing UserData/graphics_options.xml.",
-      "repair": "Version 1.1.0.1 can reset graphics_options.xml in several profiles. Confirm which profile contains the affected display settings.",
-      "safety": "Check scope before continuing",
+      "repair": "With the game closed, PitMedic offers one selected location in Repair Tools. It moves only UserData/graphics_options.xml aside in that profile and offers Restore. You may need to set resolution and display mode again. For an unsupported refresh rate, check the monitor’s supported modes first.",
+      "safety": "Ask first / verify scope and retest",
       "signatures": [
         "graphics_options.xml",
         "resolution",
@@ -1613,8 +1705,8 @@
       "product": "RaceRoom Racing Experience",
       "issue": "Shader cache corruption",
       "detection": "Identify the RaceRoom Racing Experience folder the game actually used before changing UserData/ShaderCache.bin.",
-      "repair": "Version 1.1.0.1 can clear the shader cache in more than one profile, making each affected profile rebuild it on the next load.",
-      "safety": "Check scope before continuing",
+      "repair": "With the game closed, PitMedic offers one selected location in Repair Tools. It moves only UserData/ShaderCache.bin aside in that profile and offers Restore. The first load can take longer while shaders rebuild.",
+      "safety": "Ask first / verify scope and retest",
       "signatures": [
         "ShaderCache.bin",
         "shader cache",
@@ -1647,8 +1739,8 @@
       "product": "RaceRoom Racing Experience",
       "issue": "Damaged RaceRoom user configuration",
       "detection": "Identify the RaceRoom Racing Experience folder the game actually used before changing the entire RaceRoom profile.",
-      "repair": "Version 1.1.0.1 may choose the main user folder even if you play from a numbered installation. Cancel the move if the path is wrong.",
-      "safety": "Check scope before continuing",
+      "repair": "With the game closed, PitMedic offers one selected location in Repair Tools. It moves only the entire RaceRoom profile aside in that profile and offers Restore. All settings and controls in that folder will be unavailable until restored or reconfigured.",
+      "safety": "Ask first / verify scope and retest",
       "signatures": [
         "UserData",
         "configuration corruption",
@@ -1975,8 +2067,8 @@
       "product": "Automobilista 2",
       "issue": "Broken OpenVR or Oculus configuration",
       "detection": "Look for a current failed read or parse that identifies the named OpenVR or Oculus XML.",
-      "repair": "Version 1.1.0.1 can reset all four VR files together. Cancel that reset if the fault affects just one setting or runtime.",
-      "safety": "Check scope before continuing",
+      "repair": "After approval PitMedic isolates only the named OpenVR or Oculus XML in the chosen location. With several accounts or uncertain evidence, use Repair Tools to choose the exact target. Restore keeps a replacement separately.",
+      "safety": "Ask first / verify scope and retest",
       "signatures": [
         "graphicsconfigopenvrdx11.xml",
         "openvrsettings.xml",
@@ -2003,8 +2095,8 @@
       "product": "Automobilista 2",
       "issue": "Controller input or calibration is lost",
       "detection": "Look for a current failed read or parse that identifies default.controllersettings.v1.03.sav.",
-      "repair": "Version 1.1.0.1 can reset controller files in multiple account folders. Keep the originals and confirm the driver account before making a change.",
-      "safety": "Check scope before continuing",
+      "repair": "After approval PitMedic isolates only default.controllersettings.v1.03.sav in the chosen location. With several accounts or uncertain evidence, use Repair Tools to choose the exact target. Restore keeps a replacement separately.",
+      "safety": "Ask first / verify scope and retest",
       "signatures": [
         "default.controllersettings.v1.03.sav",
         "controller config",
@@ -2057,8 +2149,8 @@
       "product": "Automobilista 2",
       "issue": "Car setups are incompatible after a physics update",
       "detection": "A setup may need a manual load after a physics update. Changed handling by itself is weak evidence of a bad file.",
-      "repair": "Version 1.1.0.1 can move legacy tuning folders for several accounts. Leave these folders in place while checking how the current build loads saved setups.",
-      "safety": "Check scope before continuing",
+      "repair": "PitMedic leaves setup directories intact. Current versioned folders need a verified layout and a repeatable load failure before a single-file repair can be offered.",
+      "safety": "Guidance only / manual checks",
       "signatures": [],
       "references": [
         {
@@ -2121,8 +2213,8 @@
       "product": "Automobilista 2",
       "issue": "Damaged default profile settings",
       "detection": "Look for a current failed read or parse that identifies default.sav.",
-      "repair": "Version 1.1.0.1 may propose Steam verification or a full profile reset instead of repairing default.sav. Cancel either suggestion for an isolated settings error.",
-      "safety": "Check scope before continuing",
+      "repair": "After approval PitMedic isolates only default.sav in the chosen location. With several accounts or uncertain evidence, use Repair Tools to choose the exact target. Restore keeps a replacement separately.",
+      "safety": "Ask first / verify scope and retest",
       "signatures": [
         "default.sav",
         "profile corruption",
@@ -2148,8 +2240,8 @@
       "product": "Automobilista 2",
       "issue": "Damaged Automobilista 2 user profile",
       "detection": "A profile message may point to one account, controller file or championship slot.",
-      "repair": "Version 1.1.0.1 can rename the entire Automobilista 2 folder. Preserve every account before considering that action.",
-      "safety": "Check scope before continuing",
+      "repair": "PitMedic keeps the full user folder in place. Use the specific profile, controller or championship check once you identify the failing item.",
+      "safety": "Guidance only / manual checks",
       "signatures": [],
       "references": [
         {
