@@ -7,6 +7,136 @@
   "qualification": "Official/developer evidence or independently corroborated first-hand reports may support proposals. Community advice alone remains explicitly unvalidated until current applicability and tests are established.",
   "additionalSources": [
     {
+      "id": "iracing-error62-first-track",
+      "products": [
+        "iRacing"
+      ],
+      "authority": "official",
+      "category": "vendor-support",
+      "url": "https://support.iracing.com/support/solutions/articles/31000159866-loading-error-62",
+      "searchTemplate": "site:support.iracing.com \"Loading Error 62\" {symptom}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-21",
+      "notes": "Keep sign-in and retry, one-track reacquisition and later metadata escalation separate."
+    },
+    {
+      "id": "iracing-error71-session-cars",
+      "products": [
+        "iRacing"
+      ],
+      "authority": "official",
+      "category": "vendor-support",
+      "url": "https://support.iracing.com/support/solutions/articles/31000133592-loading-error-71",
+      "searchTemplate": "site:support.iracing.com \"Loading Error 71\" {symptom}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-21",
+      "notes": "Car metadata, pace car and actual session entries have different roles. A random set of car paths cannot establish the session."
+    },
+    {
+      "id": "iracing-steam-privileges",
+      "products": [
+        "iRacing"
+      ],
+      "authority": "official",
+      "category": "vendor-support",
+      "url": "https://support.iracing.com/support/solutions/articles/31000174337--missing-file-privileges-error-when-updating",
+      "searchTemplate": "site:support.iracing.com \"Missing File Privileges\" {symptom}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-21",
+      "notes": "Check the Steam sequence separately from Content File Locked. Service termination appears under reinstall."
+    },
+    {
+      "id": "iracing-service-start-stop",
+      "products": [
+        "iRacing"
+      ],
+      "authority": "official",
+      "category": "vendor-support",
+      "url": "https://support.iracing.com/support/solutions/articles/31000162469",
+      "searchTemplate": "site:support.iracing.com Stop_iRacingService Start_iRacingService {symptom}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-21",
+      "notes": "Paired service helpers for UI recovery. Review cancellation, prior service state and restart verification."
+    },
+    {
+      "id": "racelab-iracing-monitor",
+      "products": [
+        "iRacing"
+      ],
+      "authority": "developer",
+      "category": "integration-support",
+      "url": "https://docs.racelab.app/docs/first-steps/iracing/",
+      "searchTemplate": "site:docs.racelab.app iRacing border fullscreen {symptom}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-21",
+      "notes": "Separate overlay visibility from partial standings. Check displayed mode and restart before considering any configuration reset."
+    },
+    {
+      "id": "simracingapps-iracing-windowed",
+      "products": [
+        "iRacing"
+      ],
+      "authority": "developer",
+      "category": "developer-docs",
+      "url": "https://github.com/SIMRacingApps/SIMRacingApps/wiki/How-to-setup-iRacing-in-Windowed-Mode",
+      "searchTemplate": "site:github.com/SIMRacingApps/SIMRacingApps/wiki rendererDX11Monitor {symptom}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-21",
+      "notes": "Monitor INI example. Verify current Display keys against a local game-generated file before using them. Avoid copying geometry from examples."
+    },
+    {
+      "id": "raceroom-display-outcome",
+      "products": [
+        "RaceRoom Racing Experience"
+      ],
+      "authority": "community",
+      "category": "steam-discussions",
+      "url": "https://steamcommunity.com/app/211500/discussions/1/4993894146669995863/",
+      "searchTemplate": "site:steamcommunity.com/app/211500/discussions/ screenRefreshRate {symptom}",
+      "access": "discussion-and-outcome-opened",
+      "checkedOn": "2026-12-21",
+      "notes": "Original poster confirmed a refresh-rate change in January 2021. Current schema and supported display mode still require validation."
+    },
+    {
+      "id": "raceroom-resolution-outcome",
+      "products": [
+        "RaceRoom Racing Experience"
+      ],
+      "authority": "community",
+      "category": "steam-discussions",
+      "url": "https://steamcommunity.com/app/211500/discussions/1/6516193260182848519/",
+      "searchTemplate": "site:steamcommunity.com/app/211500/discussions/ graphics_options.xml {symptom}",
+      "access": "discussion-and-outcome-opened",
+      "checkedOn": "2026-12-21",
+      "notes": "A moderator suggested a reset. The player reported success after correcting resolution in one file."
+    },
+    {
+      "id": "ace-steam-announcements",
+      "products": [
+        "Assetto Corsa EVO"
+      ],
+      "authority": "official",
+      "category": "release-notes",
+      "url": "https://steamcommunity.com/app/3058630/announcements/",
+      "searchTemplate": "site:steamcommunity.com/app/3058630/announcements/ {symptom}",
+      "access": "release-notes-opened",
+      "checkedOn": "2026-12-21",
+      "notes": "Kunos release details including intended menu force feedback behavior in 0.10.2."
+    },
+    {
+      "id": "ams2-steam-announcements",
+      "products": [
+        "Automobilista 2"
+      ],
+      "authority": "official",
+      "category": "release-notes",
+      "url": "https://steamcommunity.com/app/1066890/announcements/",
+      "searchTemplate": "site:steamcommunity.com/app/1066890/announcements/ {symptom}",
+      "access": "release-notes-opened",
+      "checkedOn": "2026-12-21",
+      "notes": "Reiza hotfix details to distinguish game-side settings changes from user profile failures."
+    },
+    {
       "id": "logitech-ghub-settings-write",
       "products": [
         "Logitech G HUB"
