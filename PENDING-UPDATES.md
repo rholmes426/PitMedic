@@ -1,5 +1,12 @@
 # PitMedic pending updates
 
+## Next desktop release · Setup and updates
+
+- First run offers one unchecked choice for automatic downloads and anonymous usage counts. Continue without selecting it, Escape and Close keep both off. The preview and privacy policy remain accessible.
+- Keep existing startup-check and usage preferences on upgrade. Require a new opt-in for automatic downloads. Manual checks remain available to everyone.
+- Download at startup, check the exact release URL, SHA-256 and trusted publisher, then offer Show installer. Users run the installer themselves. No unattended installation.
+- Test scope includes first-run decisions, old settings, manual checks, dismissals, failed verification, cancellation and cache changes. Check a real signed upgrade on Windows before release.
+
 ## 1.1.0.2 · December 22, 2026
 
 Both Scout reviews below are included in [1.1.0.2](Build/release-notes.md). The [Windows validation run](https://github.com/rholmes426/PitMedic/actions/runs/51098679627) passed 93 new repair checks, the existing regression suite and installer checks. Publication of the signed installer enables four additional Repair Tools guides and the revised repair descriptions.

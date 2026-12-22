@@ -12,6 +12,7 @@ public partial class SettingsWindow : Window
     private readonly SettingsService _settings;
     private readonly AnonymousUsageService _anonymousUsage;
     private readonly UpdateService _updates;
+    private AppSettings? _previousOptions;
 
     public SettingsWindow(MonitoringCoordinator monitoring, AnonymousUsageService anonymousUsage, UpdateService updates)
     {
@@ -53,17 +54,33 @@ public partial class SettingsWindow : Window
         CaptureEveryExit.IsChecked = s.CaptureEveryGameExit;
         StartWithWindows.IsChecked = s.StartWithWindows;
         MeasurementUnits.SelectedIndex = s.UseFahrenheit ? 1 : 0;
-        CheckForUpdates.IsChecked = s.CheckForUpdates;
+        AutomaticUpdates.IsChecked = s.AutoDownloadEnabled;
+        _previousOptions = !s.AutoDownloadEnabled && (s.CheckForUpdates || s.ShareAnonymousUsage == true) ? s : null;
+        PreviousOptions.Visibility = _previousOptions is null ? Visibility.Collapsed : Visibility.Visible;
+        PreviousStatus.Text = (s.CheckForUpdates, s.ShareAnonymousUsage == true) switch
+        {
+            (true, true) => "Your previous settings still allow update notifications and anonymous usage counts.",
+            (true, false) => "Your previous setting still allows update notifications only.",
+            _ => "Your previous setting still shares anonymous usage counts."
+        };
+        AnonymousUsageStatus.Text = s.ShareAnonymousUsage == true ? "Usage reporting " + _anonymousUsage.GetStatusText() : "";
+        AnonymousUsageStatus.Visibility = s.ShareAnonymousUsage == true ? Visibility.Visible : Visibility.Collapsed;
+        UpdateCheckStatus.Text = $"Installed version {AppInfo.Version}";
         AutoRunSafeRepairs.IsChecked = s.AutoRunSafeRepairs;
         AlwaysAskBeforeRepair.IsChecked = s.AlwaysAskBeforeRepair;
         KeepRepairBackups.IsChecked = s.KeepRepairBackups;
-        ShareAnonymousUsage.IsChecked = s.ShareAnonymousUsage == true;
-        AnonymousUsageStatus.Text = _anonymousUsage.GetStatusText();
+    }
+
+    private void DisablePrevious_Click(object sender, RoutedEventArgs e)
+    {
+        _previousOptions = null;
+        PreviousOptions.Visibility = Visibility.Collapsed;
+        AutomaticUpdates.IsChecked = false;
     }
 
     private AppSettings ReadSettings()
     {
-        return new AppSettings
+        var value = new AppSettings
         {
             MonitorLeMansUltimate = MonitorLmu.IsChecked == true,
             MonitorIRacing = MonitorIRacing.IsChecked == true,
@@ -96,12 +113,17 @@ public partial class SettingsWindow : Window
             StartWithWindows = StartWithWindows.IsChecked == true,
             LaunchMinimized = false,
             UseFahrenheit = (MeasurementUnits.SelectedItem as ComboBoxItem)?.Tag?.ToString() == "Imperial",
-            CheckForUpdates = CheckForUpdates.IsChecked == true,
             AutoRunSafeRepairs = AutoRunSafeRepairs.IsChecked == true,
             AlwaysAskBeforeRepair = AlwaysAskBeforeRepair.IsChecked == true,
-            KeepRepairBackups = KeepRepairBackups.IsChecked == true,
-            ShareAnonymousUsage = ShareAnonymousUsage.IsChecked == true
+            KeepRepairBackups = KeepRepairBackups.IsChecked == true
         };
+        if (AutomaticUpdates.IsChecked != true && _previousOptions is { } previous)
+        {
+            value.CheckForUpdates = previous.CheckForUpdates;
+            value.ShareAnonymousUsage = previous.ShareAnonymousUsage;
+        }
+        else value.SetAutomaticUpdates(AutomaticUpdates.IsChecked == true);
+        return value;
     }
 
     private void Save_Click(object sender, RoutedEventArgs e)
@@ -148,7 +170,8 @@ public partial class SettingsWindow : Window
         try
         {
             var result = await _updates.CheckAsync(force: true, CancellationToken.None);
-            UpdateCheckStatus.Text = result.Message;
+            UpdateCheckStatus.Text = result.Update is null ? result.Message
+                : $"{result.Message} Close Settings to see it in PitMedic.";
         }
         finally
         {

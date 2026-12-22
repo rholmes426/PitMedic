@@ -34,7 +34,6 @@ public partial class MainWindow : Window
     private IncidentSummary? _selectedPrimaryIncident;
     private IncidentSummary? _homeAttentionIncident;
     private SimulatorSessionSummary? _homeLastSession;
-    private AvailableUpdate? _availableUpdate;
     private TelemetrySample? _latestTelemetry;
 
     public MainWindow(MonitoringCoordinator monitoring, AnonymousUsageService anonymousUsage, UpdateService updates)
@@ -57,6 +56,7 @@ public partial class MainWindow : Window
         _monitoring.IncidentCreated += incident => Dispatcher.BeginInvoke(() => AddIncident(incident));
         _monitoring.RepairStatusChanged += status => Dispatcher.BeginInvoke(() => UpdateRepair(status));
         _monitoring.SettingsChanged += settings => Dispatcher.BeginInvoke(() => ApplySettings(settings));
+        Closed += (_, _) => _download?.Cancel();
         _updates.UpdateAvailable += update => Dispatcher.BeginInvoke(() => ShowAvailableUpdate(update));
 
         if (_monitoring.CurrentRepair is RepairStatus current) UpdateRepair(current);
@@ -91,6 +91,7 @@ public partial class MainWindow : Window
     private void ApplySettings(AppSettings settings)
     {
         _settings = settings;
+        if (_automaticDownload && !settings.AutoDownloadEnabled) _download?.Cancel();
         RecorderStatus.Text = $"Monitoring · {settings.SamplingSeconds}s";
         RefreshSimulatorViews();
         if (_latestTelemetry is not null && IsVisible)
@@ -1220,30 +1221,6 @@ public partial class MainWindow : Window
         Activate();
         var window = new SettingsWindow(_monitoring, _anonymousUsage, _updates) { Owner = this };
         window.ShowDialog();
-    }
-
-    private void ShowAvailableUpdate(AvailableUpdate update)
-    {
-        _availableUpdate = update;
-        UpdateBannerTitle.Text = update.Title;
-        UpdateBannerMessage.Text = $"PitMedic {update.Version} is ready. Download it when you are ready; PitMedic will never install an update without you.";
-        UpdateBanner.Visibility = Visibility.Visible;
-    }
-
-    private void DownloadUpdate_Click(object sender, RoutedEventArgs e)
-    {
-        if (_availableUpdate is not null) OpenExternalUrl(_availableUpdate.DownloadUri.AbsoluteUri);
-    }
-
-    private void UpdateDetails_Click(object sender, RoutedEventArgs e)
-    {
-        if (_availableUpdate is not null) OpenExternalUrl(_availableUpdate.ReleaseUri.AbsoluteUri);
-    }
-
-    private void UpdateBannerDismiss_Click(object sender, RoutedEventArgs e)
-    {
-        if (_availableUpdate is not null) _updates.Dismiss(_availableUpdate.Version);
-        UpdateBanner.Visibility = Visibility.Collapsed;
     }
 
     private void Settings_Click(object sender, RoutedEventArgs e) => OpenSettingsDialog();

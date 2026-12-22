@@ -4,5 +4,9 @@
     <Compile Include="../PitMedic/Services/AnonymousUsageService.cs" Link="AnonymousUsageService.cs" />
     <Compile Include="../PitMedic/Services/AnonymousUsageThrottlePolicy.cs" Link="AnonymousUsageThrottlePolicy.cs" />
     <Compile Include="../PitMedic/Services/FirstLaunchReport.cs" Link="FirstLaunchReport.cs" />
+    <Compile Include="../PitMedic/Models/AppSettings.cs" Link="AppSettings.cs" />
+    <Compile Include="../PitMedic/Services/UpdateService.cs" Link="UpdateService.cs" />
+    <Compile Include="../PitMedic/Services/UpdatePackage.cs" Link="UpdatePackage.cs" />
+    <Compile Include="../PitMedic/Services/AuthenticodeVerifier.cs" Link="AuthenticodeVerifier.cs" />
   </ItemGroup>
 </Project>
