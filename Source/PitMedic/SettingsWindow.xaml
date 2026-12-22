@@ -34,25 +34,34 @@
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="24,20,24,24">
-                <Border Style="{StaticResource CardStyle}" Background="{DynamicResource AccentSoftBrush}"
-                        BorderBrush="{DynamicResource AccentBorderBrush}" BorderThickness="2" Margin="0,0,0,12">
+                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <StackPanel Margin="0,0,24,0">
-                            <TextBlock Text="Updates" Style="{StaticResource SectionHeader}" Foreground="{DynamicResource AccentBrush}"/>
-                            <TextBlock Text="Keep PitMedic current" FontFamily="{DynamicResource HeadingFont}" FontSize="18" FontWeight="SemiBold"/>
-                            <TextBlock Text="Check for the latest fixes and improvements. PitMedic never downloads or installs an update without your approval."
-                                       Foreground="{DynamicResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,5,0,7"/>
-                            <CheckBox x:Name="CheckForUpdates" Content="Check for PitMedic updates when the app starts"/>
-                            <TextBlock x:Name="UpdateCheckStatus" Text="Ready to check the public PitMedic release feed."
-                                       Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        <StackPanel Margin="0,0,20,0">
+                            <TextBlock Text="Updates" Style="{StaticResource SectionHeader}"/>
+                            <CheckBox x:Name="AutomaticUpdates" Content="Enable automatic updates and share anonymous usage counts"/>
+                            <TextBlock Text="PitMedic downloads and verifies updates at startup. You choose when to install. Usage counts include your app version, first launch and active days."
+                                       Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,2,0,8"/>
+                            <TextBlock FontSize="13" Margin="0,0,0,10">
+                                <Hyperlink Foreground="{DynamicResource AccentBrush}" Click="AnonymousUsagePreview_Click">Preview data</Hyperlink>
+                                <Run Text="   "/>
+                                <Hyperlink Foreground="{DynamicResource AccentBrush}" Click="Privacy_Click">Privacy policy</Hyperlink>
+                            </TextBlock>
+                            <StackPanel x:Name="PreviousOptions" Visibility="Collapsed" Margin="0,0,0,8">
+                                <TextBlock x:Name="PreviousStatus" FontSize="13" Foreground="{DynamicResource MutedBrush}"/>
+                                <Button Content="Turn off previous options" Click="DisablePrevious_Click" HorizontalAlignment="Left"
+                                        Padding="10,5" FontSize="12" Margin="0,6,0,0"/>
+                            </StackPanel>
+                            <TextBlock x:Name="AnonymousUsageStatus" Foreground="{DynamicResource MutedBrush}"
+                                       FontSize="12" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                            <TextBlock x:Name="UpdateCheckStatus" Foreground="{DynamicResource MutedBrush}"
+                                       FontSize="12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
                         </StackPanel>
-                        <Button x:Name="CheckForUpdatesNow" Grid.Column="1" Style="{StaticResource PrimaryButtonStyle}"
-                                Content="Check for updates" Click="CheckForUpdatesNow_Click" Padding="20,12"
-                                MinWidth="190" VerticalAlignment="Center"/>
+                        <Button x:Name="CheckForUpdatesNow" Grid.Column="1" Content="Check for updates"
+                                Click="CheckForUpdatesNow_Click" Padding="16,8" VerticalAlignment="Center"/>
                     </Grid>
                 </Border>
 
@@ -138,20 +147,6 @@
                             <CheckBox x:Name="AlwaysAskBeforeRepair" Content="Always ask before any repair"/>
                             <CheckBox x:Name="KeepRepairBackups" Content="Keep recovery backups after successful repairs"/>
                         </WrapPanel>
-                    </StackPanel>
-                </Border>
-
-                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
-                    <StackPanel>
-                        <TextBlock Text="Privacy and anonymous usage" Style="{StaticResource SectionHeader}"/>
-                        <CheckBox x:Name="ShareAnonymousUsage" Content="Share basic usage counts"/>
-                        <TextBlock Text="Optional usage counts and app version help us understand how many people use PitMedic. No names, files, or simulator activity are included. Turn this off at any time. See the data preview and privacy policy for details."
-                                   Foreground="{DynamicResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,2,0,10"/>
-                        <TextBlock x:Name="AnonymousUsageStatus" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,0,0,12"/>
-                        <StackPanel Orientation="Horizontal">
-                            <Button Content="Preview exact data" Click="AnonymousUsagePreview_Click" Margin="0,0,10,0"/>
-                            <Button Content="Read privacy policy" Click="Privacy_Click"/>
-                        </StackPanel>
                     </StackPanel>
                 </Border>
 

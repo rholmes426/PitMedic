@@ -242,10 +242,10 @@
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <StackPanel VerticalAlignment="Center">
                                 <TextBlock x:Name="UpdateBannerTitle" Text="A PitMedic update is available" Foreground="{DynamicResource InfoTextBrush}" FontWeight="SemiBold"/>
-                                <TextBlock x:Name="UpdateBannerMessage" Text="Download the update when you are ready." Foreground="{DynamicResource MutedBrush}" FontSize="12.5" Margin="0,3,0,0"/>
+                                <TextBlock x:Name="UpdateBannerMessage" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Foreground="{DynamicResource MutedBrush}" FontSize="12.5" Margin="0,3,0,0"/>
                             </StackPanel>
                             <Button Grid.Column="1" Content="Release notes" Margin="14,0,8,0" Click="UpdateDetails_Click"/>
-                            <Button Grid.Column="2" Content="Download update" Style="{StaticResource PrimaryButtonStyle}" Click="DownloadUpdate_Click"/>
+                            <Button x:Name="UpdateAction" Grid.Column="2" Content="Download update" Style="{StaticResource PrimaryButtonStyle}" Click="DownloadUpdate_Click"/>
                             <Button Grid.Column="3" Content="×" Width="32" Height="32" Padding="0" BorderThickness="0" Background="Transparent" Margin="8,0,0,0" Click="UpdateBannerDismiss_Click" ToolTip="Dismiss this version"/>
                         </Grid>
                     </Border>

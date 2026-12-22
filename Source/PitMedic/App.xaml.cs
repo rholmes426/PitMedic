@@ -110,8 +110,9 @@ public partial class App : System.Windows.Application
         {
             if (settingsService.Current.ShareAnonymousUsage is not null) return;
             var prompt = new AnonymousUsageConsentWindow(anonymousUsage) { Owner = mainWindow };
+            var confirmed = prompt.ShowDialog() == true;
             var settings = settingsService.Current;
-            settings.ShareAnonymousUsage = prompt.ShowDialog() == true;
+            settings.CompleteFirstRun(confirmed, prompt.AutomaticUpdates.IsChecked == true);
             settingsService.Save(settings);
         }));
     }

@@ -7,6 +7,8 @@ void Reset() { if (Directory.Exists(AppPaths.Root)) Directory.Delete(AppPaths.Ro
 var firstPath = Path.Combine(AppPaths.Root, "first-launch-report.json");
 try {
     Reset();
+    await UpdateTests.RunAsync();
+    Reset();
     FirstLaunchReport.Initialize();
     var original = File.ReadAllText(firstPath);
     FirstLaunchReport.Initialize();

@@ -30,6 +30,12 @@ internal static class Program
             new XAttribute(XNamespace.Xmlns + "x", X.NamespaceName), resources.Elements());
         app.Resources = (ResourceDictionary)XamlReader.Parse(dictionary.ToString());
 
+        var setup = Load("AnonymousUsageConsentWindow.xaml");
+        if (setup.FindName("AutomaticUpdates") is not CheckBox { IsChecked: false }
+            || setup.FindName("ContinueButton") is not Button { IsDefault: true })
+            throw new InvalidOperationException("First run must be opt-in with a neutral Continue action.");
+        Save(setup, "PitMedic-setup.png");
+
         var prompt = Load("RepairPromptWindow.xaml", 680, 780);
         Text(prompt, "RepairTitle", "Replace damaged LMU content");
         Text(prompt, "DiagnosisText", "LMU content read / decompression failure");
@@ -80,7 +86,7 @@ internal static class Program
     static void Text(Window w, string name, string value) => ((TextBlock)w.FindName(name)).Text = value;
     static void Items(Window w, string name, System.Collections.IEnumerable values) => ((ItemsControl)w.FindName(name)).ItemsSource = values;
 
-    static Window Load(string name, int width, int height)
+    static Window Load(string name, int? width = null, int? height = null)
     {
         var document = XDocument.Load(Path.Combine(source, name));
         foreach (var node in document.Descendants())
@@ -92,8 +98,8 @@ internal static class Program
                     attribute.Value = new Uri(Path.Combine(source, attribute.Value)).AbsoluteUri;
         }
         var window = (Window)XamlReader.Parse(document.ToString());
-        window.Width = width;
-        window.Height = height;
+        if (width.HasValue) window.Width = width.Value;
+        if (height.HasValue) window.Height = height.Value;
         window.WindowStyle = WindowStyle.None;
         window.ResizeMode = ResizeMode.NoResize;
         window.ShowInTaskbar = false;

@@ -1,6 +1,6 @@
 # PitMedic privacy statement
 
-Last updated: September 16, 2026
+Last updated December 22, 2026
 
 PitMedic is designed to perform monitoring, diagnostics, and repairs locally on the user's Windows computer.
 
@@ -18,7 +18,9 @@ These files remain on the computer unless the user deliberately opens, copies, e
 
 ## Optional anonymous app-usage count
 
-PitMedic checks every 15 minutes while running whether an optional active-installation count is due. It sends once per UTC day and again if the version, channel, or installation type changes. Failed requests retry no more often than hourly for unchanged data. This is **off by default** and begins only after the user explicitly chooses **Share usage counts**. Existing sharing choices are preserved. The choice and a preview of the complete payload are also available in Settings.
+PitMedic checks every 15 minutes while running whether an optional active-installation count is due. It sends once per UTC day and again if the version, channel, or installation type changes. Failed requests retry no more often than hourly for unchanged data. Usage reporting is **off by default**. In the new setup screen, checking **Enable automatic updates and share anonymous usage counts** and choosing **Continue** turns on both features. Leaving it unchecked, pressing Escape, or closing the window keeps both off. You can review the data before deciding. Settings lets you change the same choice later.
+
+PitMedic 1.1.0.2 and earlier have separate options for sharing usage counts and checking for updates. Upgrading keeps those preferences and does not automatically enable downloads. You can turn off those previous options in Settings.
 
 The request contains exactly:
 
@@ -51,7 +53,9 @@ Diagnostics, findings, repairs, hardware telemetry, and simulator activity are n
 
 PitMedic does not read, store, display, or transmit simulator lap times, monitored duration, distance, track/layout identity, car identity, or clean streaks. Upgrading from a version that included simulator driving stats removes those legacy per-simulator fields from the local statistics file.
 
-By default, PitMedic reads a small public version file from `pitmedic.com` when the app launches to check whether an update is available. The request has no body, app-usage token, diagnostic, or permanent identifier. Automatic checks can be turned off in Settings, and PitMedic never downloads or installs an update without the user choosing the Download button. As with any website request, the hosting providers necessarily process connection information such as the source IP address to deliver and protect the file.
+New profiles with the combined option enabled check for updates at startup. PitMedic reads a small public version file from `pitmedic.com` and downloads a newer installer from the PitMedic GitHub release when available. It checks the published SHA-256 checksum and Windows publisher signature. **Show installer** opens the folder containing the verified file. You decide when to run it. These requests carry no usage tokens, diagnostics or permanent identifiers. The hosting providers process connection information such as the source IP address to deliver the files.
+
+You can still check for updates manually in Settings without opting in. On 1.1.0.2 and earlier, startup checks are enabled by default and the Download button opens a browser.
 
 Choosing **Support PitMedic** opens the project's hosted PayPal page in the user's default browser. PitMedic does not receive or process payment details, and no donor identity or contribution information is written into the app.
 

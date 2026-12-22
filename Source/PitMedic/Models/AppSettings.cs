@@ -35,7 +35,22 @@ public sealed class AppSettings
     public bool StartWithWindows { get; set; } = true;
     public bool LaunchMinimized { get; set; } = false;
     public bool UseFahrenheit { get; set; } = false;
-    public bool CheckForUpdates { get; set; } = true;
+    // Older builds saved startup checks and usage separately. Neither is consent to download.
+    public bool CheckForUpdates { get; set; }
+    public bool DownloadUpdatesAutomatically { get; set; }
+    internal bool AutoDownloadEnabled => CheckForUpdates && DownloadUpdatesAutomatically && ShareAnonymousUsage == true;
+
+    internal void SetAutomaticUpdates(bool enabled)
+    {
+        CheckForUpdates = enabled;
+        DownloadUpdatesAutomatically = enabled;
+        ShareAnonymousUsage = enabled;
+    }
+
+    internal void CompleteFirstRun(bool confirmed, bool enabled)
+    {
+        if (ShareAnonymousUsage is null) SetAutomaticUpdates(confirmed && enabled);
+    }
 
     public bool AutoRunSafeRepairs { get; set; } = true;
     public bool AlwaysAskBeforeRepair { get; set; } = false;
