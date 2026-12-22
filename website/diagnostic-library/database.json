@@ -634,7 +634,7 @@
       "product": "Le Mans Ultimate",
       "issue": "Startup / black-screen / early initialization failure",
       "detection": "LMU fails to read the active config_dx11.ini during graphics initialization.",
-      "repair": "In version 1.1.0.1, skip the reset if UserData includes other copies or a competing dx11_config.ini. Keep archives outside the repair scope.",
+      "repair": "Version 1.1.0.1 searches below UserData for both configuration names and can include backups. Check for archived copies before accepting a reset.",
       "safety": "Check scope before continuing",
       "signatures": [
         "CEF",
@@ -873,7 +873,7 @@
       "product": "iRacing",
       "issue": "iRacing Helper Service stopped / UI cannot launch",
       "detection": "The iRacing UI cannot reach the registered Helper Service after updates have finished.",
-      "repair": "In version 1.1.0.1, check the service state after an interrupted restart. Avoid repeating restarts while an update is still active.",
+      "repair": "Version 1.1.0.1 can request a restart. Confirm the service returns to Running before you open the UI.",
       "safety": "Check scope before continuing",
       "signatures": [
         "Not In Service",
@@ -907,7 +907,7 @@
       "product": "iRacing",
       "issue": "iRacing UI black/white screen, frozen UI, or stale Electron cache",
       "detection": "The iRacing UI shows a persistent blank page or stale content after a restart.",
-      "repair": "In version 1.1.0.1, close the UI first and verify the Helper Service after any interruption. Be prepared to sign in again.",
+      "repair": "Version 1.1.0.1 can preserve and clear the launcher cache. If you cancel during service recovery, check the service state before reopening iRacing.",
       "safety": "Check scope before continuing",
       "signatures": [
         "white screen",
@@ -1075,7 +1075,7 @@
       "product": "iRacing",
       "issue": "Steam Content File Locked during iRacing update",
       "detection": "Steam reports Content File Locked during an iRacing update. Wait until the updater is idle.",
-      "repair": "In version 1.1.0.1, check the Helper Service after a cancelled request. Opening Steam does not confirm a completed download.",
+      "repair": "Version 1.1.0.1 may stop the Helper Service and ask Steam to verify the installation. If interrupted, reopen Windows Services and confirm the Helper Service returned to its previous state.",
       "safety": "Check scope before continuing",
       "signatures": [
         "Content File Locked",
@@ -1101,7 +1101,7 @@
       "product": "iRacing",
       "issue": "Steam Missing File Privileges during an iRacing update",
       "detection": "Steam shows Missing File Privileges while updating iRacing.",
-      "repair": "In version 1.1.0.1, skip the service-stop suggestion for a privileges message alone. Changing folder permissions broadly can affect other games.",
+      "repair": "Version 1.1.0.1 can offer a service restart for this message. Check access to the installation first and contact support if the error repeats.",
       "safety": "Check scope before continuing",
       "signatures": [],
       "references": [
@@ -1131,7 +1131,7 @@
       "product": "iRacing",
       "issue": "Loading Error 49 / 61 / 62 / 72 and damaged track content",
       "detection": "Start with the exact error number, track and installation type. Keep the message that names the track.",
-      "repair": "In version 1.1.0.1, decline an index reset or a download for a different track. Keep tracks.dat and version.txt intact when the target is uncertain.",
+      "repair": "Version 1.1.0.1 can include shared metadata or tracks mentioned earlier in the log. If the exact track is uncertain, use the official updater to check that track first.",
       "safety": "Check scope before continuing",
       "signatures": [
         "Loading Error 49",
@@ -1182,7 +1182,7 @@
       "product": "iRacing",
       "issue": "Loading Error 22 / 71 and damaged car content",
       "detection": "Check whether the failure names one car or occurs only when joining a particular field.",
-      "repair": "In version 1.1.0.1, decline any broad car or index reset based on Error 71 alone. A car mentioned in a previous log entry can be healthy.",
+      "repair": "Version 1.1.0.1 can offer a car index reset using names from other log lines. Cancel that action if the preview goes beyond the damaged car.",
       "safety": "Check scope before continuing",
       "signatures": [
         "Loading Error 22",
@@ -1224,7 +1224,7 @@
       "product": "iRacing",
       "issue": "Loading Error 3 / damaged user configuration",
       "detection": "Loading Error 3 can involve an incompatible car and track, incomplete content or profile settings.",
-      "repair": "In version 1.1.0.1, decline a whole-profile reset for a number beginning with 3 or a folder name. Moving Documents/iRacing takes your settings, setups, paints and replays out of use.",
+      "repair": "Version 1.1.0.1 may offer to rename your entire iRacing folder. Confirm the exact code and back up the folder independently before you consider this last step.",
       "safety": "Check scope before continuing",
       "signatures": [
         "Loading Error 3",
@@ -1543,7 +1543,7 @@
       "product": "RaceRoom Racing Experience",
       "issue": "Browser cache / Error 503 / UI loading problem",
       "detection": "Identify the RaceRoom Racing Experience folder the game actually used before changing BrowserData.",
-      "repair": "In version 1.1.0.1, skip this reset when multiple RaceRoom folders exist. You may need to sign in again. A remote HTTP 503 alone cannot establish local cache damage.",
+      "repair": "Version 1.1.0.1 can clear BrowserData in multiple installations. Verify that the issue is local before considering a cache refresh.",
       "safety": "Check scope before continuing",
       "signatures": [
         "503",
@@ -1578,7 +1578,7 @@
       "product": "RaceRoom Racing Experience",
       "issue": "Broken graphics / resolution configuration",
       "detection": "Identify the RaceRoom Racing Experience folder the game actually used before changing UserData/graphics_options.xml.",
-      "repair": "In version 1.1.0.1, skip this reset when multiple RaceRoom folders exist. You may need to set resolution and display mode again. For an unsupported refresh rate, check the monitor’s supported modes first.",
+      "repair": "Version 1.1.0.1 can reset graphics_options.xml in several profiles. Confirm which profile contains the affected display settings.",
       "safety": "Check scope before continuing",
       "signatures": [
         "graphics_options.xml",
@@ -1613,7 +1613,7 @@
       "product": "RaceRoom Racing Experience",
       "issue": "Shader cache corruption",
       "detection": "Identify the RaceRoom Racing Experience folder the game actually used before changing UserData/ShaderCache.bin.",
-      "repair": "In version 1.1.0.1, skip this reset when multiple RaceRoom folders exist. The first load can take longer while shaders rebuild.",
+      "repair": "Version 1.1.0.1 can clear the shader cache in more than one profile, making each affected profile rebuild it on the next load.",
       "safety": "Check scope before continuing",
       "signatures": [
         "ShaderCache.bin",
@@ -1647,7 +1647,7 @@
       "product": "RaceRoom Racing Experience",
       "issue": "Damaged RaceRoom user configuration",
       "detection": "Identify the RaceRoom Racing Experience folder the game actually used before changing the entire RaceRoom profile.",
-      "repair": "In version 1.1.0.1, skip this reset when multiple RaceRoom folders exist. All settings and controls in that folder will be unavailable until restored or reconfigured.",
+      "repair": "Version 1.1.0.1 may choose the main user folder even if you play from a numbered installation. Cancel the move if the path is wrong.",
       "safety": "Check scope before continuing",
       "signatures": [
         "UserData",
@@ -1975,7 +1975,7 @@
       "product": "Automobilista 2",
       "issue": "Broken OpenVR or Oculus configuration",
       "detection": "Look for a current failed read or parse that identifies the named OpenVR or Oculus XML.",
-      "repair": "In version 1.1.0.1, avoid a broad reset that could affect another account or runtime. Back up the affected item before changing anything.",
+      "repair": "Version 1.1.0.1 can reset all four VR files together. Cancel that reset if the fault affects just one setting or runtime.",
       "safety": "Check scope before continuing",
       "signatures": [
         "graphicsconfigopenvrdx11.xml",
@@ -2003,7 +2003,7 @@
       "product": "Automobilista 2",
       "issue": "Controller input or calibration is lost",
       "detection": "Look for a current failed read or parse that identifies default.controllersettings.v1.03.sav.",
-      "repair": "In version 1.1.0.1, avoid a broad reset that could affect another account or runtime. Back up the affected item before changing anything.",
+      "repair": "Version 1.1.0.1 can reset controller files in multiple account folders. Keep the originals and confirm the driver account before making a change.",
       "safety": "Check scope before continuing",
       "signatures": [
         "default.controllersettings.v1.03.sav",
@@ -2057,7 +2057,7 @@
       "product": "Automobilista 2",
       "issue": "Car setups are incompatible after a physics update",
       "detection": "A setup may need a manual load after a physics update. Changed handling by itself is weak evidence of a bad file.",
-      "repair": "In version 1.1.0.1, skip the legacy setup-folder reset. It may move other drivers’ setups and miss the version currently in use.",
+      "repair": "Version 1.1.0.1 can move legacy tuning folders for several accounts. Leave these folders in place while checking how the current build loads saved setups.",
       "safety": "Check scope before continuing",
       "signatures": [],
       "references": [
@@ -2121,7 +2121,7 @@
       "product": "Automobilista 2",
       "issue": "Damaged default profile settings",
       "detection": "Look for a current failed read or parse that identifies default.sav.",
-      "repair": "In version 1.1.0.1, avoid a broad reset that could affect another account or runtime. Back up the affected item before changing anything.",
+      "repair": "Version 1.1.0.1 may propose Steam verification or a full profile reset instead of repairing default.sav. Cancel either suggestion for an isolated settings error.",
       "safety": "Check scope before continuing",
       "signatures": [
         "default.sav",
@@ -2148,7 +2148,7 @@
       "product": "Automobilista 2",
       "issue": "Damaged Automobilista 2 user profile",
       "detection": "A profile message may point to one account, controller file or championship slot.",
-      "repair": "In version 1.1.0.1, skip a whole-folder move when a single profile file is implicated. It can take other accounts and setups out of use.",
+      "repair": "Version 1.1.0.1 can rename the entire Automobilista 2 folder. Preserve every account before considering that action.",
       "safety": "Check scope before continuing",
       "signatures": [],
       "references": [

@@ -92,6 +92,12 @@ internal static class DecemberRepairTests
     private static void Settings(string docs)
     {
         static byte[] Bytes(string s) => Encoding.UTF8.GetBytes(s);
+        Check(RepairPlanner.IsSteamLock("Steam update failed: content file locked")
+            && !RepairPlanner.IsSteamLock("content file locked resolved"),"Only active file locks");
+        Check(RepairPlanner.TryCreateFromIncident(new IncidentRecord { Game="Le Mans Ultimate",
+            Classification = new("Application fault",90,"",["failed to parse UserData/config_dx11.ini"]),
+            RecommendedRepair = new RepairPlan { Id=ScoutSettings.Dx11 } })?.Id == ScoutSettings.Dx11,"LMU saved evidence");
+        Check(!ProfileRecovery.Dx11Failure("failed to read archived/config_dx11.ini"),"Archive cannot qualify");
         var backups = Directory.CreateDirectory(Path.Combine(docs,"Backups")).FullName;
         string Run(string id) => ScopedConfigurationRepair.Execute(id,docs,Path.Combine(backups,Guid.NewGuid().ToString("N")),backups,default);
         foreach (var screen in "01") foreach (var border in "01")

@@ -398,6 +398,12 @@ public static class ScopedConfigurationRepair
                 || !Path.GetFullPath(manifest.Root).Equals(Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase)) continue;
             if (!manifest.Completed)
             {
+                // An interrupted CreateNew handoff can leave a verified default file and its empty journal.
+                if (option.Id == ScoutSettings.Boot && manifest.Files.Length == 0
+                    && File.Exists(CheckPath(root, "core.ini")))
+                {
+                    selected = manifest; selectedFolder = folder; break;
+                }
                 // A process interruption after removing one save must leave a usable
                 // recovery journal. Ignore preparations whose original still exists.
                 if (option.Id != ChampionshipSavePolicy.RepairId || manifest.Files is not { Length: 1 }

@@ -20,7 +20,7 @@ internal static class ProfileRecovery
     internal static bool ProfileLine(string line) => Regex.IsMatch(line,
         @"default\.sav|controllersettings|controller config|openvr|oculus|tuning ?setups?|vehiclesetups|\bprofile\b", RegexOptions.IgnoreCase);
     internal static bool Dx11Failure(string line) => Failure(line)
-        && Regex.IsMatch(line.Replace('\\','/'), @"(?:^|[\s'""=:]|/UserData/)config_dx11\.ini(?=$|[\s'"",:)])", RegexOptions.IgnoreCase)
+        && Regex.IsMatch(line.Replace('\\','/'), @"(?:(?:^|[\s'""=:])(?:UserData/)?|/UserData/)config_dx11\.ini(?=$|[\s'"",:)])", RegexOptions.IgnoreCase)
         && !line.Contains("dx11_config.ini", StringComparison.OrdinalIgnoreCase);
 
     internal sealed record Target(GameKind Game, string Id, string Root, string Name, bool Folder = false)
@@ -31,7 +31,15 @@ internal static class ProfileRecovery
         public ConfigurationRepairOption Option(bool restore) => new(Key + (restore ? "-restore" : ""), Game,
             (restore ? "Restore " : "Reset ") + Name,
             (restore ? "Preserve any replacement alongside the original, then restore " :
-                "Confirm this is the active location. Move only this item to a sibling .PitMedic-original backup and retest. You may need to reconfigure settings or controls. Restore is available in Repair Tools for ") + PathName,
+                "Confirm this is the active location. Move only this item to a sibling .PitMedic-original backup and retest. You may need to reconfigure settings or controls. Restore is available in Repair Tools for ") + PathName
+            + (restore ? "" : Id switch
+            {
+                "raceroom-shader-reset" => ". The first shader rebuild takes longer.",
+                "raceroom-browser-reset" => ". You may have to sign in again.",
+                "raceroom-graphics-reset" => ". Recheck display mode and resolution after restarting.",
+                "raceroom-profile-reset" => ". This moves all settings and bindings. Try the single-item repairs first.",
+                _ => ""
+            }),
             []);
     }
 
@@ -129,7 +137,9 @@ internal static class ProfileRecovery
         var lines = evidence.Where(ProfileLine).Where(Failure).ToArray();
         var names = Names.Where(n => lines.Any(l => Regex.IsMatch(l,
             @"(?<![\w.-])" + Regex.Escape(n) + @"(?![\w.-])", RegexOptions.IgnoreCase))).ToArray();
-        if (names.Length != 1 || lines.Any(l => !l.Contains(names[0], StringComparison.OrdinalIgnoreCase))) return null;
+        if (names.Length != 1 || lines.Any(l => !l.Contains(names[0], StringComparison.OrdinalIgnoreCase)
+            || l.Contains("..", StringComparison.Ordinal) || l.Contains('…')
+            || Regex.Matches(l, Regex.Escape(names[0]), RegexOptions.IgnoreCase).Count != 1)) return null;
         var candidates = Available(GameKind.Automobilista2, documents).Where(t => Path.GetFileName(t.Name) == names[0]).ToArray();
         if (candidates.Length != 1) return null;
         var target = candidates[0];
@@ -137,6 +147,8 @@ internal static class ProfileRecovery
         {
             var normalized = line.Replace('\\', '/');
             var index = normalized.IndexOf(names[0], StringComparison.OrdinalIgnoreCase);
+            if (Regex.IsMatch(normalized, @"[a-z]:/|//", RegexOptions.IgnoreCase)
+                && !normalized.Contains(target.PathName.Replace('\\','/'), StringComparison.OrdinalIgnoreCase)) return null;
             if (index > 0 && normalized[index-1] == '/' && !normalized[..(index+names[0].Length)].EndsWith(
                 (Saves.Contains(names[0]) ? "savegame/" : "Automobilista 2/") + target.Name.Replace('\\','/'), StringComparison.OrdinalIgnoreCase)) return null;
         }

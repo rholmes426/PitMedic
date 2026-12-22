@@ -32,19 +32,26 @@
       <span class="section-kicker">Simulator repair</span>
       <p class="library-product">RaceRoom Racing Experience</p>
       <h1>Shader cache corruption</h1>
-      <p>Identify the RaceRoom Racing Experience folder the game actually used before changing UserData/ShaderCache.bin.</p>
+      <p>A first launch after an update may spend extra time compiling shaders.</p>
       <div class="issue-status"><span>Approval required</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-12-22</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
         <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>
-          <h3>Before you start</h3><ul class="guide-checks"><li>Compare the main profile and any numbered Install folders under My Games/SimBin. Preserve the active folder before a change.</li><li>Skip this reset when multiple RaceRoom folders exist. The first load can take longer while shaders rebuild.</li></ul>
+          <h3>Before you start</h3><ul class="guide-checks"><li>Compare the main profile and any numbered Install folders under My Games/SimBin. Preserve the active folder before a change.</li><li>Look for an explicit failure to open or rebuild ShaderCache.bin.</li></ul>
           <h3>Check the result</h3><p>Load the same track twice and compare the second start. If needed, close the game and preserve the new item before restoring the original.</p>
           <h3>Limits and when to stop</h3><p>Skip this reset when multiple RaceRoom folders exist. The first load can take longer while shaders rebuild.</p>
         </section>
         <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>Identify the RaceRoom Racing Experience folder the game actually used before changing UserData/ShaderCache.bin.</p><h3>Error messages PitMedic checks for</h3><ul class="signal-list"><li><code>ShaderCache.bin</code></li><li><code>shader cache</code></li><li><code>shader</code></li></ul></section>
-        <section class="diagnostic-card"><h2>What PitMedic does</h2><p>In version 1.1.0.1, skip this reset when multiple RaceRoom folders exist. The first load can take longer while shaders rebuild.</p><div class="safety-note"><strong>Repair safety</strong><span>Check scope before continuing</span></div></section>
-        <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list"><li><div><strong>Resolved - Shader caching problems?!</strong><span>KW Studios Forum · Community evidence</span><p>Current community support discusses removing ShaderCache.bin from RaceRoom UserData when troubleshooting shader caching problems.</p></div><a href="https://forum.kw-studios.com/index.php?threads%2Fshader-caching-problems.20904%2F=" target="_blank" rel="noreferrer">Open source</a></li><li><div><strong>Video driver crashes during gameplay</strong><span>RaceRoom Steam Community · Community evidence</span><p>RaceRoom users report rebuilding ShaderCache.bin as a successful graphics-crash recovery step.</p></div><a href="https://steamcommunity.com/app/211500/discussions/1/864977564134310697/" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
+        <section class="diagnostic-card"><h2>What PitMedic does</h2><p>Version 1.1.0.1 can clear the shader cache in more than one profile, making each affected profile rebuild it on the next load.</p><div class="safety-note"><strong>Repair safety</strong><span>Check scope before continuing</span></div></section>
+<section class="diagnostic-card diagnostic-example">
+          <h2>Normal initialization text is not a fault</h2>
+          <p class="example-label">Automated regression test passed · 2026-09-28</p>
+          <h3>Test setup</h3><p>Synthetic lines included Loading Video.VideoSettings profile, ShaderCache initialized successfully, and BrowserData directory opened.</p>
+          <h3>Test result</h3><p>Those normal lines produced no fault match. A separate HTTP 503 Service Unavailable line remained detectable for RaceRoom.</p>
+          <h3>What this test covers</h3><p>This verifies log matching only. Recognizing a 503 does not prove that clearing local browser data will fix a server-side failure.</p>
+          <p class="example-evidence"><a href="https://github.com/rholmes426/PitMedic/blob/6faed4256d39b9067f8f0ccfdd08a09a2feea1e1/Source/PitMedic.ReleaseTests/Program.cs">Read the test source</a> · <a href="https://github.com/rholmes426/PitMedic/actions/runs/36379079203/job/108790897664">View the passing Windows test run</a></p>
+        </section>        <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list"><li><div><strong>Resolved - Shader caching problems?!</strong><span>KW Studios Forum · Community evidence</span><p>Current community support discusses removing ShaderCache.bin from RaceRoom UserData when troubleshooting shader caching problems.</p></div><a href="https://forum.kw-studios.com/index.php?threads%2Fshader-caching-problems.20904%2F=" target="_blank" rel="noreferrer">Open source</a></li><li><div><strong>Video driver crashes during gameplay</strong><span>RaceRoom Steam Community · Community evidence</span><p>RaceRoom users report rebuilding ShaderCache.bin as a successful graphics-crash recovery step.</p></div><a href="https://steamcommunity.com/app/211500/discussions/1/864977564134310697/" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
       </div>
       <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic checks the information on your PC against this problem. It offers a repair only when the required checks match.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.1/PitMedic-Setup-x64.exe">Download v1.1.0.1</a><a class="button button-secondary" href="/simulators/raceroom/">Support for RaceRoom Racing Experience</a><small>Free and open source · Windows 10/11</small></aside>
     </div>

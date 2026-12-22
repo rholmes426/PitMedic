@@ -851,7 +851,7 @@ public sealed class RepairService : IDisposable
         EnsureGameNotRunning(GameKind.IRacing, "iRacing Simulator");
         var root = IRacingLocator.VerifiedSteamRoot() ?? throw new IOException("A verified iRacing Steam installation is required.");
         if (!incident.Classification.Evidence.Select(RepairEvidencePolicy.OriginalMessage)
-                .Any(m => m.Contains("content file locked", StringComparison.OrdinalIgnoreCase)))
+                .Any(RepairPlanner.IsSteamLock))
             throw new InvalidDataException("A Steam content file lock was not confirmed.");
         UpdateSimple(incident, plan, 20, "Checking service", "Preserving the previous service state during the Steam request.", 1, 3, backupRoot);
         await WindowsHealthReader.WithIRacingService(root, false, async t =>

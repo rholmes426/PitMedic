@@ -64,9 +64,7 @@ public static class RepairPlanner
             {
                 if (!signatures.Contains(signature)) continue;
                 if (signature == "raceroom-browser-cache" && !collected.CrashHints.Concat(classification.Evidence).Any(RepairEvidencePolicy.RaceRoomLocalCacheFailure)) continue;
-                if (signature != "raceroom-steam-content") return PlanForSignature(signature);
-                var plan = PlanForSignature(signature);
-                if (plan is not null) return plan;
+                return PlanForSignature(signature);
             }
             return null;
         }
@@ -122,8 +120,13 @@ public static class RepairPlanner
         if (IRacingDiagnosticPolicy.IsStatusOnlyFinding(record)
             || LegacyProcessExitPolicy.IsUnverifiedRunningStatus(record)) return null;
         // Reconstruct iRacing plans even when an older app saved a different recommendation.
+        RepairPlan? SameProfile(RepairPlan? selection)
+        {
+            var previous = record.RecommendedRepair?.Id;
+            return previous?.Contains('@') == true && previous != selection?.Id ? null : selection;
+        }
         if (record.Game.Equals("iRacing", StringComparison.OrdinalIgnoreCase))
-            return CreateIRacingPlan(record.Classification.Category, record.Classification.Evidence);
+            return SameProfile(CreateIRacingPlan(record.Classification.Category, record.Classification.Evidence));
         if (record.Game.Equals("Assetto Corsa", StringComparison.OrdinalIgnoreCase))
             return AssettoCorsaPolicy.PlanFromEvidence(record.Classification.Evidence);
         // rFactor 2 repairs are available only as explicit Repair Tools requests.
@@ -145,13 +148,13 @@ public static class RepairPlanner
             return PlanFromEvidence("Assetto Corsa EVO", record.Classification.Evidence);
 
         if (record.Game.Equals("RaceRoom Racing Experience", StringComparison.OrdinalIgnoreCase))
-            return PlanFromEvidence("RaceRoom Racing Experience", record.Classification.Evidence);
+            return SameProfile(PlanFromEvidence("RaceRoom Racing Experience", record.Classification.Evidence));
 
         if (record.Game.Equals("Assetto Corsa Competizione", StringComparison.OrdinalIgnoreCase))
             return PlanFromEvidence("Assetto Corsa Competizione", record.Classification.Evidence);
 
         if (record.Game.Equals("Automobilista 2", StringComparison.OrdinalIgnoreCase))
-            return PlanFromEvidence("Automobilista 2", record.Classification.Evidence);
+            return SameProfile(PlanFromEvidence("Automobilista 2", record.Classification.Evidence));
 
         var companion = CompanionSoftwareDefinition.Supported.FirstOrDefault(software =>
             record.Game.Equals(software.DisplayName, StringComparison.OrdinalIgnoreCase));
@@ -244,7 +247,7 @@ public static class RepairPlanner
         var messages = lines.Select(RepairEvidencePolicy.OriginalMessage).ToArray();
         if (messages.Any(m => m.Contains("missing file privileges", StringComparison.OrdinalIgnoreCase))
             || lines.Any(m => m.Contains("diagnostic signature: missing-file-privileges", StringComparison.OrdinalIgnoreCase))) return null;
-        if (messages.Any(m => m.Contains("content file locked", StringComparison.OrdinalIgnoreCase)))
+        if (messages.Any(IsSteamLock))
             return IRacingLocator.VerifiedSteamRoot() is null ? null : PlanForSignature("iracing-content-file-locked");
         var plan = PlanFromEvidence("iRacing", lines) ?? PlanForCategory(category);
         if (plan?.Id is "iracing-renderer-reset" or "iracing-release-content-lock") return null;
@@ -253,6 +256,11 @@ public static class RepairPlanner
             return plan with { RequiresApproval = true, Safety = RepairSafety.Reversible };
         return plan;
     }
+
+    internal static bool IsSteamLock(string line) => line.Length <= 512
+        && line.Contains("content file locked", StringComparison.OrdinalIgnoreCase)
+        && !System.Text.RegularExpressions.Regex.IsMatch(line, @"\b(no|not|without|fixed|resolved|old|previous|cleared|ignore|example)\b",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
     internal static RepairPlan? LoadingError49Plan(bool verifiedSteam) => verifiedSteam
         ? Simple("iracing-error49-verify", "Verify iRacing files for Loading Error 49",
@@ -292,7 +300,14 @@ public static class RepairPlanner
                 && System.Text.RegularExpressions.Regex.IsMatch(text, @"\bloading error\s+" , System.Text.RegularExpressions.RegexOptions.IgnoreCase)
                 && !System.Text.RegularExpressions.Regex.IsMatch(text, @"\bloading error\s+(49|62|71)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) continue;
             if (entry.Id is "ams2-championship-state" or "acc-controls" or "acc-trueforce") continue;
-            if (entry.Id == "lmu-startup-config" && !evidence.Any(ProfileRecovery.Dx11Failure)) continue;
+            if (entry.Id == "lmu-startup-config")
+            {
+                if (evidence.Any(ProfileRecovery.Dx11Failure)) return PlanForSignature(entry.Id);
+                continue;
+            }
+            if (entry.Id == "raceroom-shader-cache" && !evidence.Any(line => ProfileRecovery.Failure(line)
+                && (line.Contains("ShaderCache.bin", StringComparison.OrdinalIgnoreCase)
+                    || line.Contains("shader cache", StringComparison.OrdinalIgnoreCase)))) continue;
             if (entry.Id == "raceroom-browser-cache" && !evidence.Any(RepairEvidencePolicy.RaceRoomLocalCacheFailure)) continue;
             if (entry.Id == "ace-video-settings" && text.Contains("vr.videosettings", StringComparison.OrdinalIgnoreCase)) continue;
             if (entry.Id is "ace-video-settings" or "raceroom-graphics-config" or "acc-game-user-settings" or "ams2-graphics-config")
@@ -317,7 +332,6 @@ public static class RepairPlanner
         if (c.Contains("ui startup")) return PlanForSignature("iracing-ui-cache");
         if (c.Contains("anti-cheat")) return PlanForSignature("iracing-eac-error73");
         if (c.Contains("update verification")) return PlanForSignature("iracing-update-verification");
-        if (c.Contains("track content") && c.Contains("steam")) return PlanForSignature("iracing-loading-error-49");
         if (c.Contains("track content")) return PlanForSignature("iracing-track-corruption");
         if (c.Contains("car content")) return PlanForSignature("iracing-car-corruption");
         if (c.Contains("already-running")) return PlanForSignature("iracing-trueforce-stale-state");

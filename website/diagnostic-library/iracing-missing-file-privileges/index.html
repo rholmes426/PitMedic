@@ -32,18 +32,18 @@
       <span class="section-kicker">Diagnostic guidance</span>
       <p class="library-product">iRacing</p>
       <h1>iRacing Missing File Privileges during a Steam update</h1>
-      <p>Steam shows Missing File Privileges while updating iRacing.</p>
+      <p>Access problems and active file locks have different causes.</p>
       <div class="issue-status"><span>Approval required</span><span>Guidance</span><span>Evidence reviewed 2026-12-22</span><span>Guide updated 2026-12-22</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
         <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>
-          <h3>Before you start</h3><ul class="guide-checks"><li>Restart Steam and review the exact file and library in the failed download. Check whether the same library can update another title.</li><li>Skip the service-stop suggestion for a privileges message alone. Changing folder permissions broadly can affect other games.</li></ul>
+          <h3>Before you start</h3><ul class="guide-checks"><li>Restart Steam and review the exact file and library in the failed download. Check whether the same library can update another title.</li><li>Check whether Steam names a file, a folder or a whole library.</li></ul>
           <h3>Check the result</h3><p>Retry the update and check for a new error. Treat a specific Content File Locked message separately.</p>
           <h3>Limits and when to stop</h3><p>Skip the service-stop suggestion for a privileges message alone. Changing folder permissions broadly can affect other games.</p>
         </section>
         <section class="diagnostic-card"><h2>When to consider this guidance</h2><p>Steam shows Missing File Privileges while updating iRacing.</p></section>
-        <section class="diagnostic-card"><h2>Suggested manual checks</h2><p>In version 1.1.0.1, skip the service-stop suggestion for a privileges message alone. Changing folder permissions broadly can affect other games.</p><div class="safety-note"><strong>Repair safety</strong><span>Check scope before continuing</span></div></section>
+        <section class="diagnostic-card"><h2>Suggested manual checks</h2><p>Version 1.1.0.1 can offer a service restart for this message. Check access to the installation first and contact support if the error repeats.</p><div class="safety-note"><strong>Repair safety</strong><span>Check scope before continuing</span></div></section>
         <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list"><li><div><strong>Steam accounts getting Content File Locked error</strong><span>iRacing Support · Official source</span><p>iRacing officially documents stopping its Helper Service when that process prevents Steam from updating installed files.</p></div><a href="https://support.iracing.com/support/solutions/articles/31000167301-steam-accounts-getting-content-file-locked-error" target="_blank" rel="noreferrer">Open source</a></li><li><div><strong>Steam Missing file privileges</strong><span>iRacing Reddit community · Community evidence</span><p>Multiple iRacing users confirmed across later updates that closing the iRacing Helper process resolved this specific Steam error.</p></div><a href="https://www.reddit.com/r/iRacing/comments/12domdi/steam_missing_file_privileges/" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
       </div>
       <aside class="library-aside"><h2>Compare your symptoms</h2><p>Check the version and symptoms before following this advice. These are manual checks; PitMedic does not detect or repair this issue automatically.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.1/PitMedic-Setup-x64.exe">Download v1.1.0.1</a><a class="button button-secondary" href="/simulators/iracing/">Support for iRacing</a><small>Free and open source · Windows 10/11</small></aside>
