@@ -1,5 +1,19 @@
 # PitMedic pending updates
 
+## Manual Scout review, December 21, 2026
+
+[Evidence, selection tests and acceptance criteria](Research/KnowledgeScoutReview-2026-12-21.md). All app and Diagnostic Library work below is **proposed**. Start with the iRacing content and service fixes alongside the December 18 AMS2 profile safeguard. No change to signed 1.1.0.1.
+
+| Priority | Item | Scope | Diagnostic Library |
+| --- | --- | --- | --- |
+| First | KS-MAN-IR-INDEX-TARGET | Stop choosing cars and tracks from unrelated log lines. Reuse single-track recovery for confirmed Error 62. Require separate session evidence for 71 and preserve shared files by default. | Update `iracing-track-loading-errors`, Update `iracing-car-loading-errors` |
+| First | KS-MAN-IR-SERVICE-RESTORE | Restore a running Helper Service if a repair is interrupted. Separate Steam lock recovery from missing privileges and verify the outcome of both service commands. | Update `iracing-content-file-locked`, Update `iracing-missing-file-privileges`, Update `iracing-helper-service`, Update `iracing-ui-cache` |
+| Fix | KS-MAN-IR-EXACT-LOAD | Require exact loading codes for 3 and 49, including saved findings. Stop offering a whole-profile move from a path or numeric prefix. Reserve a profile reset for confirmed last-resort use. | Update `iracing-loading-error-3`, Update `iracing-track-loading-errors` |
+| Fix | KS-MAN-RR-ACTIVE-ROOT | Identify one RaceRoom profile before clearing graphics, shader or browser data. Block a whole-profile move if the active root is ambiguous. | Update `raceroom-graphics-config`, Update `raceroom-shader-cache`, Update `raceroom-browser-cache`, Update `raceroom-user-config` |
+| New | KS-MAN-IR-RACELAB-DISPLAY | For an invisible Racelab overlay on a single monitor, offer a reversible change to only the fullscreen and border flags. Keep VR, window geometry and other settings intact. | New `iracing-racelab-overlay`, Update `iracing-renderer-config` |
+| Validate | KS-MAN-RR-REFRESH | Reproduce the unsupported refresh-rate symptom and verify the current XML format and supported monitor mode before testing a one-setting edit. | Update `raceroom-graphics-config` |
+| Guidance | KS-MAN-EVO-0102-FFB | Explain expected menu, map and pause behavior in 0.10.2 and retest shifting and force feedback on track before changing wheel settings. | Update `ace-companion-update-guidance` |
+
 ## Manual Scout review, December 18, 2026
 
 [Evidence, code paths, rollback and acceptance tests](Research/KnowledgeScoutReview-2026-12-18.md). All items and guide changes below are **proposed**. Start with single-profile AMS2 recovery and G HUB settings persistence. The signed version remains 1.1.0.1.
