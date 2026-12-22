@@ -1,13 +1,13 @@
 # PitMedic pending updates
 
-## December 22, 2026 · release candidate work
+## 1.1.0.2 · December 22, 2026
 
-Both reviews below have been processed. The signed download remains 1.1.0.1. Guide warnings and vendor checks apply now. Four new Repair Tools guides and revised repair descriptions are gated to 1.1.0.2 or later.
+Both Scout reviews below are included in [1.1.0.2](Build/release-notes.md). The [Windows validation run](https://github.com/rholmes426/PitMedic/actions/runs/51098679627) passed 93 new repair checks, the existing regression suite and installer checks. Publication of the signed installer enables four additional Repair Tools guides and the revised repair descriptions.
 
 - Eight corrections have regression coverage. AMS2 setup isolation stays off pending a verified 1.7 layout. Error 71 remains diagnostic pending independent session-car evidence. Permission failures no longer stop a service. Profile moves use a fixed sibling backup and preserve replacements during Restore.
 - Four optional actions require approval. Test G HUB persistence after sleep, the selected iRacing farm against a control, the IPv6 switch after a manual reboot and Racelab on a single monitor. Confirm the flags on a current client. Simulators, peripherals and live service outcomes still require field checks.
 - Six guidance updates are included. The RaceRoom refresh-rate edit and LMU OpenXR mask change remain validation-only. Reproduce each on current hardware before adding a repair or advertising one.
-- Dependency maintenance was merged separately in #275. No signing or release version change is included here.
+- Dependency maintenance was merged separately in #275. Repair and guidance changes were merged in #276.
 
 ## Manual Scout review, December 21, 2026
 
