@@ -50,6 +50,7 @@ public sealed class RepairService : IDisposable
         if (WindowsRepairPolicy.IsSupported(plan.Id)
             && (automatic || WindowsRepairPolicy.FromRequest(incident)?.Id != plan.Id)) return false;
         if (automatic && plan.Id is IRacingSingleContentPolicy.CarId or IRacingSingleContentPolicy.TrackId or IRacingSingleContentPolicy.RestoreId) return false;
+        if (plan.Id.Contains('@') && (automatic || RepairPlanner.TryCreateFromIncident(incident)?.Id != plan.Id)) return false;
         if (automatic && (ScopedConfigurationRepair.IsSupported(plan.Id) || plan.Id == UserRequestedRepairPolicy.RFactor2VerificationId)) return false;
         if (IRacingDiagnosticPolicy.IsStatusOnlyFinding(incident)
             || LegacyProcessExitPolicy.IsUnverifiedRunningStatus(incident)) return false;
@@ -297,7 +298,7 @@ public sealed class RepairService : IDisposable
                 }
                 if (plan.Id != WindowsRepairPolicy.IntegrityCheckId)
                     _usage?.RecordRepairCompleted(plan, automatic);
-                var steamHandOff = plan.Id == UserRequestedRepairPolicy.RFactor2VerificationId;
+                var steamHandOff = plan.Id is UserRequestedRepairPolicy.RFactor2VerificationId or "iracing-release-content-lock" or "iracing-error49-verify";
                 var integrityCheck = plan.Id == WindowsRepairPolicy.IntegrityCheckId;
                 Update(incident, plan, 100, integrityCheck ? "Windows checks completed" : steamHandOff ? "Verification requested" : "Repair complete", completion,
                     integrityCheck ? "Review the saved DISM and SFC output before choosing a repair."
@@ -431,6 +432,8 @@ public sealed class RepairService : IDisposable
         return plan.Id switch
         {
             "ac-steam-verify" => await RepairAssettoCorsaVerifyAsync(incident, plan, backupRoot, token),
+            _ when plan.Id.Contains('@') => RunProfile(incident, plan, token),
+            GHubSettings.Id or GHubSettings.RestoreId => GHubSettings.Run(plan.Id, token),
             _ when ScopedConfigurationRepair.IsSupported(plan.Id) => await RepairScopedConfigurationAsync(incident, plan, backupRoot, token),
             IRacingSingleContentPolicy.CarId or IRacingSingleContentPolicy.TrackId or IRacingSingleContentPolicy.RestoreId
                 => RepairSingleIRacingContent(plan, token),
@@ -442,7 +445,6 @@ public sealed class RepairService : IDisposable
 
             "lmu-steam-verify" => await RepairLmuSteamVerifyAsync(incident, plan, backupRoot, token),
             "lmu-shader-cache" => await RepairLmuShaderCacheAsync(incident, plan, backupRoot, token),
-            "lmu-reset-dx11-config" => await RepairLmuDx11ConfigAsync(incident, plan, backupRoot, token),
             "lmu-disable-plugins" => await RepairLmuPluginsAsync(incident, plan, backupRoot, token),
             "lmu-reinstall-eac" => await RepairLmuEacAsync(incident, plan, backupRoot, token),
             "lmu-quarantine-reshade" => await RepairLmuGraphicsHooksAsync(incident, plan, backupRoot, token),
@@ -456,16 +458,11 @@ public sealed class RepairService : IDisposable
             "iracing-eac-reinstall" => await RepairIRacingEacAsync(incident, plan, backupRoot, token),
             "iracing-update-reset" => await RepairIRacingUpdateAsync(incident, plan, backupRoot, token),
             "iracing-updater-autoinstall" => await RepairIRacingUpdaterAsync(incident, plan, backupRoot, token, "-autoinstall"),
-            "iracing-track-index-reset" => await RepairIRacingTrackIndexAsync(incident, plan, backupRoot, token, false),
-            "iracing-car-index-reset" => await RepairIRacingCarIndexAsync(incident, plan, backupRoot, token),
-            "iracing-steam-track-repair" => await RepairIRacingTrackIndexAsync(incident, plan, backupRoot, token, true),
             "iracing-release-content-lock" => await RepairIRacingContentLockAsync(incident, plan, backupRoot, token),
-            "iracing-release-file-privileges" => await RepairIRacingContentLockAsync(incident, plan, backupRoot, token),
             "iracing-renderer-reset" => await RepairIRacingRendererAsync(incident, plan, backupRoot, token),
             "iracing-trueforce-disable" => await RepairIRacingIniValueAsync(incident, plan, backupRoot, token, "trueForceEnabled", "0", "TrueForce disabled"),
             "iracing-logitech-led-disable" => await RepairIRacingIniValueAsync(incident, plan, backupRoot, token, "enableLogitechLED", "0", "Logitech hardware lighting disabled"),
             "iracing-logitech-shutdown-workaround" => await RepairIRacingLogitechShutdownAsync(incident, plan, backupRoot, token),
-            "iracing-reset-user-config" => await RepairIRacingUserConfigAsync(incident, plan, backupRoot, token),
             "iracing-clear-compatibility" => await RepairIRacingCompatibilityAsync(incident, plan, backupRoot, token),
             "iracing-run-updater" => await RepairIRacingUpdaterAsync(incident, plan, backupRoot, token, string.Empty),
             "iracing-windows-integrity" => await RepairWindowsIntegrityAsync(incident, plan, backupRoot, token),
@@ -479,10 +476,6 @@ public sealed class RepairService : IDisposable
             "ace-profile-reset" => await RepairAceProfileAsync(incident, plan, backupRoot, token),
             "ace-steam-verify" => await RepairAceSteamVerifyAsync(incident, plan, backupRoot, token),
 
-            "raceroom-browser-reset" => await RepairRaceRoomBrowserAsync(incident, plan, backupRoot, token),
-            "raceroom-graphics-reset" => await RepairRaceRoomGraphicsAsync(incident, plan, backupRoot, token),
-            "raceroom-shader-reset" => await RepairRaceRoomShaderAsync(incident, plan, backupRoot, token),
-            "raceroom-profile-reset" => await RepairRaceRoomProfileAsync(incident, plan, backupRoot, token),
             UserRequestedRepairPolicy.RFactor2VerificationId => await RequestRFactor2VerificationAsync(incident, plan, backupRoot, token),
             "raceroom-steam-verify" => await RepairRaceRoomSteamVerifyAsync(incident, plan, backupRoot, token),
 
@@ -495,24 +488,29 @@ public sealed class RepairService : IDisposable
             "acc-steam-verify" => await RepairSteamVerifyAsync(incident, plan, backupRoot, token, GameKind.AssettoCorsaCompetizione, "Assetto Corsa Competizione", "805550"),
 
             "ams2-graphics-reset" => await RepairAms2FilesAsync(incident, plan, backupRoot, token, "graphics configuration", new[] { Path.Combine(GetAms2DocumentsRoot(), "graphicsconfigdx11.xml") }),
-            "ams2-vr-reset" => await RepairAms2FilesAsync(incident, plan, backupRoot, token, "VR configuration", new[] { "graphicsconfigopenvrdx11.xml", "openvrsettings.xml", "graphicsconfigoculusdx11.xml", "oculussettings.xml" }.Select(n => Path.Combine(GetAms2DocumentsRoot(), n)).ToArray()),
-            "ams2-controller-reset" => await RepairAms2FilesAsync(incident, plan, backupRoot, token, "controller configuration", FindAms2ProfileFiles("default.controllersettings.v1.03.sav")),
             "ams2-ffb-reset" => await RepairAms2FilesAsync(incident, plan, backupRoot, token, "custom FFB settings", new[] { Path.Combine(GetAms2DocumentsRoot(), "ffb_custom_settings.txt") }),
-            "ams2-tuning-reset" => await RepairAms2TuningAsync(incident, plan, backupRoot, token),
-            "ams2-default-profile-reset" => await RepairAms2FilesAsync(incident, plan, backupRoot, token, "default profile", FindAms2ProfileFiles("default.sav")),
-            "ams2-profile-reset" => await RepairAms2ProfileAsync(incident, plan, backupRoot, token),
             "ams2-steam-verify" => await RepairSteamVerifyAsync(incident, plan, backupRoot, token, GameKind.Automobilista2, "Automobilista 2", "1066890"),
             _ => throw new NotSupportedException($"This repair playbook is not implemented yet: {plan.Id}")
         };
+    }
+
+    private string RunProfile(IncidentRecord incident, RepairPlan plan, CancellationToken token)
+    {
+        var game = GameDefinition.Supported.Single(g => g.DisplayName == incident.Game);
+        EnsureGameNotRunning(game.Kind, plan.Game);
+        if (game.Kind == GameKind.IRacing && (IRacingUpdateGuard.IsBusy() || IsProcessRunning("iRacingUI") || IsProcessRunning("iRacingUI64")))
+            throw new InvalidOperationException("Close iRacing and let updates finish.");
+        if (RepairPlanner.TryCreateFromIncident(incident)?.Id != plan.Id) throw new IOException("Review the active profile again.");
+        return ProfileRecovery.Execute(game.Kind, plan.Id, token);
     }
 
     private async Task<string> RepairScopedConfigurationAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
     {
         var option = ScopedConfigurationRepair.Find(plan.Id) ?? throw new InvalidOperationException("Unsupported configuration repair.");
         EnsureGameNotRunning(option.Game, plan.Game);
-        if (option.Game == GameKind.IRacing && (IsProcessRunning("iRacingUI") || IsProcessRunning("iRacingUI64")))
+        if (option.Game == GameKind.IRacing && (IRacingUpdateGuard.IsBusy() || IsProcessRunning("iRacingUI") || IsProcessRunning("iRacingUI64")))
             throw new InvalidOperationException("Close the iRacing UI and let updates finish before changing its configuration.");
-        if (option.Id == "iracing-ui-cache" && IRacingLocator.FindRoot() is null)
+        if (option.Id == "iracing-ui-cache" && !ScopedConfigurationRepair.IsRestore(plan.Id) && IRacingLocator.VerifiedServiceRoot() is null)
             throw new DirectoryNotFoundException("The installed iRacing Helper Service location was not verified.");
         if (option.Game == GameKind.AssettoCorsa) AssettoCorsaPolicy.EnsureConfigurationWritersClosed();
         if (option.Game == GameKind.RFactor2) EnsureRFactor2ToolsClosed();
@@ -521,6 +519,10 @@ public sealed class RepairService : IDisposable
             GameKind.Automobilista2 => Path.Combine(GetAms2DocumentsRoot(), "savegame"),
             GameKind.AssettoCorsaCompetizione => RepairEvidencePolicy.AccConfigRoot(GetAccDocumentsRoot()),
             GameKind.AssettoCorsa => AssettoCorsaPolicy.ConfigurationRoot,
+            GameKind.IRacing when option.Id == ScoutSettings.Boot => IRacingLocator.VerifiedDirectRoot()
+                ?? throw new IOException("A direct iRacing installation with a registered service is required."),
+            GameKind.LeMansUltimate when option.Id == ScoutSettings.Dx11 => Path.Combine(
+                SteamLibraryLocator.FindLeMansUltimateRoot() ?? throw new DirectoryNotFoundException("LMU installation not found."), "UserData"),
             GameKind.IRacing => option.Id == "iracing-ui-cache" ? Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData) : GetIRacingDocumentsRoot(),
             GameKind.AssettoCorsaEvo => UserConfigurationLocations.AceSavedGamesRoot(),
             GameKind.RFactor2 => Path.Combine(SteamLibraryLocator.FindRFactor2RootForRepair(), "UserData", "Log"),
@@ -535,8 +537,10 @@ public sealed class RepairService : IDisposable
             option.Id == ChampionshipSavePolicy.RepairId ? plan.AffectedContentRelativePaths.SingleOrDefault() : null);
         if (option.Id == "iracing-ui-cache" && !ScopedConfigurationRepair.IsRestore(plan.Id))
         {
-            await RestartIRacingServiceAsync(IRacingLocator.FindRoot() ?? throw new DirectoryNotFoundException("iRacing was not found."), token);
-            result += " The Helper Service was restarted. Open the iRacing UI and retest the same screen.";
+            await WindowsHealthReader.WithIRacingService(IRacingLocator.VerifiedServiceRoot()
+                ?? throw new IOException("The iRacing service location changed. The cache backup is available in Restore."),
+                false, t => Task.Delay(900, t), token);
+            result += " The prior Helper Service state was preserved. Open the UI again and retest the same screen.";
         }
         UpdateSimple(incident, plan, 90, "File changes verified", "File operations completed. Retest the same simulator symptom.", 3, 3, backupRoot);
         await Task.CompletedTask;
@@ -708,23 +712,6 @@ public sealed class RepairService : IDisposable
         return "LMU's generated shader/cache data was backed up and cleared. It will rebuild automatically on the next launch.";
     }
 
-    private async Task<string> RepairLmuDx11ConfigAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
-    {
-        EnsureGameNotRunning(GameKind.LeMansUltimate, "Le Mans Ultimate");
-        var root = SteamLibraryLocator.FindLeMansUltimateRoot() ?? throw new DirectoryNotFoundException("Le Mans Ultimate installation could not be located.");
-        var userData = Path.Combine(root, "UserData");
-        var names = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "config_dx11.ini", "dx11_config.ini" };
-        var files = Directory.Exists(userData)
-            ? Directory.EnumerateFiles(userData, "*.ini", SearchOption.AllDirectories).Where(f => names.Contains(Path.GetFileName(f))).ToArray()
-            : Array.Empty<string>();
-        if (files.Length == 0) throw new FileNotFoundException("LMU DX11 configuration file was not found.");
-        UpdateSimple(incident, plan, 20, "Backing up graphics configuration", "Creating a recovery copy of LMU's DX11 configuration...", 1, 3, backupRoot);
-        foreach (var file in files) await BackupPathAsync(file, backupRoot, userData, token);
-        UpdateSimple(incident, plan, 60, "Resetting graphics initialization", "Removing the active DX11 configuration so LMU can regenerate it...", 2, 3, backupRoot);
-        foreach (var file in files) await DeleteFileWithRetryAsync(file, token);
-        return "LMU's DX11 configuration was reset. The simulator will generate a fresh configuration on the next launch.";
-    }
-
     private async Task<string> RepairLmuPluginsAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
     {
         EnsureGameNotRunning(GameKind.LeMansUltimate, "Le Mans Ultimate");
@@ -797,10 +784,7 @@ public sealed class RepairService : IDisposable
         EnsureGameNotRunning(GameKind.IRacing, "iRacing Simulator");
         var root = IRacingLocator.FindRoot() ?? throw new DirectoryNotFoundException("iRacing installation could not be located.");
         UpdateSimple(incident, plan, 20, "Restarting Helper Service", "Restarting the iRacing background service using iRacing's installed service helpers...", 1, 3, backupRoot);
-        await RestartIRacingServiceAsync(root, token);
-        UpdateSimple(incident, plan, 78, "Verifying Helper Service", "Checking that the iRacing Helper Service is running again...", 2, 3, backupRoot);
-        if (!await WaitForIRacingServiceAsync(TimeSpan.FromSeconds(12), token))
-            throw new InvalidOperationException("iRacing Helper Service did not appear to restart successfully.");
+        await WindowsHealthReader.WithIRacingService(root, true, t => Task.Delay(900, t), token);
         return "iRacing Helper Service restarted successfully and is running again.";
     }
 
@@ -857,93 +841,28 @@ public sealed class RepairService : IDisposable
     {
         EnsureGameNotRunning(GameKind.IRacing, "iRacing");
         var root = IRacingLocator.FindRoot() ?? throw new DirectoryNotFoundException("iRacing was not found.");
-        if (!IRacingLocator.IsSteamInstall(root)) throw new InvalidOperationException("A Steam installation was not verified. Nothing was changed.");
+        if (!root.Equals(IRacingLocator.VerifiedSteamRoot(), StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("A Steam installation was not verified. Nothing was changed.");
         using var validation = await SteamClientService.StartValidationAsync("266410", token);
         return "Steam verification was started. All track folders and metadata were preserved. Wait for downloads to finish, then retry the same track. If Error 49 persists, record the track and updater used before choosing a separate repair.";
-    }
-
-    private async Task<string> RepairIRacingTrackIndexAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token, bool steam)
-    {
-        EnsureGameNotRunning(GameKind.IRacing, "iRacing Simulator");
-        var root = IRacingLocator.FindRoot() ?? throw new DirectoryNotFoundException("iRacing installation could not be located.");
-        if (steam)
-        {
-            if (!IRacingLocator.IsSteamInstall(root)) throw new InvalidOperationException("A Steam iRacing installation was not verified.");
-            using var validation = await SteamClientService.StartValidationAsync("266410", token);
-            return "Steam verification was started. All track folders and metadata were preserved. Wait for Steam downloads to finish, then retry the same track.";
-        }
-        var tracks = Path.Combine(root, "tracks");
-        if (!Directory.Exists(tracks)) throw new DirectoryNotFoundException("iRacing tracks folder was not found.");
-        var metadata = new[] { Path.Combine(tracks, "tracks.dat"), Path.Combine(tracks, "version.txt") }.Where(File.Exists).ToArray();
-        var affectedFolders = FindIRacingContentFolders(incident.IncidentFolder, "tracks", tracks);
-        UpdateSimple(incident, plan, 16, "Backing up track content", affectedFolders.Count > 0
-            ? $"Preserving {affectedFolders.Count} track folder(s) named in the captured error before reacquisition..."
-            : "No specific track folder was identified in the captured log; preserving track index metadata before rebuilding it...", 1, steam ? 5 : 4, backupRoot);
-        foreach (var folder in affectedFolders) await BackupPathAsync(folder, backupRoot, tracks, token);
-        foreach (var file in metadata) await BackupPathAsync(file, backupRoot, tracks, token);
-        if (affectedFolders.Count > 0)
-        {
-            UpdateSimple(incident, plan, 34, "Removing affected track content", "Removing only the track folder(s) implicated by the captured loading error...", 2, steam ? 5 : 4, backupRoot);
-            foreach (var folder in affectedFolders) await RemoveInstalledContentAsync(folder, token);
-        }
-        UpdateSimple(incident, plan, 50, "Resetting track metadata", "Removing stale track index metadata so iRacing can regenerate it...", affectedFolders.Count > 0 ? 3 : 2, steam ? 5 : 4, backupRoot);
-        foreach (var file in metadata) await DeleteFileWithRetryAsync(file, token);
-        if (steam)
-        {
-            UpdateSimple(incident, plan, 70, "Starting Steam validation", "Asking Steam to validate iRacing in the background. You can open Steam at any time...", affectedFolders.Count > 0 ? 4 : 3, 5, backupRoot);
-            using var steamWindowSession = await SteamClientService.StartValidationAsync("266410", token);
-            await Task.Delay(TimeSpan.FromSeconds(20), token);
-            return "iRacing track metadata was reset and Steam validation was started. You can open Steam while validation continues.";
-        }
-        UpdateSimple(incident, plan, 72, "Launching updater", "Starting iRacingUpdater to restore track metadata/content...", affectedFolders.Count > 0 ? 4 : 3, 4, backupRoot);
-        await LaunchIRacingUpdaterAsync(root, string.Empty, token);
-        return "iRacing track metadata was reset and the updater was started.";
-    }
-
-    private async Task<string> RepairIRacingCarIndexAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
-    {
-        EnsureGameNotRunning(GameKind.IRacing, "iRacing Simulator");
-        var root = IRacingLocator.FindRoot() ?? throw new DirectoryNotFoundException("iRacing installation could not be located.");
-        var cars = Path.Combine(root, "cars");
-        if (!Directory.Exists(cars)) throw new DirectoryNotFoundException("iRacing cars folder was not found.");
-        var metadata = new[] { Path.Combine(cars, "cars.dat"), Path.Combine(cars, "version.txt") }.Where(File.Exists).ToArray();
-        var affectedFolders = FindIRacingContentFolders(incident.IncidentFolder, "cars", cars);
-        UpdateSimple(incident, plan, 16, "Backing up car content", affectedFolders.Count > 0
-            ? $"Preserving {affectedFolders.Count} car folder(s) named in the captured error before reacquisition..."
-            : "No specific car folder was identified in the captured log; preserving car index metadata before rebuilding it...", 1, 4, backupRoot);
-        foreach (var folder in affectedFolders) await BackupPathAsync(folder, backupRoot, cars, token);
-        foreach (var file in metadata) await BackupPathAsync(file, backupRoot, cars, token);
-        if (affectedFolders.Count > 0)
-        {
-            UpdateSimple(incident, plan, 36, "Removing affected car content", "Removing only the car folder(s) implicated by the captured loading error...", 2, 4, backupRoot);
-            foreach (var folder in affectedFolders) await RemoveInstalledContentAsync(folder, token);
-        }
-        UpdateSimple(incident, plan, 54, "Resetting car metadata", "Removing stale car index metadata so iRacing can redetect vehicle content...", affectedFolders.Count > 0 ? 3 : 2, 4, backupRoot);
-        foreach (var file in metadata) await DeleteFileWithRetryAsync(file, token);
-        UpdateSimple(incident, plan, 74, "Launching updater", "Starting iRacingUpdater to restore required car metadata/content...", 4, 4, backupRoot);
-        await LaunchIRacingUpdaterAsync(root, string.Empty, token);
-        return "iRacing car metadata was reset and the updater was started. If a specific car folder is corrupt, iRacing can now identify it as missing/out-of-date for reacquisition.";
     }
 
     private async Task<string> RepairIRacingContentLockAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
     {
         EnsureGameNotRunning(GameKind.IRacing, "iRacing Simulator");
-        var root = IRacingLocator.FindRoot() ?? throw new DirectoryNotFoundException("iRacing installation could not be located.");
-        UpdateSimple(incident, plan, 20, "Releasing iRacing file locks", "Stopping the iRacing Helper Service so Steam can access update files...", 1, 4, backupRoot);
-        await StopIRacingServiceAsync(root, token);
-        await Task.Delay(2500, token);
-        try
+        var root = IRacingLocator.VerifiedSteamRoot() ?? throw new IOException("A verified iRacing Steam installation is required.");
+        if (!incident.Classification.Evidence.Select(RepairEvidencePolicy.OriginalMessage)
+                .Any(m => m.Contains("content file locked", StringComparison.OrdinalIgnoreCase)))
+            throw new InvalidDataException("A Steam content file lock was not confirmed.");
+        UpdateSimple(incident, plan, 20, "Checking service", "Preserving the previous service state during the Steam request.", 1, 3, backupRoot);
+        await WindowsHealthReader.WithIRacingService(root, false, async t =>
         {
-            UpdateSimple(incident, plan, 52, "Starting Steam validation", "Starting Steam validation with iRacing's service stopped...", 2, 4, backupRoot);
-            using var steamWindowSession = await SteamClientService.StartValidationAsync("266410", token);
-            await Task.Delay(TimeSpan.FromSeconds(20), token);
-        }
-        finally
-        {
-            UpdateSimple(incident, plan, 80, "Restarting Helper Service", "Restarting iRacing's Helper Service after releasing update locks...", 3, 4, backupRoot);
-            await StartIRacingServiceAsync(root, CancellationToken.None);
-        }
-        return "iRacing file locks were released, Steam validation was started, and the Helper Service was restarted.";
+            await Task.Delay(2500, t);
+            IRacingUpdateGuard.EnsureIdle();
+            UpdateSimple(incident, plan, 52, "Opening Steam", "Requesting validation. Steam controls the download.", 2, 3, backupRoot);
+            using var session = await SteamClientService.StartValidationAsync("266410", t);
+            await Task.Delay(TimeSpan.FromSeconds(20), t);
+        }, token);
+        return "Steam verification was requested. The previous service state was preserved. Wait for Steam to finish and retry the update.";
     }
 
     private async Task<string> RepairIRacingRendererAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
@@ -983,22 +902,6 @@ public sealed class RepairService : IDisposable
         UpdateSimple(incident, plan, 74, "Disabling Logitech hardware lighting", "Setting enableLogitechLED=0 to prevent the documented Logitech shutdown conflict...", 4, 5, backupRoot);
         SetIniValue(appIni, "enableLogitechLED", "0");
         return "iRacing TrueForce and Logitech hardware-lighting integration were disabled. The original app.ini is retained in the repair backup.";
-    }
-
-    private async Task<string> RepairIRacingUserConfigAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
-    {
-        EnsureGameNotRunning(GameKind.IRacing, "iRacing Simulator");
-        UpdateSimple(incident, plan, 12, "Closing iRacing UI", "Closing the iRacing UI before resetting user configuration...", 1, 4, backupRoot);
-        await CloseProcessesAsync(new[] { "iRacingUI", "iRacingUI64" }, token);
-        var docs = GetIRacingDocumentsRoot();
-        if (!Directory.Exists(docs)) throw new DirectoryNotFoundException("Documents\\iRacing was not found.");
-        var parent = Path.GetDirectoryName(docs) ?? throw new DirectoryNotFoundException("The parent Documents folder could not be determined.");
-        var backup = Path.Combine(parent, $"iRacing.PitMedicBackup-{DateTimeOffset.Now:yyyyMMdd-HHmmss}");
-        UpdateSimple(incident, plan, 38, "Preserving iRacing user data", "Moving the current Documents\\iRacing folder aside intact so setups, paints and replays are preserved...", 2, 4, backupRoot);
-        Directory.Move(docs, backup);
-        await File.WriteAllTextAsync(Path.Combine(backupRoot, "user-config-backup-location.txt"), backup, token);
-        UpdateSimple(incident, plan, 76, "Preparing clean configuration", "The active iRacing user configuration has been moved aside. iRacing will create a clean Documents\\iRacing folder on next launch...", 3, 4, backupRoot);
-        return $"iRacing user configuration was moved to '{backup}'. iRacing will build a clean profile on next launch; the original setups, paints and replays remain intact in that backup folder.";
     }
 
     private async Task<string> RepairIRacingCompatibilityAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
@@ -1176,102 +1079,6 @@ public sealed class RepairService : IDisposable
         return "Steam validation for Assetto Corsa EVO was started successfully. Steam will reacquire files it determines are missing or damaged.";
     }
 
-    private async Task<string> RepairRaceRoomBrowserAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
-    {
-        EnsureGameNotRunning(GameKind.RaceRoom, "RaceRoom Racing Experience");
-        var browserFolders = GetRaceRoomUserRoots()
-            .Select(root => Path.Combine(root, "BrowserData"))
-            .Where(Directory.Exists)
-            .ToArray();
-        if (browserFolders.Length == 0)
-            throw new DirectoryNotFoundException("RaceRoom BrowserData was not found in the active RaceRoom user-data folders.");
-
-        UpdateSimple(incident, plan, 20, "Backing up browser data", "Preserving RaceRoom's embedded-browser data before refreshing it...", 1, 3, backupRoot);
-        for (var i = 0; i < browserFolders.Length; i++)
-        {
-            token.ThrowIfCancellationRequested();
-            await BackupPathAsync(browserFolders[i], Path.Combine(backupRoot, $"RaceRoom-Browser-{i + 1}"), Path.GetDirectoryName(browserFolders[i])!, token);
-        }
-
-        UpdateSimple(incident, plan, 62, "Refreshing RaceRoom browser data", "Clearing the active embedded-browser cache/state so RaceRoom can rebuild it cleanly...", 2, 3, backupRoot);
-        foreach (var folder in browserFolders)
-        {
-            token.ThrowIfCancellationRequested();
-            await RemoveInstalledContentAsync(folder, token);
-        }
-
-        return $"Cleared {browserFolders.Length} RaceRoom BrowserData folder(s). PitMedic preserved the previous browser data in the repair backup.";
-    }
-
-    private async Task<string> RepairRaceRoomGraphicsAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
-    {
-        EnsureGameNotRunning(GameKind.RaceRoom, "RaceRoom Racing Experience");
-        var files = GetRaceRoomUserRoots()
-            .Select(root => Path.Combine(root, "UserData", "graphics_options.xml"))
-            .Where(File.Exists)
-            .ToArray();
-        if (files.Length == 0)
-            throw new FileNotFoundException("RaceRoom graphics_options.xml was not found.");
-
-        UpdateSimple(incident, plan, 24, "Backing up graphics configuration", "Preserving RaceRoom's current graphics configuration...", 1, 3, backupRoot);
-        for (var i = 0; i < files.Length; i++)
-        {
-            token.ThrowIfCancellationRequested();
-            await BackupPathAsync(files[i], Path.Combine(backupRoot, $"RaceRoom-Graphics-{i + 1}"), Path.GetDirectoryName(files[i])!, token);
-        }
-
-        UpdateSimple(incident, plan, 64, "Resetting graphics configuration", "Removing graphics_options.xml so RaceRoom can regenerate clean display and resolution settings...", 2, 3, backupRoot);
-        foreach (var file in files)
-        {
-            token.ThrowIfCancellationRequested();
-            await DeleteFileWithRetryAsync(file, token);
-        }
-        return $"Reset {files.Length} RaceRoom graphics configuration file(s). The previous settings are preserved in the PitMedic repair backup.";
-    }
-
-    private async Task<string> RepairRaceRoomShaderAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
-    {
-        EnsureGameNotRunning(GameKind.RaceRoom, "RaceRoom Racing Experience");
-        var files = GetRaceRoomUserRoots()
-            .Select(root => Path.Combine(root, "UserData", "ShaderCache.bin"))
-            .Where(File.Exists)
-            .ToArray();
-        if (files.Length == 0)
-            throw new FileNotFoundException("RaceRoom ShaderCache.bin was not found.");
-
-        UpdateSimple(incident, plan, 24, "Backing up shader cache", "Preserving RaceRoom's current shader cache before rebuilding it...", 1, 3, backupRoot);
-        for (var i = 0; i < files.Length; i++)
-        {
-            token.ThrowIfCancellationRequested();
-            await BackupPathAsync(files[i], Path.Combine(backupRoot, $"RaceRoom-Shader-{i + 1}"), Path.GetDirectoryName(files[i])!, token);
-        }
-
-        UpdateSimple(incident, plan, 64, "Clearing shader cache", "Removing ShaderCache.bin so RaceRoom can rebuild shaders on the next launch...", 2, 3, backupRoot);
-        foreach (var file in files)
-        {
-            token.ThrowIfCancellationRequested();
-            await DeleteFileWithRetryAsync(file, token);
-        }
-        return $"Cleared {files.Length} RaceRoom shader cache file(s). The previous cache is preserved in the PitMedic repair backup.";
-    }
-
-    private async Task<string> RepairRaceRoomProfileAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
-    {
-        EnsureGameNotRunning(GameKind.RaceRoom, "RaceRoom Racing Experience");
-        var root = GetRaceRoomPrimaryUserRoot();
-        if (!Directory.Exists(root))
-            throw new DirectoryNotFoundException("RaceRoom's user profile folder was not found.");
-
-        var parent = Path.GetDirectoryName(root) ?? throw new DirectoryNotFoundException("The parent SimBin folder could not be determined.");
-        var destination = NextAvailableSiblingBackupPath(parent, "RaceRoom Racing Experience");
-        await File.WriteAllTextAsync(Path.Combine(backupRoot, "raceroom-user-config-backup-location.txt"), destination, token);
-
-        UpdateSimple(incident, plan, 32, "Preserving RaceRoom user data", "Moving the current RaceRoom profile aside intact so setups and configuration are preserved...", 1, 3, backupRoot);
-        Directory.Move(root, destination);
-        UpdateSimple(incident, plan, 78, "Preparing clean RaceRoom profile", "The active RaceRoom profile has been moved aside. RaceRoom will create clean user data on next launch...", 2, 3, backupRoot);
-        return $"RaceRoom user configuration was moved to '{destination}'. RaceRoom will build a clean profile on next launch while the original files remain intact.";
-    }
-
     private async Task<string> RepairRaceRoomSteamVerifyAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
     {
         EnsureGameNotRunning(GameKind.RaceRoom, "RaceRoom Racing Experience");
@@ -1341,39 +1148,6 @@ public sealed class RepairService : IDisposable
         UpdateSimple(incident, plan, 66, $"Resetting AMS2 {label}", "Removing the active settings so Automobilista 2 can rebuild clean defaults...", 2, 3, backupRoot);
         foreach (var file in files) await DeleteFileWithRetryAsync(file, token);
         return $"Reset {files.Length} Automobilista 2 {label} file(s). The originals are preserved in the PitMedic repair backup.";
-    }
-
-    private async Task<string> RepairAms2TuningAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
-    {
-        EnsureGameNotRunning(GameKind.Automobilista2, "Automobilista 2");
-        var folders = FindAms2ProfileDirectories("tuningsetups").Where(Directory.Exists).ToArray();
-        if (folders.Length == 0) throw new DirectoryNotFoundException("Automobilista 2 tuning setup folders were not found.");
-        var moved = new List<string>();
-        foreach (var folder in folders)
-        {
-            token.ThrowIfCancellationRequested();
-            var parent = Path.GetDirectoryName(folder)!;
-            var destination = NextAvailableSiblingBackupPath(parent, "tuningsetups");
-            Directory.Move(folder, destination);
-            moved.Add(destination);
-        }
-        await File.WriteAllLinesAsync(Path.Combine(backupRoot, "ams2-tuningsetups-backup-locations.txt"), moved, token);
-        UpdateSimple(incident, plan, 78, "AMS2 setups reset", "Old tuning setup folders are preserved and no longer active...", 2, 3, backupRoot);
-        return $"Moved {moved.Count} Automobilista 2 tuning setup folder(s) aside intact.";
-    }
-
-    private async Task<string> RepairAms2ProfileAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
-    {
-        EnsureGameNotRunning(GameKind.Automobilista2, "Automobilista 2");
-        var root = GetAms2DocumentsRoot();
-        if (!Directory.Exists(root)) throw new DirectoryNotFoundException("Automobilista 2 user-data folder was not found.");
-        var parent = Path.GetDirectoryName(root)!;
-        var destination = NextAvailableSiblingBackupPath(parent, "Automobilista 2");
-        UpdateSimple(incident, plan, 35, "Preserving AMS2 user data", "Moving the complete Automobilista 2 user-data folder aside intact...", 1, 3, backupRoot);
-        Directory.Move(root, destination);
-        await File.WriteAllTextAsync(Path.Combine(backupRoot, "ams2-profile-backup-location.txt"), destination, token);
-        UpdateSimple(incident, plan, 80, "Preparing clean AMS2 profile", "Automobilista 2 will create clean user data on next launch...", 2, 3, backupRoot);
-        return $"Automobilista 2 user data was moved to '{destination}'.";
     }
 
     private async Task<string> RequestRFactor2VerificationAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
@@ -1514,35 +1288,6 @@ public sealed class RepairService : IDisposable
         }
     }
 
-    private static IReadOnlyList<string> FindIRacingContentFolders(string incidentFolder, string contentKind, string contentRoot)
-    {
-        var results = new List<string>();
-        var logs = Path.Combine(incidentFolder, "Logs");
-        if (!Directory.Exists(logs) || !Directory.Exists(contentRoot)) return results;
-        var regex = new Regex($@"(?i)(?:^|[\\/]){Regex.Escape(contentKind)}[\\/](?<name>[A-Za-z0-9_.-]+)", RegexOptions.Compiled);
-        var rootFull = Path.GetFullPath(contentRoot).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
-        try
-        {
-            foreach (var file in Directory.EnumerateFiles(logs, "*", SearchOption.TopDirectoryOnly))
-            {
-                string text;
-                try { text = File.ReadAllText(file); } catch { continue; }
-                foreach (Match match in regex.Matches(text))
-                {
-                    var name = match.Groups["name"].Value;
-                    if (string.IsNullOrWhiteSpace(name)) continue;
-                    string candidate;
-                    try { candidate = Path.GetFullPath(Path.Combine(contentRoot, name)); } catch { continue; }
-                    if (!candidate.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase) || !Directory.Exists(candidate)) continue;
-                    if (!results.Contains(candidate, StringComparer.OrdinalIgnoreCase)) results.Add(candidate);
-                    if (results.Count >= 3) return results;
-                }
-            }
-        }
-        catch { }
-        return results;
-    }
-
     private static IReadOnlyList<string> GetAceUserDataRoots()
     {
         var roots = new List<string>();
@@ -1559,74 +1304,6 @@ public sealed class RepairService : IDisposable
     private static string GetAccDocumentsRoot() => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Assetto Corsa Competizione");
     private static string GetAccLocalConfigRoot() => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AC2", "Saved", "Config", "WindowsNoEditor");
     private static string GetAms2DocumentsRoot() => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "Automobilista 2");
-
-    private static IReadOnlyList<string> FindAms2ProfileFiles(string fileName)
-    {
-        var results = new List<string>();
-        var savegame = Path.Combine(GetAms2DocumentsRoot(), "savegame");
-        if (!Directory.Exists(savegame)) return results;
-        try
-        {
-            foreach (var profile in Directory.EnumerateDirectories(savegame))
-            {
-                var file = Path.Combine(profile, "automobilista 2", "profiles", fileName);
-                if (File.Exists(file)) results.Add(file);
-            }
-        }
-        catch { }
-        return results;
-    }
-
-    private static IReadOnlyList<string> FindAms2ProfileDirectories(string directoryName)
-    {
-        var results = new List<string>();
-        var savegame = Path.Combine(GetAms2DocumentsRoot(), "savegame");
-        if (!Directory.Exists(savegame)) return results;
-        try
-        {
-            foreach (var profile in Directory.EnumerateDirectories(savegame))
-            {
-                var dir = Path.Combine(profile, "automobilista 2", directoryName);
-                if (Directory.Exists(dir)) results.Add(dir);
-            }
-        }
-        catch { }
-        return results;
-    }
-
-    private static string GetRaceRoomPrimaryUserRoot()
-    {
-        var existing = GetRaceRoomUserRoots().FirstOrDefault(path =>
-            Path.GetFileName(path).Equals("RaceRoom Racing Experience", StringComparison.OrdinalIgnoreCase)
-            && Directory.Exists(path));
-        return existing ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "My Games", "SimBin", "RaceRoom Racing Experience");
-    }
-
-    private static IReadOnlyList<string> GetRaceRoomUserRoots()
-    {
-        var roots = new List<string>();
-        var documentsCandidates = new List<string>();
-        AddUniquePath(documentsCandidates, Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments));
-        var profile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-        if (!string.IsNullOrWhiteSpace(profile)) AddUniquePath(documentsCandidates, Path.Combine(profile, "Documents"));
-
-        foreach (var documents in documentsCandidates)
-        {
-            foreach (var name in new[] { "RaceRoom Racing Experience", "RaceRoom Racing Experience Install 2", "RaceRoom Racing Experience Install 3" })
-                AddUniquePath(roots, Path.Combine(documents, "My Games", "SimBin", name));
-        }
-        return roots;
-    }
-
-    private static IEnumerable<string> FindTopLevelFileIgnoreCase(string root, string fileName)
-    {
-        if (!Directory.Exists(root)) yield break;
-        IEnumerable<string> files;
-        try { files = Directory.EnumerateFiles(root, "*", SearchOption.TopDirectoryOnly); }
-        catch { yield break; }
-        foreach (var file in files)
-            if (Path.GetFileName(file).Equals(fileName, StringComparison.OrdinalIgnoreCase)) yield return file;
-    }
 
     private static string NextAvailableSiblingBackupPath(string parent, string baseName)
     {
@@ -1665,47 +1342,6 @@ public sealed class RepairService : IDisposable
             lines.Add(prefix + value);
         }
         File.WriteAllLines(file, lines);
-    }
-
-    private static async Task RestartIRacingServiceAsync(string root, CancellationToken token)
-    {
-        await StopIRacingServiceAsync(root, token);
-        await Task.Delay(900, token);
-        await StartIRacingServiceAsync(root, token);
-    }
-
-    private static async Task StopIRacingServiceAsync(string root, CancellationToken token)
-    {
-        var file = FindFileIgnoreCase(root, "Stop_iRacingService.bat");
-        if (file is null) return;
-        await RunProcessAsync("cmd.exe", $"/c \"\"{file}\"\"", root, token, 30);
-    }
-
-    private static async Task StartIRacingServiceAsync(string root, CancellationToken token)
-    {
-        var file = FindFileIgnoreCase(root, "Start_iRacingService.bat") ?? FindFileIgnoreCase(root, "START_iRacingservice.bat");
-        if (file is null) throw new FileNotFoundException("iRacing Start_iRacingService.bat was not found.");
-        var code = await RunProcessAsync("cmd.exe", $"/c \"\"{file}\"\"", root, token, 30);
-        if (code != 0) throw new InvalidOperationException($"iRacing service start helper returned exit code {code}.");
-    }
-
-    private static async Task<bool> WaitForIRacingServiceAsync(TimeSpan timeout, CancellationToken token)
-    {
-        var deadline = DateTimeOffset.Now + timeout;
-        while (DateTimeOffset.Now < deadline)
-        {
-            token.ThrowIfCancellationRequested();
-            foreach (var name in new[] { "iRacingService64", "iRacingService" })
-            {
-                Process[] processes;
-                try { processes = Process.GetProcessesByName(name); } catch { continue; }
-                var found = processes.Length > 0;
-                foreach (var p in processes) p.Dispose();
-                if (found) return true;
-            }
-            await Task.Delay(500, token);
-        }
-        return false;
     }
 
     private static async Task LaunchIRacingUpdaterAsync(string root, string arguments, CancellationToken token)

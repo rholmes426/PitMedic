@@ -13,7 +13,7 @@ internal static class WindowsRepairPolicyTests
                 Classification = new CrashClassification(ScopedConfigurationRepair.RequestCategory, 100,
                     "Windows troubleshooting", new[] { ScopedConfigurationRepair.RequestPrefix + plan.Id })
             };
-            if (!plan.RequiresApproval || !ElevatedRepairPolicy.RequiresElevation(plan.Id)
+            if (!plan.RequiresApproval || ElevatedRepairPolicy.RequiresElevation(plan.Id) != (plan.Id is not (GHubSettings.Id or GHubSettings.RestoreId))
                 || plan.References.Count == 0 || RepairPlanner.TryCreateFromIncident(request)?.Id != plan.Id)
                 throw new InvalidOperationException("Windows actions must reconstruct from a valid approved request and use supported references and elevation.");
             if (RepairPlanner.TryCreateFromIncident(request with { Game = "rFactor 2" }) is not null

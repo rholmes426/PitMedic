@@ -9,11 +9,34 @@ internal static class IRacingSingleContentPolicy
     public const string TrackId = "iracing-single-track-reacquire";
     public const string RestoreId = "iracing-restore-single-content";
     private const string Archive = "PitMedic Content Backups";
-    private static readonly Regex Error = new(@"\bloading\s+error\s*[:#-]?\s*(?<code>\d+)\b", RegexOptions.IgnoreCase);
+    private static readonly Regex Error = new(@"\bloading\s+error\s*[:#-]?\s*(?:(?<code>[0-9]+)\b(?!\.\d)|\(\s*(?<code>[0-9]+)\s*\)(?!\w))", RegexOptions.IgnoreCase);
+    private static readonly Regex Rejected = new(@"\b(?:no|without|not|ignore[ds]?|resolved|fixed|previous|old|historical)\b.{0,30}\bloading\s+error|\bloading\s+error\b.*\b(?:resolved|cleared|fixed|ignored|did not occur|false)\b|[\\/]\s*loading\s+error\b", RegexOptions.IgnoreCase);
+
+    // Null means unrelated evidence. Empty means ambiguous, unsupported or negated.
+    internal static string? Code(IEnumerable<string> evidence)
+    {
+        string? code = null;
+        foreach (var raw in evidence)
+        {
+            var line = RepairEvidencePolicy.OriginalMessage(raw);
+            if (!Regex.IsMatch(line, @"\bloading\s+error\b", RegexOptions.IgnoreCase)) continue;
+            if (line.Length > 512 || Rejected.IsMatch(line) || Regex.IsMatch(line,
+                @"\bloading\s+error\s*[:#-]?\s*\(?\d+\)?(?:[\\/]|[.][A-Za-z]|\s*(?:and|or|,|/)\s*\d+\b)", RegexOptions.IgnoreCase)) return "";
+            var matches = Error.Matches(line);
+            if (matches.Count != Regex.Matches(line, @"\bloading\s+error\b", RegexOptions.IgnoreCase).Count) return "";
+            foreach (Match m in matches)
+            {
+                var next = m.Groups["code"].Value;
+                if (code is not null && next != code) return "";
+                code = next;
+            }
+        }
+        return code;
+    }
+
     private static readonly Regex Folder = new(@"(?<![\w.-])(?<kind>cars|tracks)[\\/](?<name>[a-z0-9][a-z0-9_-]*)(?=[\\/\s'""\]\)]|$)", RegexOptions.IgnoreCase);
 
-    public static bool IsStagedError(string line) => Error.Matches(RepairEvidencePolicy.OriginalMessage(line))
-        .Any(m => m.Groups["code"].Value is "22" or "61" or "72");
+    public static bool IsStagedError(string line) => Code([line]) is "22" or "61" or "62" or "72";
 
     // Keep a generic header from hiding a later line that identifies the item.
     // Repeated timestamps and other text should not generate fresh alerts.
@@ -27,15 +50,17 @@ internal static class IRacingSingleContentPolicy
 
     public static RepairPlan? Create(IEnumerable<string> evidence, bool verifiedDirect)
     {
-        if (!verifiedDirect) return null;
+        var lines = evidence.Select(RepairEvidencePolicy.OriginalMessage).ToArray();
+        if (!verifiedDirect || Code(lines) is not ("22" or "61" or "62" or "72")) return null;
         var targets = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var codes = new HashSet<string>();
-        foreach (var line in evidence.Select(RepairEvidencePolicy.OriginalMessage))
+        foreach (var line in lines)
         {
             var errors = Error.Matches(line);
             foreach (Match match in errors) codes.Add(match.Groups["code"].Value);
             if (errors.Count == 0) continue;
-            if (line.Contains("..", StringComparison.Ordinal)) return null;
+            if (line.Length > 512 || line.Contains("..", StringComparison.Ordinal) || line.Contains('…')
+                || Regex.IsMatch(line, @"\b(?:successfully|succeeded|loaded successfully)\b", RegexOptions.IgnoreCase)) return null;
             var kind = errors[0].Groups["code"].Value == "22" ? "cars" : "tracks";
             foreach (Match match in Folder.Matches(line))
             {
@@ -43,13 +68,13 @@ internal static class IRacingSingleContentPolicy
                 targets.Add(kind + "/" + match.Groups["name"].Value);
             }
         }
-        if (codes.Count != 1 || codes.Single() is not ("22" or "61" or "72") || targets.Count != 1) return null;
+        if (codes.Count != 1 || codes.Single() is not ("22" or "61" or "62" or "72") || targets.Count != 1) return null;
         var target = targets.Single();
         return new RepairPlan
         {
             Id = target.StartsWith("cars/") ? CarId : TrackId, Game = "iRacing",
             Title = "Reacquire " + target, EstimatedMinutes = 10, RequiresApproval = true, Safety = RepairSafety.Significant,
-            Summary = $"Preserve {target} and start the direct iRacing updater. Other cars, tracks and shared indexes stay in place. Wait for downloads and retry the same session. Restore is available in Repair Tools.",
+            Summary = (codes.Single() == "62" ? "Only continue if signing in again and restarting did not fix Error 62. " : "") + $"Preserve {target} and start the direct iRacing updater. Other cars, tracks and shared indexes stay in place. Wait for downloads and retry the same session. Restore is available in Repair Tools.",
             Steps = new[] { "Confirm iRacing and updates are closed", "Preserve " + target, "Start the updater and retest" },
             AffectedContentRelativePaths = new[] { target },
             References = RepairKnowledgeBase.ReferencesForPlan(target.StartsWith("cars/") ? CarId : TrackId)
@@ -79,7 +104,7 @@ internal static class IRacingSingleContentPolicy
         var backup = ScopedConfigurationRepair.CheckPath(archive, Path.Combine(stamp, relative));
         Directory.CreateDirectory(Path.GetDirectoryName(backup)!);
         Directory.Move(target, backup);
-        try { startUpdater(); }
+        try { token.ThrowIfCancellationRequested(); startUpdater(); }
         catch
         {
             if (!Directory.Exists(target) && !File.Exists(target)) Directory.Move(backup, target);

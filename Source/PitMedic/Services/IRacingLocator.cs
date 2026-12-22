@@ -31,7 +31,9 @@ public static class IRacingLocator
 
     // Elevated content operations use the machine-installed service as the
     // authority for the root. Per-user registry hints cannot establish it.
-    public static string? VerifiedDirectRoot()
+    public static string? VerifiedDirectRoot() => VerifiedServiceRoot(false);
+    public static string? VerifiedSteamRoot() => VerifiedServiceRoot(true);
+    public static string? VerifiedServiceRoot(bool? steam = null)
     {
         if (!OperatingSystem.IsWindows()) return null;
         try
@@ -43,8 +45,18 @@ public static class IRacingLocator
                 @"^\s*""?(?<exe>[a-z]:\\[^""]+?\\iRacingService64\.exe)(?:""|\s|$)", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
             if (!match.Success) return null;
             var root = Path.GetDirectoryName(Path.GetFullPath(match.Groups["exe"].Value))!;
-            if (root.Split(Path.DirectorySeparatorChar).Contains("steamapps", StringComparer.OrdinalIgnoreCase) || IsSteamInstall(root))
-                return null;
+            var installedBySteam = IsSteamInstall(root);
+            if (steam.HasValue && installedBySteam != steam.Value) return null;
+            if (installedBySteam)
+            {
+                if (!Path.GetFileName(root).Equals("iRacing", StringComparison.OrdinalIgnoreCase)
+                    || !root.Equals(FindRoot(), StringComparison.OrdinalIgnoreCase)
+                    || !Path.GetFileName(Path.GetDirectoryName(root))!.Equals("common", StringComparison.OrdinalIgnoreCase)
+                    || !File.Exists(ScopedConfigurationRepair.CheckPath(root, "iRacingService64.exe"))
+                    || !File.Exists(ScopedConfigurationRepair.CheckPath(Directory.GetParent(root)!.Parent!.FullName, "appmanifest_266410.acf"))) return null;
+                return root;
+            }
+            if (root.Split(Path.DirectorySeparatorChar).Contains("steamapps", StringComparer.OrdinalIgnoreCase)) return null;
             // Start the existing vendor updater only in a machine-managed Program Files installation.
             var managed = new[] { Environment.SpecialFolder.ProgramFiles, Environment.SpecialFolder.ProgramFilesX86 }
                 .Select(Environment.GetFolderPath).Where(p => !string.IsNullOrEmpty(p))

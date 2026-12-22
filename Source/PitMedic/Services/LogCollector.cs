@@ -211,7 +211,12 @@ public sealed class LogCollector
             cleanHints.Distinct().Take(6).ToArray(),
             affectedContent.Distinct(StringComparer.OrdinalIgnoreCase).Take(8).ToArray(),
             repairSignatures.Take(12).ToArray());
-        return ExitLogEvidencePolicy.Normalize(game.Kind, collected);
+        return ExitLogEvidencePolicy.Normalize(game.Kind, collected) with
+        {
+            // Context for an independently confirmed failure, never evidence of a crash by itself.
+            ConfigurationHints = game.Kind == GameKind.Automobilista2
+                ? hints.Where(l => ProfileRecovery.ProfileLine(l) && ProfileRecovery.Failure(l)).Distinct().Take(8).ToArray() : []
+        };
     }
 
     internal static void DetectRepairSignatures(GameDefinition game, string text, ISet<string> signatures, ICollection<string> hints, bool currentSessionFile = true)
@@ -225,7 +230,8 @@ public sealed class LogCollector
                 if (!currentSessionFile || line.Length > 512) continue;
                 if (hints.Count < 8) hints.Add(line);
             }
-            if (game.Kind == GameKind.Automobilista2 && ChampionshipSavePolicy.IsFailure(line))
+            if (game.Kind == GameKind.Automobilista2 && (ChampionshipSavePolicy.IsFailure(line) || ProfileRecovery.ProfileLine(line))
+                || game.Kind == GameKind.LeMansUltimate && ProfileRecovery.Dx11Failure(line))
             {
                 if (!currentSessionFile || line.Length > 512) continue;
                 if (hints.Count < 8) hints.Add(line);
@@ -256,7 +262,7 @@ public sealed class LogCollector
         {
             if (lower.Contains("error decompressing file") || lower.Contains("cube error loading scene file")) signatures.Add("lmu-content-corruption");
             if ((lower.Contains("shader") || lower.Contains("dynamic.cache")) && IsFailureText(lower)) signatures.Add("lmu-shader-cache");
-            if ((lower.Contains("config_dx11") || lower.Contains("config_dx11.ini") || lower.Contains("dx11_config")) && IsFailureText(lower)) signatures.Add("lmu-startup-config");
+            if (ProfileRecovery.Dx11Failure(lower)) signatures.Add("lmu-startup-config");
             if (lower.Contains("custompluginvariables") || (lower.Contains("plugin") && (lower.Contains("crash") || lower.Contains("exception") || lower.Contains("failed")))) signatures.Add("lmu-plugin-conflict");
             if (lower.Contains("failed to allocate a section of memory") || lower.Contains("out of memory")) signatures.Add("lmu-memory-allocation");
             if (lower.Contains("easy anti-cheat") || lower.Contains("easyanticheat") || lower.Contains("eac"))
@@ -312,8 +318,8 @@ public sealed class LogCollector
             if (lower.Contains("ffb_custom_settings") && IsFailureText(lower)) signatures.Add("ams2-ffb-custom");
             if ((lower.Contains("tuningsetups") || lower.Contains("tuning setup")) && IsFailureText(lower)) signatures.Add("ams2-tuning-setups");
             if (ChampionshipSavePolicy.IsFailure(lower)) signatures.Add("ams2-championship-state");
-            if (lower.Contains("default.sav") && lower.Contains("profile") && IsFailureText(lower)) signatures.Add("ams2-default-profile");
-            if ((lower.Contains("file") || lower.Contains("package")) && (lower.Contains("missing") || lower.Contains("corrupt") || lower.Contains("failed to load"))) signatures.Add("ams2-steam-content");
+            if (lower.Contains("default.sav") && ProfileRecovery.Failure(lower)) signatures.Add("ams2-default-profile");
+            if (!ProfileRecovery.ProfileLine(lower) && (lower.Contains("file") || lower.Contains("package")) && (lower.Contains("missing") || lower.Contains("corrupt") || lower.Contains("failed to load"))) signatures.Add("ams2-steam-content");
             if (lower.Contains("profile") && (lower.Contains("corrupt") || lower.Contains("invalid") || lower.Contains("parse"))) signatures.Add("ams2-user-profile");
         }
     }

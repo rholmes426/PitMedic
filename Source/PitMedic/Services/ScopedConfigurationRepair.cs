@@ -80,7 +80,7 @@ public static class ScopedConfigurationRepair
             "Wheel, pedals or buttons stopped working",
             "Preserve LMU's four controller files and let the game rebuild them. Try reconnecting and rebinding first. You may need to remap controls and recalibrate.",
             new[] { "direct input.json", "current controls.json", "keyboard.json", "gamepad.json" })
-    };
+    }.Concat(ScoutSettings.Options()).ToArray();
 
     public static string BaseId(string id) => id.EndsWith("-restore", StringComparison.Ordinal)
         ? id[..^"-restore".Length] : id;
@@ -130,6 +130,8 @@ public static class ScopedConfigurationRepair
         CheckPath(backupRoot, ManifestName);
         token.ThrowIfCancellationRequested();
 
+        if (option.Id == ScoutSettings.Dx11 && File.Exists(CheckPath(root, "dx11_config.ini")))
+            throw new IOException("Two possible LMU configuration names. Verify the active path before continuing.");
         if (IsRestore(id)) return Restore(option, root, backupRoot, backupsParent, token);
 
         if (option.Id == ChampionshipSavePolicy.RepairId)
@@ -139,6 +141,26 @@ public static class ScopedConfigurationRepair
             option = option with { Files = new[] { name } };
         }
         var originals = ReadFiles(option, root);
+        if (option.Id == ScoutSettings.Boot && originals.Count == 0)
+        {
+            var path = CheckPath(root, "core.ini");
+            var created = ScoutSettings.Edit([]);
+            var journal = Preserve(option, root, backupRoot, originals, false);
+            token.ThrowIfCancellationRequested();
+            var temporary = path + ".pitmedic-" + Guid.NewGuid().ToString("N");
+            try
+            {
+                using (var file = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                { file.Write(created); file.Flush(true); }
+                RequireBytes(temporary, created);
+                token.ThrowIfCancellationRequested();
+                File.Move(temporary, path);
+            }
+            finally { if (File.Exists(temporary)) File.Delete(temporary); }
+            RequireBytes(path, created);
+            WriteManifest(backupRoot, journal with { Completed = true });
+            return "Created the installation core.ini. Reboot manually and retest IPv6.";
+        }
         if (originals.Count == 0) throw new FileNotFoundException(option.IsCache
             ? "No supported cached files were found. Nothing was changed."
             : "None of the expected configuration files exists. Nothing was changed.");
@@ -146,6 +168,9 @@ public static class ScopedConfigurationRepair
         foreach (var (name, bytes) in originals)
             replacements[name] = option.Id switch
             {
+                ScoutSettings.Overlay => ScoutSettings.Borderless(bytes),
+                ScoutSettings.Boot => ScoutSettings.Edit(bytes),
+                _ when option.Id.StartsWith(ScoutSettings.Farm + "-", StringComparison.Ordinal) => ScoutSettings.Edit(bytes, option.Id[(ScoutSettings.Farm.Length+1)..]),
                 "iracing-socket-connection" => EnableSocketConnection(bytes),
                 "iracing-simhub-data-config" => SetExistingBoolean(bytes, "Misc", "irsdkEnableMem", "1"),
                 "iracing-ui-safe" => SetExistingBoolean(bytes, "Graphics DX11", "UISafe", "0"),
@@ -243,7 +268,7 @@ public static class ScopedConfigurationRepair
         return bytes[..preambleLength].Concat(encoding.GetBytes(text)).ToArray();
     }
 
-    private static (Encoding Encoding, int PreambleLength) EncodingFor(byte[] bytes)
+    internal static (Encoding Encoding, int PreambleLength) EncodingFor(byte[] bytes)
     {
         if (bytes.AsSpan().StartsWith(new byte[] { 0xFF, 0xFE })) return (new UnicodeEncoding(false, false, true), 2);
         if (bytes.AsSpan().StartsWith(new byte[] { 0xFE, 0xFF })) return (new UnicodeEncoding(true, false, true), 2);
@@ -382,6 +407,18 @@ public static class ScopedConfigurationRepair
             selected = manifest; selectedFolder = folder; break;
         }
         if (selected is null || selectedFolder is null) throw new FileNotFoundException("No completed backup for this repair and configuration folder was found.");
+        if (option.Id == ScoutSettings.Boot && selected.Files.Length == 0)
+        {
+            var path = CheckPath(root, "core.ini");
+            var created = ScoutSettings.Edit([]);
+            RequireBytes(path, created);
+            var journal = Preserve(option, root, backupRoot, new() { ["core.ini"] = created }, true);
+            token.ThrowIfCancellationRequested();
+            RequireBytes(path, created);
+            File.Delete(path);
+            WriteManifest(backupRoot, journal with { Completed = true });
+            return "Removed the unchanged installation core.ini created by PitMedic. Reboot manually and retest.";
+        }
         if (selected.Files.Length == 0 || selected.Files.Length > (option.IsCache ? MaxCacheFiles : option.Files.Length)
             || selected.Files.Select(x => x.Name).Distinct(StringComparer.OrdinalIgnoreCase).Count() != selected.Files.Length)
             throw new InvalidDataException("The repair backup manifest is invalid.");

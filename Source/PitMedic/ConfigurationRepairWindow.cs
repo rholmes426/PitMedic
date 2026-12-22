@@ -80,6 +80,9 @@ public sealed class ConfigurationRepairWindow : Window
             : GameDefinition.Supported.Any(x => _monitoring.IsGameRunning(x.Kind)) || IRacingUpdateGuard.IsBusy();
         if (busy)
         { MessageBox.Show(this, "Close the simulator and let any update finish, then try again.", "PitMedic"); return; }
+        if (!restore && (option.Id is ScoutSettings.Overlay or ScoutSettings.Boot || option.Id.StartsWith(ScoutSettings.Farm + "-", StringComparison.Ordinal))
+            && MessageBox.Show(this, option.Description + "\n\nHave you verified these conditions?", "Confirm troubleshooting checks",
+                MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
         try
         {
             var summary = _game is GameKind selectedGame

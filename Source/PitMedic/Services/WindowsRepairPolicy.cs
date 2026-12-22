@@ -21,6 +21,12 @@ public static class WindowsRepairPolicy
             "Clear the local DNS resolver cache", "Record the Windows response", "Retry the original service or website"),
         Plan(AudioServiceId, "Start stopped Windows audio services", "Check Windows Audio and Windows Audio Endpoint Builder and start either service if it is stopped and enabled. Running services, volume, device routing and startup settings are preserved.", 1,
             "Check both audio services", "Start only stopped, enabled services", "Verify running state and retest sound"),
+        Plan(GHubSettings.Id, "G HUB forgets settings after sleep or restart",
+            "Close G HUB and its agent first. This makes intentionally locked settings writable. Only the read-only flag on settings.db and settings.backup can change. No lost settings are recovered.", 1,
+            "Confirm the app and agent are closed", "Record file identities and original flags", "Clear read-only and verify contents"),
+        Plan(GHubSettings.RestoreId, "Restore G HUB read-only flags",
+            "Close G HUB first. Reapply the saved read-only flags to the same files. This can prevent future settings changes.", 1,
+            "Verify the saved file identities", "Restore only the read-only bit", "Verify the files"),
         Plan(ClockSyncId, "Synchronize Windows clock", "Request a time resynchronization using the configured Windows time source. Use this if the computer clock is incorrect. Time zone and time-server configuration are preserved.", 1,
             "Request synchronization", "Query Windows time-service status", "Review the clock and retest")
     };

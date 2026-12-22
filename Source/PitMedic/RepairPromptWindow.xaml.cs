@@ -57,7 +57,10 @@ public partial class RepairPromptWindow : Window
     private void RepairNow_Click(object sender, RoutedEventArgs e)
     {
         if (_plan is null) return;
-        if (_monitoring.BeginRepair(_summary.Folder))
+        if (_plan.Id.StartsWith("iracing-reset-user-config@", StringComparison.Ordinal) && !_plan.Id.EndsWith("-restore", StringComparison.Ordinal)
+            && MessageBox.Show(this, "Has Loading Error 3 persisted after verifying files, completing updates, checking security software and restarting the service? Continue only to move the whole iRacing profile aside.",
+                "Confirm last-resort profile reset", MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No) != MessageBoxResult.Yes) return;
+        if (_monitoring.BeginRepair(_summary.Folder, approvedId: _plan.Id))
         {
             DialogResult = true;
             Close();

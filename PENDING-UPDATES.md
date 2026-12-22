@@ -1,8 +1,17 @@
 # PitMedic pending updates
 
+## December 22, 2026 · release candidate work
+
+Both reviews below have been processed. The signed download remains 1.1.0.1. Guide warnings and vendor checks apply now. Four new Repair Tools guides and revised repair descriptions are gated to 1.1.0.2 or later.
+
+- Eight corrections have regression coverage. AMS2 setup isolation stays off pending a verified 1.7 layout. Error 71 remains diagnostic pending independent session-car evidence. Permission failures no longer stop a service. Profile moves use a fixed sibling backup and preserve replacements during Restore.
+- Four optional actions require approval. Test G HUB persistence after sleep, the selected iRacing farm against a control, the IPv6 switch after a manual reboot and Racelab on a single monitor. Confirm the flags on a current client. Simulators, peripherals and live service outcomes still require field checks.
+- Six guidance updates are included. The RaceRoom refresh-rate edit and LMU OpenXR mask change remain validation-only. Reproduce each on current hardware before adding a repair or advertising one.
+- Dependency maintenance was merged separately in #275. No signing or release version change is included here.
+
 ## Manual Scout review, December 21, 2026
 
-[Evidence, selection tests and acceptance criteria](Research/KnowledgeScoutReview-2026-12-21.md). All app and Diagnostic Library work below is **proposed**. Start with the iRacing content and service fixes alongside the December 18 AMS2 profile safeguard. No change to signed 1.1.0.1.
+[Evidence, selection tests and acceptance criteria](Research/KnowledgeScoutReview-2026-12-21.md). See December 22 for implementation status and field checks.
 
 | Priority | Item | Scope | Diagnostic Library |
 | --- | --- | --- | --- |
@@ -16,7 +25,7 @@
 
 ## Manual Scout review, December 18, 2026
 
-[Evidence, code paths, rollback and acceptance tests](Research/KnowledgeScoutReview-2026-12-18.md). All items and guide changes below are **proposed**. Start with single-profile AMS2 recovery and G HUB settings persistence. The signed version remains 1.1.0.1.
+[Evidence, code paths, rollback and acceptance tests](Research/KnowledgeScoutReview-2026-12-18.md). See December 22 for implementation status and field checks.
 
 | Priority | Item | Scope | Diagnostic Library |
 | --- | --- | --- | --- |

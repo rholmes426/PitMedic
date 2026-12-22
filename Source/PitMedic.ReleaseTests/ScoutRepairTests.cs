@@ -103,7 +103,7 @@ internal static class ScoutRepairTests
         Check(SimulatorLiveLogMonitor.MatchLine(GameKind.RaceRoom,"HTTP 503 Service Unavailable")?.Id=="raceroom-service-unavailable","Service unavailable remains detectable.");
         Check(SimulatorLiveLogMonitor.MatchLine(GameKind.RaceRoom,"BrowserData cache corrupt; failed to open")?.Id=="raceroom-browser-cache","A specific local cache failure remains repairable.");
         var local=new CrashClassification("RaceRoom browser failure",88,"Local cache error",["HTTP 503 Service Unavailable", "BrowserData cache corrupt; failed to open"]);
-        Check(RepairPlanner.TryCreateFromIncident(new IncidentRecord{Game=room.DisplayName,Classification=local})?.Id=="raceroom-browser-reset","Independent local evidence can justify a cache repair despite a separate service failure.");
+        Check(RepairPlanner.TryCreateFromIncident(new IncidentRecord{Game=room.DisplayName,Classification=local})?.Id == ProfileRecovery.RaceRoom("raceroom-browser-reset")?.Id,"A separate service failure must not change the local profile selection.");
         Check(RepairPlanner.TryCreateFromIncident(new IncidentRecord{Game=room.DisplayName,Classification=local with {Evidence=["CEF HTTP 503 Service Unavailable"]},RecommendedRepair=new RepairPlan{Id="raceroom-browser-reset"}}) is null,"Legacy HTTP 503 cache plans must be reassessed.");
         var signatures=new HashSet<string>(); var hints=new List<string>();
         LogCollector.DetectRepairSignatures(room,"CEF HTTP 503 Service Unavailable\nBrowserData cache corrupt; failed to open",signatures,hints);

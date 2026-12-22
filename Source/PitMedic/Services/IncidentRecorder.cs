@@ -79,6 +79,8 @@ public sealed class IncidentRecorder
             return null;
         }
 
+        if (collected.ConfigurationHints.Count > 0 && classification.Category != "Unconfirmed simulator exit")
+            classification = classification with { Evidence = classification.Evidence.Concat(collected.ConfigurationHints).Distinct().ToArray() };
         var repairPlan = RepairPlanner.Create(game, classification, collected, liveFaults);
         var record = new IncidentRecord
         {

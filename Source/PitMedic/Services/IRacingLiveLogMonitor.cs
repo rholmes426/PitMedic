@@ -14,8 +14,6 @@ public sealed class IRacingLiveLogMonitor : ILiveLogMonitor
     internal const string SpotterErrorSignature = "loading-error-63";
     internal const string SpotterErrorCategory = "iRacing spotter sound load failure";
     private const string SpotterErrorMessage = "Loading Error 63 while loading a spotter sound.";
-    private static readonly Regex LoadingError63 = new(@"\bloading\s+error\s*[:#-]?\s*(?:63\b|\(\s*63\s*\))",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
     private readonly record struct LogPosition(long Offset, DateTime Created, string PartialLine);
     private readonly Dictionary<string, LogPosition> _positions = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, DateTimeOffset> _seenSignatures = new(StringComparer.OrdinalIgnoreCase);
@@ -127,7 +125,7 @@ public sealed class IRacingLiveLogMonitor : ILiveLogMonitor
     internal bool SawRecentSpotterError =>
         _seenSignatures.TryGetValue(SpotterErrorSignature, out var seen) && _now() - seen < TimeSpan.FromSeconds(75);
 
-    internal static bool IsLoadingError63(string text) => LoadingError63.IsMatch(text);
+    internal static bool IsLoadingError63(string text) => IRacingSingleContentPolicy.Code([text]) == "63";
 
     internal static bool IsContentVersionFault(string id) =>
         id is "track-file-version" or "car-file-version" or "unknown-file-version";
@@ -139,7 +137,9 @@ public sealed class IRacingLiveLogMonitor : ILiveLogMonitor
         if (line.Length == 0 || IRacingDiagnosticPolicy.IsInstallationProbe(line)) return false;
         var lower = line.ToLowerInvariant();
 
-        if (IsLoadingError63(line))
+        var code = IRacingSingleContentPolicy.Code([line]);
+        if (code == "") return false;
+        if (code == "63")
             return Match(SpotterErrorSignature, SpotterErrorCategory, SpotterErrorMessage, out id, out category, out message);
         if (lower.Contains("could not find sim"))
             return Match("could-not-find-sim", "Could not find simulator", line, out id, out category, out message);
@@ -196,16 +196,13 @@ public sealed class IRacingLiveLogMonitor : ILiveLogMonitor
             return Match("single-content-error", "iRacing car or track loading failure",
                 IRacingSingleContentPolicy.BoundedEvidence(line),
                 out id, out category, out message);
-        if (lower.Contains("loading error 3"))
+        if (code == "3")
             return Match("loading-error-3", "iRacing user configuration/content failure", line, out id, out category, out message);
 
-        if (System.Text.RegularExpressions.Regex.IsMatch(lower, @"\bloading error 62\b"))
-            return Match("track-loading-error", "iRacing track content failure", line, out id, out category, out message);
-
-        if (System.Text.RegularExpressions.Regex.IsMatch(lower, @"\bloading error 71\b"))
+        if (code == "71")
             return Match("car-loading-error", "iRacing car content failure", line, out id, out category, out message);
 
-        if (lower.Contains("loading error 49"))
+        if (code == "49")
             return Match("loading-error-49", "iRacing Steam track content failure", line, out id, out category, out message);
 
         if (ContainsAny(lower, "sim is already launched", "iracing is already running", "sim is already running",
