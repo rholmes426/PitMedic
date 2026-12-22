@@ -12,7 +12,7 @@
       "product": "iRacing",
       "issue": "SimHub receives no iRacing shared-memory data",
       "detection": "The user selects the missing SimHub data symptom after checking SimHub configuration. An unrelated crash does not select this action.",
-      "repair": "With approval and iRacing, UI and updates closed, change only the existing irsdkEnableMem value from 0 to 1 under [Misc] in app.ini. Preserve encoding, comments, logging rate and UTF-8 preferences. Verify the setting and provide Restore. Retest a practice session with SimHub; file readback alone does not establish live telemetry. If telemetry works but the wrong LED profile loads on startup, check SimHub 9.13.10 and its 9.13.11 hotfix before changing the iRacing feed.",
+      "repair": "If SimHub fails at startup or uses excessive CPU, check 9.13.13 first. It addresses an issue with Newtonsoft.Json 13.0.1 and lowers iRacing data-read CPU use. Retest the same workload before touching the feed. With approval and iRacing, UI and updates closed, change only the existing irsdkEnableMem value from 0 to 1 under [Misc] in app.ini. Preserve encoding, comments, logging rate and UTF-8 preferences. Verify the setting and provide Restore. Retest a practice session with SimHub; file readback alone does not establish live telemetry. If telemetry works but the wrong LED profile loads on startup, check SimHub 9.13.10 and its 9.13.11 hotfix before changing the iRacing feed.",
       "safety": "Ask first / one-key configuration test / retained backup and Restore",
       "signatures": [],
       "references": [
@@ -178,10 +178,17 @@
       "product": "Windows",
       "issue": "Local Windows connection drops or IP and DNS configuration problems",
       "detection": "Silently sample Windows adapter link state, address, gateway, DNS configuration and local packet counters. Distinguish repeated configuration gaps from isolated readings, and save aggregate evidence with the last simulator session.",
-      "repair": "Review the evidence in Home or Last Session. Verify the intended adapter, router or DHCP, and DNS or VPN configuration according to the specific finding. No automatic reset or active probe.",
+      "repair": "For P-HPR or P-HPR GT CPU spikes, check iRacing 2027 Season 1 Patch 1 (2026.12.16.02) and retry the same session before changing haptic ownership or network settings. A packet warning alone cannot identify the cause. Review the evidence in Home or Last Session. Verify the intended adapter, router or DHCP, and DNS or VPN configuration according to the specific finding. No automatic reset or active probe.",
       "safety": "Guidance only / local read-only Windows network evidence",
       "signatures": [],
       "references": [
+        {
+          "title": "Version and symptom checks",
+          "source": "iRacing Support",
+          "url": "https://support.iracing.com/support/solutions/articles/31000180148-2027-season-1-patch-1-release-notes-2026-12-16-02-",
+          "note": "For P-HPR or P-HPR GT CPU spikes, check iRacing 2027 Season 1 Patch 1 (2026.12.16.02) and retry the same session before changing haptic ownership or network settings. A packet warning alone cannot identify the cause.",
+          "official": true
+        },
         {
           "title": "Troubleshoot wireless connectivity",
           "source": "Microsoft Learn",
@@ -208,10 +215,17 @@
       "product": "Windows",
       "issue": "Recent Windows system events or stopped audio services",
       "detection": "Review selected provider and event IDs for filesystem corruption, storage retries, Windows hardware errors, display resets, Windows Update failure and repeated DNS timeouts. Confirm stopped automatic audio services across idle observations.",
-      "repair": "Compare detected evidence with the current symptom and use the specific next step. The existing stopped-audio recovery can be approved when applicable; background monitoring does not launch repairs.",
+      "repair": "On Windows 11 24H2, 25H2 or 26H2, check Update History for KB5127936 followed by KB5135566 or later failing with 0x800f081f. Event 20 alone is insufficient. Check for a later success and allow Windows Update to retry. If it still fails, review Microsoft’s current-version repair and restart requirements. Compare detected evidence with the current symptom and use the specific next step. The existing stopped-audio recovery can be approved when applicable; background monitoring does not launch repairs.",
       "safety": "Guidance only / Windows service state and event metadata read locally",
       "signatures": [],
       "references": [
+        {
+          "title": "Version and symptom checks",
+          "source": "Microsoft",
+          "url": "https://learn.microsoft.com/en-gb/windows/release-health/status-windows-11-25h2",
+          "note": "On Windows 11 24H2, 25H2 or 26H2, check Update History for KB5127936 followed by KB5135566 or later failing with 0x800f081f. Event 20 alone is insufficient. Check for a later success and allow Windows Update to retry. If it still fails, review Microsoft’s current-version repair and restart requirements.",
+          "official": true
+        },
         {
           "title": "Troubleshoot storage errors",
           "source": "Microsoft Learn",
@@ -457,10 +471,17 @@
       "product": "Le Mans Ultimate",
       "issue": "Wheel, pedal or button configuration no longer works",
       "detection": "The user selects the matching controls symptom in Repair Tools. A crash or missing optional file alone does not trigger this reset.",
-      "repair": "With explicit consent, preserve and remove only direct input.json, current controls.json, keyboard.json and gamepad.json beneath UserData/player. Let LMU regenerate them, retest input, and use Restore last backup if needed. When input still works but force feedback drops out, first try the in-game Reset FFB command in practice.",
+      "repair": "LMU 1.5.0.2 addresses repeated force feedback pauses during device reinitialization and specific replay and HUD crashes. Retest with unchanged bindings first. A persistent disconnect needs separate checks. With explicit consent, preserve and remove only direct input.json, current controls.json, keyboard.json and gamepad.json beneath UserData/player. Let LMU regenerate them, retest input, and use Restore last backup if needed. When input still works but force feedback drops out, first try the in-game Reset FFB command in practice.",
       "safety": "Ask first / bindings may need remapping / retained backup",
       "signatures": [],
       "references": [
+        {
+          "title": "Version and symptom checks",
+          "source": "Studio 397",
+          "url": "https://guide.lemansultimate.com/hc/en-gb/articles/18781792530447-v1-5-0-2-Update-5-Hotfix-2",
+          "note": "LMU 1.5.0.2 addresses repeated force feedback pauses during device reinitialization and specific replay and HUD crashes. Retest with unchanged bindings first. A persistent disconnect needs separate checks.",
+          "official": true
+        },
         {
           "title": "Troubleshooting force feedback",
           "source": "Le Mans Ultimate Support",
@@ -487,12 +508,19 @@
       "product": "iRacing",
       "issue": "Connection Error 10057, 10035 or 10054",
       "detection": "An exact supported socket error in current evidence, or the user selecting that symptom in Repair Tools.",
-      "repair": "With iRacing and updates closed, preserve core.ini and change only the existing connect_sockets value from 0 to 1 in [Communications]. Verify the edit, retry the same connection, and offer Restore last backup if ineffective.",
+      "repair": "For trouble confined to one region, compare IPv4 and IPv6 in Connections on the same farm several times. A socket reset cannot diagnose route quality. With iRacing and updates closed, preserve core.ini and change only the existing connect_sockets value from 0 to 1 in [Communications]. Verify the edit, retry the same connection, and offer Restore last backup if ineffective.",
       "safety": "Ask first / one-key A/B test / retained backup",
       "signatures": [
         "PitMedic diagnostic signature: socket-connection-error"
       ],
       "references": [
+        {
+          "title": "Version and symptom checks",
+          "source": "iRacing Support",
+          "url": "https://support.iracing.com/support/solutions/articles/31000151024-using-ipv6-or-a-mix-of-ipv4-and-ipv6-",
+          "note": "For trouble confined to one region, compare IPv4 and IPv6 in Connections on the same farm several times. A socket reset cannot diagnose route quality.",
+          "official": true
+        },
         {
           "title": "Error 10057, Error 10035 and Error 10054",
           "source": "iRacing Support",
@@ -605,9 +633,9 @@
       "displayKind": "Simulator repair",
       "product": "Le Mans Ultimate",
       "issue": "Startup / black-screen / early initialization failure",
-      "detection": "LMU exits during early configuration or CEF/video initialization before a session begins.",
-      "repair": "Back up and regenerate Config_DX11/dx11 configuration; if evidence points to CEF, test supported CEF mode values with rollback.",
-      "safety": "Reversible / one-click",
+      "detection": "LMU fails to read the active config_dx11.ini during graphics initialization.",
+      "repair": "Version 1.1.0.1 searches below UserData for both configuration names and can include backups. Check for archived copies before accepting a reset.",
+      "safety": "Check scope before continuing",
       "signatures": [
         "CEF",
         "Config_DX11",
@@ -844,9 +872,9 @@
       "displayKind": "Simulator repair",
       "product": "iRacing",
       "issue": "iRacing Helper Service stopped / UI cannot launch",
-      "detection": "An explicit Not In Service message or a stopped Helper Service. When process state is the only evidence, review and approve the restart first.",
-      "repair": "Restart the iRacing service using the installed service/start-stop helpers, then verify service state.",
-      "safety": "Automatic / short",
+      "detection": "The iRacing UI cannot reach the registered Helper Service after updates have finished.",
+      "repair": "Version 1.1.0.1 can request a restart. Confirm the service returns to Running before you open the UI.",
+      "safety": "Check scope before continuing",
       "signatures": [
         "Not In Service",
         "iRacing.com Helper Service",
@@ -878,9 +906,9 @@
       "displayKind": "Simulator repair",
       "product": "iRacing",
       "issue": "iRacing UI black/white screen, frozen UI, or stale Electron cache",
-      "detection": "A blank or frozen iRacing UI with matching UI evidence, or its explicit Repair Tools symptom.",
-      "repair": "In PitMedic 1.0.0.15, close the simulator, UI and updater; approve a bounded, current-user iracing-electron cache backup/reset and Helper Service restart. Restore preserves regenerated state. Open the UI again and retest the same screen.",
-      "safety": "Ask first / may sign out / bounded cache backup and Restore",
+      "detection": "The iRacing UI shows a persistent blank page or stale content after a restart.",
+      "repair": "Version 1.1.0.1 can preserve and clear the launcher cache. If you cancel during service recovery, check the service state before reopening iRacing.",
+      "safety": "Check scope before continuing",
       "signatures": [
         "white screen",
         "black screen",
@@ -1046,9 +1074,9 @@
       "displayKind": "Simulator repair",
       "product": "iRacing",
       "issue": "Steam Content File Locked during iRacing update",
-      "detection": "Steam reports Content File Locked while updating iRacing and the Helper Service is running.",
-      "repair": "Stop the iRacing Helper Service to release file handles, begin Steam validation/update work, then restart the service.",
-      "safety": "Reversible / approval required because validation may exceed two minutes",
+      "detection": "Steam reports Content File Locked during an iRacing update. Wait until the updater is idle.",
+      "repair": "Version 1.1.0.1 may stop the Helper Service and ask Steam to verify the installation. If interrupted, reopen Windows Services and confirm the Helper Service returned to its previous state.",
+      "safety": "Check scope before continuing",
       "signatures": [
         "Content File Locked",
         "Helper Service"
@@ -1069,17 +1097,13 @@
     },
     {
       "id": "iracing-missing-file-privileges",
-      "displayKind": "Simulator repair",
+      "displayKind": "Diagnostic guidance",
       "product": "iRacing",
       "issue": "Steam Missing File Privileges during an iRacing update",
-      "detection": "Steam reports Missing File Privileges for iRacing while the iRacing Helper Service may still hold installed files open.",
-      "repair": "Stop the iRacing Helper Service, wait for its file handles to close, start Steam validation/update work, and restart the service afterward.",
-      "safety": "Reversible / approval required because Steam validation may exceed two minutes",
-      "signatures": [
-        "Missing File Privileges",
-        "missing-file-privileges",
-        "Helper Service"
-      ],
+      "detection": "Steam shows Missing File Privileges while updating iRacing.",
+      "repair": "Version 1.1.0.1 can offer a service restart for this message. Check access to the installation first and contact support if the error repeats.",
+      "safety": "Check scope before continuing",
+      "signatures": [],
       "references": [
         {
           "title": "Steam accounts getting Content File Locked error",
@@ -1096,9 +1120,9 @@
           "official": false
         }
       ],
-      "kind": "simulator-repair",
-      "status": "active",
-      "lastVerified": "2026-09-03",
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-12-22",
       "reviewCadenceDays": 180
     },
     {
@@ -1106,9 +1130,9 @@
       "displayKind": "Simulator repair",
       "product": "iRacing",
       "issue": "Loading Error 49 / 61 / 62 / 72 and damaged track content",
-      "detection": "iRacing reports a numbered track loading error or a track-specific content failure during sim launch.",
-      "repair": "Steam Error 49 starts Steam verification in 1.0.0.15 and later. The 1.0.0.15 track index repair can also remove shared metadata. From 1.0.0.16 exact Error 61 or 72 on a verified direct Program Files install can isolate just the named track and start the updater. Restore is available.",
-      "safety": "Reversible; Steam validation may require approval because it can exceed two minutes",
+      "detection": "Start with the exact error number, track and installation type. Keep the message that names the track.",
+      "repair": "Version 1.1.0.1 can include shared metadata or tracks mentioned earlier in the log. If the exact track is uncertain, use the official updater to check that track first.",
+      "safety": "Check scope before continuing",
       "signatures": [
         "Loading Error 49",
         "Loading Error 61",
@@ -1157,9 +1181,9 @@
       "displayKind": "Simulator repair",
       "product": "iRacing",
       "issue": "Loading Error 22 / 71 and damaged car content",
-      "detection": "iRacing reports Loading Error 22/71 or car-data corruption while other content remains available.",
-      "repair": "In 1.0.0.15 the index repair can remove shared metadata on the first attempt. From 1.0.0.16, exact Error 22 on a verified direct Program Files install can preserve and reacquire just the car named on the failing line. Restore is available. Check Error 71 separately.",
-      "safety": "Reversible / one-click when the affected content can be identified",
+      "detection": "Check whether the failure names one car or occurs only when joining a particular field.",
+      "repair": "Version 1.1.0.1 can offer a car index reset using names from other log lines. Cancel that action if the preview goes beyond the damaged car.",
+      "safety": "Check scope before continuing",
       "signatures": [
         "Loading Error 22",
         "Loading Error 71",
@@ -1199,9 +1223,9 @@
       "displayKind": "Simulator repair",
       "product": "iRacing",
       "issue": "Loading Error 3 / damaged user configuration",
-      "detection": "iRacing reports Loading Error 3 after simpler car/track causes have not produced a more specific signature.",
-      "repair": "With approval, preserve the entire Documents\\iRacing folder and move the active profile aside so iRacing can generate a clean configuration. Setups, replays and paints remain in the backup.",
-      "safety": "Significant / reversible / ask first",
+      "detection": "Loading Error 3 can involve an incompatible car and track, incomplete content or profile settings.",
+      "repair": "Version 1.1.0.1 may offer to rename your entire iRacing folder. Confirm the exact code and back up the folder independently before you consider this last step.",
+      "safety": "Check scope before continuing",
       "signatures": [
         "Loading Error 3",
         "Documents\\iRacing",
@@ -1369,13 +1393,20 @@
       "product": "iRacing",
       "issue": "Graphics configuration / renderer settings corruption",
       "detection": "A current failing line names exactly one Monitor, OpenXR, OpenVR or Oculus renderer INI, or the user explicitly chooses that mode in Repair Tools.",
-      "repair": "In PitMedic 1.0.0.15, preserve and regenerate only the selected rendererDX11Monitor.ini, rendererDX11OpenXR.ini, rendererDX11OpenVR.ini or rendererDX11Oculus.ini. Unknown or ambiguous modes do not select a reset. Other modes, the legacy rendererDX11.ini and wildcard-matching user copies are preserved; Restore is available.",
+      "repair": "If only a Racelab overlay disappears, check that it is enabled, visible and running. On a single monitor try borderless windowed mode and relaunch before resetting the renderer. In PitMedic 1.0.0.15, preserve and regenerate only the selected rendererDX11Monitor.ini, rendererDX11OpenXR.ini, rendererDX11OpenVR.ini or rendererDX11Oculus.ini. Unknown or ambiguous modes do not select a reset. Other modes, the legacy rendererDX11.ini and wildcard-matching user copies are preserved; Restore is available.",
       "safety": "Ask first / selected mode preferences may reset / verified backup and Restore",
       "signatures": [
         "rendererDX11",
         "Graphics Config"
       ],
       "references": [
+        {
+          "title": "Version and symptom checks",
+          "source": "Racelab",
+          "url": "https://docs.racelab.app/docs/first-steps/iracing/",
+          "note": "If only a Racelab overlay disappears, check that it is enabled, visible and running. On a single monitor try borderless windowed mode and relaunch before resetting the renderer.",
+          "official": true
+        },
         {
           "title": "Graphics Config crash discussion",
           "source": "iRacing Reddit community",
@@ -1511,9 +1542,9 @@
       "displayKind": "Simulator repair",
       "product": "RaceRoom Racing Experience",
       "issue": "Browser cache / Error 503 / UI loading problem",
-      "detection": "Independent local BrowserData or CEF-cache corruption/open/read/write failure evidence. A plain HTTP 503, a CEF prefix or a routine BrowserData startup line does not establish local cache damage.",
-      "repair": "In PitMedic 1.0.0.15, HTTP 503 remains a service-unavailable finding with retry/status guidance. Preserve and reset local BrowserData only when separate local cache failure evidence qualifies the existing recovery. A local reset cannot repair an unavailable remote service.",
-      "safety": "Automatic / reversible / one-click",
+      "detection": "Identify the RaceRoom Racing Experience folder the game actually used before changing BrowserData.",
+      "repair": "Version 1.1.0.1 can clear BrowserData in multiple installations. Verify that the issue is local before considering a cache refresh.",
+      "safety": "Check scope before continuing",
       "signatures": [
         "503",
         "BrowserData",
@@ -1546,9 +1577,9 @@
       "displayKind": "Simulator repair",
       "product": "RaceRoom Racing Experience",
       "issue": "Broken graphics / resolution configuration",
-      "detection": "Current graphics/display-specific failure evidence is required. PitMedic 1.0.0.15 preserves generic application-crash findings without guessing a display-settings reset, including when old recommendations are reopened.",
-      "repair": "Back up and remove UserData\\graphics_options.xml so RaceRoom creates a fresh display configuration.",
-      "safety": "Automatic / reversible / one-click",
+      "detection": "Identify the RaceRoom Racing Experience folder the game actually used before changing UserData/graphics_options.xml.",
+      "repair": "Version 1.1.0.1 can reset graphics_options.xml in several profiles. Confirm which profile contains the affected display settings.",
+      "safety": "Check scope before continuing",
       "signatures": [
         "graphics_options.xml",
         "resolution",
@@ -1581,9 +1612,9 @@
       "displayKind": "Simulator repair",
       "product": "RaceRoom Racing Experience",
       "issue": "Shader cache corruption",
-      "detection": "RaceRoom logs point to shader compilation/cache errors or graphics behavior persists despite normal configuration.",
-      "repair": "Back up and remove UserData\\ShaderCache.bin so the simulator rebuilds shader data.",
-      "safety": "Automatic / reversible / one-click",
+      "detection": "Identify the RaceRoom Racing Experience folder the game actually used before changing UserData/ShaderCache.bin.",
+      "repair": "Version 1.1.0.1 can clear the shader cache in more than one profile, making each affected profile rebuild it on the next load.",
+      "safety": "Check scope before continuing",
       "signatures": [
         "ShaderCache.bin",
         "shader cache",
@@ -1615,9 +1646,9 @@
       "displayKind": "Simulator repair",
       "product": "RaceRoom Racing Experience",
       "issue": "Damaged RaceRoom user configuration",
-      "detection": "Repeated startup/loading failure remains after targeted cache/config repairs and evidence points to UserData configuration corruption.",
-      "repair": "Preserve the complete RaceRoom Racing Experience user folder and move the active copy aside so the game can generate a clean profile.",
-      "safety": "Significant / reversible / ask first",
+      "detection": "Identify the RaceRoom Racing Experience folder the game actually used before changing the entire RaceRoom profile.",
+      "repair": "Version 1.1.0.1 may choose the main user folder even if you play from a numbered installation. Cancel the move if the path is wrong.",
+      "safety": "Check scope before continuing",
       "signatures": [
         "UserData",
         "configuration corruption",
@@ -1943,9 +1974,9 @@
       "displayKind": "Simulator repair",
       "product": "Automobilista 2",
       "issue": "Broken OpenVR or Oculus configuration",
-      "detection": "AMS2 evidence names OpenVR, Oculus, or the related graphics/settings XML files near a VR startup failure.",
-      "repair": "Back up only the OpenVR/Oculus graphics and settings XML files, then remove the active copies so VR configuration can be regenerated.",
-      "safety": "Significant / reversible / ask first",
+      "detection": "Look for a current failed read or parse that identifies the named OpenVR or Oculus XML.",
+      "repair": "Version 1.1.0.1 can reset all four VR files together. Cancel that reset if the fault affects just one setting or runtime.",
+      "safety": "Check scope before continuing",
       "signatures": [
         "graphicsconfigopenvrdx11.xml",
         "openvrsettings.xml",
@@ -1971,9 +2002,9 @@
       "displayKind": "Simulator repair",
       "product": "Automobilista 2",
       "issue": "Controller input or calibration is lost",
-      "detection": "AMS2 evidence identifies controller settings or default.controllersettings.v1.03.sav after an update, USB-port change, or driver change.",
-      "repair": "Preserve and remove only default.controllersettings.v1.03.sav so wheel/controller bindings can be rebuilt without resetting unrelated game settings.",
-      "safety": "Significant / reversible / ask first",
+      "detection": "Look for a current failed read or parse that identifies default.controllersettings.v1.03.sav.",
+      "repair": "Version 1.1.0.1 can reset controller files in multiple account folders. Keep the originals and confirm the driver account before making a change.",
+      "safety": "Check scope before continuing",
       "signatures": [
         "default.controllersettings.v1.03.sav",
         "controller config",
@@ -2022,17 +2053,13 @@
     },
     {
       "id": "ams2-tuning-setups",
-      "displayKind": "Simulator repair",
+      "displayKind": "Diagnostic guidance",
       "product": "Automobilista 2",
       "issue": "Car setups are incompatible after a physics update",
-      "detection": "AMS2 evidence points to tuning setup or vehiclesetups data while an affected car or setup fails after an update.",
-      "repair": "Check the version and Gameplay setup-autoload preference first. AMS2 1.6.8 (October 2, 2025) disabled setup autoload by default; saved setups can still be loaded manually. Returning to factory setups alone is expected behavior, not corruption. For an evidenced incompatible setup, preserve the tuning setup folders and move their active copies aside so the affected cars can load without stale setup data.",
-      "safety": "Significant / reversible / ask first",
-      "signatures": [
-        "tuningsetups",
-        "vehiclesetups",
-        "tuning setup"
-      ],
+      "detection": "A setup may need a manual load after a physics update. Changed handling by itself is weak evidence of a bad file.",
+      "repair": "Version 1.1.0.1 can move legacy tuning folders for several accounts. Leave these folders in place while checking how the current build loads saved setups.",
+      "safety": "Check scope before continuing",
+      "signatures": [],
       "references": [
         {
           "title": "AMS2 file backup locations",
@@ -2049,9 +2076,9 @@
           "official": true
         }
       ],
-      "kind": "simulator-repair",
-      "status": "active",
-      "lastVerified": "2026-09-03",
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-12-22",
       "reviewCadenceDays": 180
     },
     {
@@ -2093,9 +2120,9 @@
       "displayKind": "Simulator repair",
       "product": "Automobilista 2",
       "issue": "Damaged default profile settings",
-      "detection": "AMS2 reports profile corruption involving default.sav rather than the controller-specific profile file.",
-      "repair": "Preserve default.sav and remove only the active copy so AMS2 can rebuild default profile state.",
-      "safety": "Significant / reversible / ask first",
+      "detection": "Look for a current failed read or parse that identifies default.sav.",
+      "repair": "Version 1.1.0.1 may propose Steam verification or a full profile reset instead of repairing default.sav. Cancel either suggestion for an isolated settings error.",
+      "safety": "Check scope before continuing",
       "signatures": [
         "default.sav",
         "profile corruption",
@@ -2117,17 +2144,13 @@
     },
     {
       "id": "ams2-user-profile",
-      "displayKind": "Simulator repair",
+      "displayKind": "Diagnostic guidance",
       "product": "Automobilista 2",
       "issue": "Damaged Automobilista 2 user profile",
-      "detection": "Repeated startup failure remains after targeted repairs and AMS2 evidence identifies corrupt, invalid, or unparseable profile state.",
-      "repair": "Preserve the complete Documents\\Automobilista 2 folder and move the active copy aside so AMS2 can generate clean user data.",
-      "safety": "Significant / reversible / ask first",
-      "signatures": [
-        "profile corrupt",
-        "invalid profile",
-        "Documents\\Automobilista 2"
-      ],
+      "detection": "A profile message may point to one account, controller file or championship slot.",
+      "repair": "Version 1.1.0.1 can rename the entire Automobilista 2 folder. Preserve every account before considering that action.",
+      "safety": "Check scope before continuing",
+      "signatures": [],
       "references": [
         {
           "title": "Crashing on game startup",
@@ -2144,9 +2167,9 @@
           "official": false
         }
       ],
-      "kind": "simulator-repair",
-      "status": "active",
-      "lastVerified": "2026-09-03",
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-12-22",
       "reviewCadenceDays": 180
     },
     {
@@ -2196,10 +2219,17 @@
       "product": "Le Mans Ultimate",
       "issue": "Released crash, team-sync and RaceHub data fixes",
       "detection": "Compare the installed LMU build and session context; a generic crash or long join does not establish a vendor-known cause.",
-      "repair": "LMU 1.4.2 fixes shared-memory threading and specific temporary-car, car-position and session-join crashes. 1.4.2.1 fixes long synchronization into team events. For matching symptoms on older builds, review the supported update before resetting configuration. Missing TC/ABS data in RaceHub is separately addressed by RaceHub 4.5.1. Preserve evidence and retest the same session.",
+      "repair": "LMU 1.5.0.2 addresses repeated force feedback pauses during device reinitialization and specific replay and HUD crashes. Retest with unchanged bindings first. A persistent disconnect needs separate checks. LMU 1.4.2 fixes shared-memory threading and specific temporary-car, car-position and session-join crashes. 1.4.2.1 fixes long synchronization into team events. For matching symptoms on older builds, review the supported update before resetting configuration. Missing TC/ABS data in RaceHub is separately addressed by RaceHub 4.5.1. Preserve evidence and retest the same session.",
       "safety": "Guidance only / manual vendor update or reversible check",
       "signatures": [],
       "references": [
+        {
+          "title": "Version and symptom checks",
+          "source": "Studio 397",
+          "url": "https://guide.lemansultimate.com/hc/en-gb/articles/18781792530447-v1-5-0-2-Update-5-Hotfix-2",
+          "note": "LMU 1.5.0.2 addresses repeated force feedback pauses during device reinitialization and specific replay and HUD crashes. Retest with unchanged bindings first. A persistent disconnect needs separate checks.",
+          "official": true
+        },
         {
           "title": "LMU 1.4.2 release notes",
           "source": "Le Mans Ultimate Support",
@@ -2233,10 +2263,17 @@
       "product": "Assetto Corsa EVO",
       "issue": "SimPro startup conflicts and RaceHub display data",
       "detection": "Check which companion app is running and distinguish an EVO startup failure from incorrect peripheral display data.",
-      "repair": "SIMAGIC documented an EVO startup/crash conflict with SimPro 3 in the older 3.0.3 release (May 7, 2026). Check the installed generation and current supported update. RaceHub 4.5.1 fixes EVO DRS data and uses core tyre temperature to match the simulator. Update the relevant vendor app manually and retest; these symptoms alone do not justify deleting EVO profiles.",
+      "repair": "In EVO 0.10.2, force feedback switches off in menus, on the map and while paused. Compare parked, paused and on-track behavior. Test paddles and the H-shifter while driving before resetting wheel settings. SIMAGIC documented an EVO startup/crash conflict with SimPro 3 in the older 3.0.3 release (May 7, 2026). Check the installed generation and current supported update. RaceHub 4.5.1 fixes EVO DRS data and uses core tyre temperature to match the simulator. Update the relevant vendor app manually and retest; these symptoms alone do not justify deleting EVO profiles.",
       "safety": "Guidance only / manual vendor update or reversible check",
       "signatures": [],
       "references": [
+        {
+          "title": "Version and symptom checks",
+          "source": "Kunos",
+          "url": "https://steamcommunity.com/app/3058630/announcements/",
+          "note": "In EVO 0.10.2, force feedback switches off in menus, on the map and while paused. Compare parked, paused and on-track behavior. Test paddles and the H-shifter while driving before resetting wheel settings.",
+          "official": true
+        },
         {
           "title": "SIMAGIC SimPro release notes",
           "source": "SIMAGIC",
@@ -2362,10 +2399,17 @@
       "product": "RaceRoom Racing Experience",
       "issue": "Loading-screen crashes and force feedback loss after the Historic Update",
       "detection": "Check the installed RaceRoom client version and whether the issue occurs at the end of loading, while joining multiplayer, or when using a wheel with a gamepad profile.",
-      "repair": "RaceRoom 0.9.9.14 fixed a crash near the end of loading. Version 0.9.9.15 fixed another end-of-loading crash when joining multiplayer, along with specific wheel force feedback loss and stutter. For matching symptoms on older builds, let Steam apply the current supported update, then retry the same session and controls before resetting graphics or user profiles.",
+      "repair": "RaceRoom 0.9.9.42 changed manual with auto-blip to manual with auto-clutch and blip once. Check the selected assist and try a standing start. Reselect your previous mode if you prefer it. RaceRoom 0.9.9.14 fixed a crash near the end of loading. Version 0.9.9.15 fixed another end-of-loading crash when joining multiplayer, along with specific wheel force feedback loss and stutter. For matching symptoms on older builds, let Steam apply the current supported update, then retry the same session and controls before resetting graphics or user profiles.",
       "safety": "Guidance only / manual vendor update or reversible check",
       "signatures": [],
       "references": [
+        {
+          "title": "Version and symptom checks",
+          "source": "RaceRoom",
+          "url": "https://steamcommunity.com/app/211500/allnews/",
+          "note": "RaceRoom 0.9.9.42 changed manual with auto-blip to manual with auto-clutch and blip once. Check the selected assist and try a standing start. Reselect your previous mode if you prefer it.",
+          "official": true
+        },
         {
           "title": "RaceRoom October 24 and 25 patch notes",
           "source": "RaceRoom on Steam",
@@ -2533,6 +2577,13 @@
       ],
       "references": [
         {
+          "title": "Check the symptom before a restart",
+          "source": "Logitech Support",
+          "url": "https://support.logi.com/hc/en-gb/articles/1500005396981-How-can-I-make-sure-my-G-HUB-Settings-are-saved",
+          "note": "If G HUB opens but forgets changes after sleep, inspect the read-only flags on settings.db and settings.backup before restarting services.",
+          "official": true
+        },
+        {
           "title": "G HUB release notes",
           "source": "Logitech Support",
           "url": "https://support.logi.com/hc/en-gb/articles/360048967733-G-HUB-Update-Release-Notes",
@@ -2575,6 +2626,13 @@
         "Verify that SimPro Manager remains running"
       ],
       "references": [
+        {
+          "title": "Check the symptom before a restart",
+          "source": "iRacing Support",
+          "url": "https://support.iracing.com/support/solutions/articles/31000180148-2027-season-1-patch-1-release-notes-2026-12-16-02-",
+          "note": "For P-HPR or P-HPR GT CPU spikes, check iRacing 2027 Season 1 Patch 1 (2026.12.16.02) and retry the same session before changing haptic ownership or network settings. A packet warning alone cannot identify the cause.",
+          "official": true
+        },
         {
           "title": "SIMAGIC software download center",
           "source": "SIMAGIC",

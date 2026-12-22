@@ -111,12 +111,12 @@ public sealed class MonitoringCoordinator : IDisposable
         && _incidents.LoadRecord(summary.Folder) is { } incident
         && RepairService.HasRunningMozaReplacement(incident);
 
-    public bool BeginRepair(string incidentFolder, bool automatic = false)
+    public bool BeginRepair(string incidentFolder, bool automatic = false, string? approvedId = null)
     {
         var incident = _incidents.LoadRecord(incidentFolder);
         if (incident is null) return false;
         var plan = RepairPlanner.TryCreateFromIncident(incident);
-        if (plan is null) return false;
+        if (plan is null || approvedId is not null && plan.Id != approvedId) return false;
         return _repairs.Begin(incident, plan, _settings.Current, automatic);
     }
 

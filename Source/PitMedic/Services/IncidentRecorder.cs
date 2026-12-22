@@ -79,6 +79,8 @@ public sealed class IncidentRecorder
             return null;
         }
 
+        if (collected.ConfigurationHints.Count > 0 && classification.Category != "Unconfirmed simulator exit")
+            classification = classification with { Evidence = classification.Evidence.Concat(collected.ConfigurationHints).Distinct().ToArray() };
         var repairPlan = RepairPlanner.Create(game, classification, collected, liveFaults);
         var record = new IncidentRecord
         {
@@ -292,13 +294,17 @@ public sealed class IncidentRecorder
             var changed = !ReferenceEquals(reassessed, record);
             record = reassessed;
             var plan = RepairPlanner.TryCreateFromIncident(record);
-            if ((plan is not null || record.Game.Equals("iRacing", StringComparison.OrdinalIgnoreCase))
+            // Keep the original identity on disk when the active root changes. Never rebind an old approval.
+            if (plan is null && record.RecommendedRepair?.Id.Contains('@') == true)
+                return record with { RecommendedRepair = null };
+            if ((plan is not null || record.Game is "iRacing" or "Automobilista 2" or "RaceRoom Racing Experience"
+                    || record.RecommendedRepair?.Id == ScoutSettings.Dx11)
                 && !string.Equals(record.RecommendedRepair?.Id, plan?.Id, StringComparison.OrdinalIgnoreCase))
             {
                 record = record with { RecommendedRepair = plan };
                 changed = true;
             }
-            if (plan is not null
+            if (plan?.Id == "lmu-targeted-content-reacquire"
                 && !record.Classification.Category.Contains("content", StringComparison.OrdinalIgnoreCase)
                 && record.Game.Equals("Le Mans Ultimate", StringComparison.OrdinalIgnoreCase))
             {

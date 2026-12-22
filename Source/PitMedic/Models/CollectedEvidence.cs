@@ -7,4 +7,7 @@ public sealed record CollectedEvidence(
     bool CleanExitDetected,
     IReadOnlyList<string> CleanExitHints,
     IReadOnlyList<string> AffectedInstalledContent,
-    IReadOnlyList<string> RepairSignatureIds);
+    IReadOnlyList<string> RepairSignatureIds)
+{
+    public IReadOnlyList<string> ConfigurationHints { get; init; } = [];
+}

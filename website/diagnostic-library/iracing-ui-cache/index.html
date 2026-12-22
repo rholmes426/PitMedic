@@ -4,19 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>iRacing UI black/white screen, frozen UI, or stale Electron cache — iRacing | PitMedic</title>
-  <meta name="description" content="If the iRacing UI is blank or frozen, damaged UI data may be involved. Check that the problem is in the UI itself before clearing its Electron cache." />
+  <meta name="description" content="Help with iracing ui black/white screen, frozen ui, or stale electron cache in iRacing. See what PitMedic checks and how it can respond." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://pitmedic.com/diagnostic-library/iracing-ui-cache/" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="PitMedic" />
   <meta property="og:title" content="iRacing UI black/white screen, frozen UI, or stale Electron cache — iRacing | PitMedic" />
-  <meta property="og:description" content="If the iRacing UI is blank or frozen, damaged UI data may be involved. Check that the problem is in the UI itself before clearing its Electron cache." />
+  <meta property="og:description" content="Help with iracing ui black/white screen, frozen ui, or stale electron cache in iRacing. See what PitMedic checks and how it can respond." />
   <meta property="og:url" content="https://pitmedic.com/diagnostic-library/iracing-ui-cache/" />
   <meta property="og:image" content="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" />
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
   <link rel="stylesheet" href="/styles.css?v=20261115-design" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"iRacing"}]},{"@type":"TechArticle","headline":"iRacing: iRacing UI black/white screen, frozen UI, or stale Electron cache","description":"If the iRacing UI is blank or frozen, damaged UI data may be involved. Check that the problem is in the UI itself before clearing its Electron cache.","url":"https://pitmedic.com/diagnostic-library/iracing-ui-cache/","dateModified":"2026-12-04","author":{"@type":"Organization","name":"PitMedic Project"},"about":"iRacing"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"iRacing"}]},{"@type":"TechArticle","headline":"iRacing: iRacing UI black/white screen, frozen UI, or stale Electron cache","description":"Help with iracing ui black/white screen, frozen ui, or stale electron cache in iRacing. See what PitMedic checks and how it can respond.","url":"https://pitmedic.com/diagnostic-library/iracing-ui-cache/","dateModified":"2026-12-22","author":{"@type":"Organization","name":"PitMedic Project"},"about":"iRacing"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#pitmedic-content">Skip to content</a>
@@ -32,18 +32,18 @@
       <span class="section-kicker">Simulator repair</span>
       <p class="library-product">iRacing</p>
       <h1>iRacing UI black/white screen, frozen UI, or stale Electron cache</h1>
-      <p>If the iRacing UI is blank or frozen, damaged UI data may be involved. Check that the problem is in the UI itself before clearing its Electron cache.</p>
-      <div class="issue-status"><span>Approval required</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-12-04</span></div>
+      <p>Local launcher data can outlast a UI update.</p>
+      <div class="issue-status"><span>Approval required</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-12-22</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
         <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>
-          <h3>Before you start</h3><ul class="guide-checks"><li>Check whether the UI itself is blank, frozen, or unable to render, rather than a simulator session crashing after launch.</li><li>Record the time and look for matching UI failure evidence. The logger name iracing-electron or a connection-reset message alone is insufficient.</li><li>Close the UI and let any updater finish; preserve relevant UI data before clearing %APPDATA%\iracing-electron.</li></ul>
-          <h3>Check the result</h3><p>Relaunch the UI and retry the screen that failed. If it renders normally, test launching a session separately; a remaining simulator crash needs its own diagnosis.</p>
-          <h3>Limits and when to stop</h3><p>The operation may sign you out or discard unsaved UI state. Missing/empty, oversized, linked or changing cache data stops the reset. It targets the current Windows account and does not repair an unavailable iRacing service or a simulator crash.</p>
+          <h3>Before you start</h3><ul class="guide-checks"><li>Check service availability and wait for updates to finish. Confirm the problem persists after reopening the UI.</li><li>Check the same page in a browser and note any outage or connection error.</li></ul>
+          <h3>Check the result</h3><p>Launch the UI, sign in and open the same page. Restore the backup if refreshing the cache made things worse.</p>
+          <h3>Limits and when to stop</h3><p>Close the UI first and verify the Helper Service after any interruption. Be prepared to sign in again.</p>
         </section>
-        <section class="diagnostic-card"><h2>When to use this check</h2><p>A blank or frozen iRacing UI with matching UI evidence, or its explicit Repair Tools symptom.</p><h3>Error messages PitMedic checks for</h3><ul class="signal-list"><li><code>white screen</code></li><li><code>black screen</code></li><li><code>UI cache</code></li></ul></section>
-        <section class="diagnostic-card"><h2>What PitMedic does</h2><p>From PitMedic 1.0.0.15, select the blank/frozen UI symptom in iRacing Repair Tools. Close the UI/simulator/updater and approve a bounded backup and reset of the current user’s iracing-electron files, followed by a Helper Service restart. Open the UI again and retest. Restore preserves regenerated files before recovering the previous cache.</p><div class="safety-note"><strong>Repair safety</strong><span>Ask first / may sign out / bounded cache backup and Restore</span></div></section>
+        <section class="diagnostic-card"><h2>When to use this check</h2><p>The iRacing UI shows a persistent blank page or stale content after a restart.</p><h3>Error messages PitMedic checks for</h3><ul class="signal-list"><li><code>white screen</code></li><li><code>black screen</code></li><li><code>UI cache</code></li></ul></section>
+        <section class="diagnostic-card"><h2>What PitMedic does</h2><p>Version 1.1.0.1 can preserve and clear the launcher cache. If you cancel during service recovery, check the service state before reopening iRacing.</p><div class="safety-note"><strong>Repair safety</strong><span>Check scope before continuing</span></div></section>
 <section class="diagnostic-card diagnostic-example">
           <h2>A launcher connection reset is not a cache diagnosis</h2>
           <p class="example-label">Automated regression test passed · 2026-09-28</p>
@@ -55,7 +55,7 @@
       </div>
       <aside class="library-aside"><h2>Start this check in PitMedic</h2><p>Open the simulator page, choose Repair Tools and select the matching symptom. Review and approve the requested action, then retest the same problem.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.1/PitMedic-Setup-x64.exe">Download v1.1.0.1</a><a class="button button-secondary" href="/simulators/iracing/">Support for iRacing</a><small>Free and open source · Windows 10/11</small></aside>
     </div>
-    <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for iRacing</h2><div><a href="/diagnostic-library/iracing-simhub-data-config/"><strong>SimHub receives no iRacing shared-memory data</strong><span>Approval required</span></a><a href="/diagnostic-library/iracing-socket-connection/"><strong>Connection Error 10057, 10035 or 10054</strong><span>Approval required</span></a><a href="/diagnostic-library/iracing-spotter-loading-error-63/"><strong>Loading Error 63 while loading a spotter sound</strong><span>Approval required</span></a><a href="/diagnostic-library/iracing-helper-service/"><strong>iRacing Helper Service stopped / UI cannot launch</strong><span>Automatic repair available</span></a></div></nav>
+    <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for iRacing</h2><div><a href="/diagnostic-library/iracing-simhub-data-config/"><strong>SimHub receives no iRacing shared-memory data</strong><span>Approval required</span></a><a href="/diagnostic-library/iracing-socket-connection/"><strong>Connection Error 10057, 10035 or 10054</strong><span>Approval required</span></a><a href="/diagnostic-library/iracing-spotter-loading-error-63/"><strong>Loading Error 63 while loading a spotter sound</strong><span>Approval required</span></a><a href="/diagnostic-library/iracing-helper-service/"><strong>iRacing Helper Service stopped / UI cannot launch</strong><span>Approval required</span></a></div></nav>
   </article>
   <footer>
     <a class="brand" href="/"><img src="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" alt="" /><span>Pit<em>Medic</em></span></a>

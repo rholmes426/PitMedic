@@ -64,8 +64,7 @@ public static class RepairPlanner
             {
                 if (!signatures.Contains(signature)) continue;
                 if (signature == "raceroom-browser-cache" && !collected.CrashHints.Concat(classification.Evidence).Any(RepairEvidencePolicy.RaceRoomLocalCacheFailure)) continue;
-                var plan = PlanForSignature(signature);
-                if (plan is not null) return plan;
+                return PlanForSignature(signature);
             }
             return null;
         }
@@ -97,7 +96,9 @@ public static class RepairPlanner
             var saveEvidence = collected.CrashHints.Concat(classification.Evidence).ToArray();
             if (signatures.Contains("ams2-championship-state") || saveEvidence.Any(ChampionshipSavePolicy.IsFailure))
                 return ChampionshipSavePolicy.FromEvidence(saveEvidence);
-            foreach (var signature in new[] { "ams2-controller-config", "ams2-ffb-custom", "ams2-tuning-setups", "ams2-vr-config", "ams2-graphics-config", "ams2-default-profile", "ams2-steam-content", "ams2-user-profile" })
+            if (saveEvidence.Any(ProfileRecovery.ProfileLine) || signatures.Overlaps(["ams2-controller-config","ams2-tuning-setups","ams2-vr-config","ams2-default-profile","ams2-user-profile"]))
+                return ProfileRecovery.Ams(saveEvidence);
+            foreach (var signature in new[] { "ams2-ffb-custom", "ams2-graphics-config", "ams2-steam-content" })
             {
                 if (!signatures.Contains(signature)) continue;
                 var plan = PlanForSignature(signature);
@@ -119,13 +120,19 @@ public static class RepairPlanner
         if (IRacingDiagnosticPolicy.IsStatusOnlyFinding(record)
             || LegacyProcessExitPolicy.IsUnverifiedRunningStatus(record)) return null;
         // Reconstruct iRacing plans even when an older app saved a different recommendation.
+        RepairPlan? SameProfile(RepairPlan? selection)
+        {
+            var previous = record.RecommendedRepair?.Id;
+            return previous?.Contains('@') == true && previous != selection?.Id ? null : selection;
+        }
         if (record.Game.Equals("iRacing", StringComparison.OrdinalIgnoreCase))
-            return CreateIRacingPlan(record.Classification.Category, record.Classification.Evidence);
+            return SameProfile(CreateIRacingPlan(record.Classification.Category, record.Classification.Evidence));
         if (record.Game.Equals("Assetto Corsa", StringComparison.OrdinalIgnoreCase))
             return AssettoCorsaPolicy.PlanFromEvidence(record.Classification.Evidence);
         // rFactor 2 repairs are available only as explicit Repair Tools requests.
         if (record.Game.Equals("rFactor 2", StringComparison.OrdinalIgnoreCase)) return null;
-        if (record.RecommendedRepair is not null
+        if (record.RecommendedRepair is not null && !record.RecommendedRepair.Id.Contains('@')
+            && record.RecommendedRepair.Id != ScoutSettings.Dx11
             && !new[] { "Assetto Corsa EVO", "RaceRoom Racing Experience", "Assetto Corsa Competizione", "Automobilista 2" }.Contains(record.Game, StringComparer.OrdinalIgnoreCase)
             && !record.RecommendedRepair.Id.Equals("companion-app-restart", StringComparison.OrdinalIgnoreCase))
             return record.RecommendedRepair;
@@ -141,13 +148,13 @@ public static class RepairPlanner
             return PlanFromEvidence("Assetto Corsa EVO", record.Classification.Evidence);
 
         if (record.Game.Equals("RaceRoom Racing Experience", StringComparison.OrdinalIgnoreCase))
-            return PlanFromEvidence("RaceRoom Racing Experience", record.Classification.Evidence);
+            return SameProfile(PlanFromEvidence("RaceRoom Racing Experience", record.Classification.Evidence));
 
         if (record.Game.Equals("Assetto Corsa Competizione", StringComparison.OrdinalIgnoreCase))
             return PlanFromEvidence("Assetto Corsa Competizione", record.Classification.Evidence);
 
         if (record.Game.Equals("Automobilista 2", StringComparison.OrdinalIgnoreCase))
-            return PlanFromEvidence("Automobilista 2", record.Classification.Evidence);
+            return SameProfile(PlanFromEvidence("Automobilista 2", record.Classification.Evidence));
 
         var companion = CompanionSoftwareDefinition.Supported.FirstOrDefault(software =>
             record.Game.Equals(software.DisplayName, StringComparison.OrdinalIgnoreCase));
@@ -200,7 +207,14 @@ public static class RepairPlanner
     private static RepairPlan? CreateIRacingPlan(string category, IEnumerable<string> evidence)
     {
         var lines = evidence.ToArray();
-        if (lines.Any(IRacingLiveLogMonitor.IsLoadingError63))
+        var code = IRacingSingleContentPolicy.Code(lines);
+        if (code is "" or "71") return null;
+        if (code is "22" or "61" or "62" or "72")
+            return IRacingSingleContentPolicy.Create(lines, IRacingLocator.VerifiedDirectRoot() is not null);
+        if (code == "49") return LoadingError49Plan(IRacingLocator.VerifiedSteamRoot() is not null);
+        if (code == "3") return ProfileRecovery.Error3Plan();
+        if (code is not (null or "63" or "73" or "77")) return null;
+        if (code == "63")
             return ScopedConfigurationRepair.CreatePlan(GameKind.IRacing, "iracing-spotter-loading-error-63");
 
         // The detail can arrive in a later poll than Error 73. Apply this precedence to
@@ -221,12 +235,8 @@ public static class RepairPlanner
         if (lines.Any(line => System.Text.RegularExpressions.Regex.IsMatch(line,
                 @"\b(?:error|socket error)\s*[:#-]?\s*(10057|10035|10054)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)))
             return ScopedConfigurationRepair.CreatePlan(GameKind.IRacing, "iracing-socket-connection");
-        if (lines.Any(IRacingSingleContentPolicy.IsStagedError))
-            return IRacingSingleContentPolicy.Create(lines, IRacingLocator.VerifiedDirectRoot() is not null);
-        if (lines.Any(line => line.Contains("[PitMedic diagnostic signature: car-loading-error]", StringComparison.OrdinalIgnoreCase)
-            || line.Contains("[PitMedic diagnostic signature: track-loading-error]", StringComparison.OrdinalIgnoreCase))
-            && !lines.Any(line => System.Text.RegularExpressions.Regex.IsMatch(RepairEvidencePolicy.OriginalMessage(line),
-                @"\bloading\s+error\s*[:#-]?\s*(62|71)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase))) return null;
+        if (code is null && lines.Any(line => System.Text.RegularExpressions.Regex.IsMatch(line,
+            @"\[PitMedic diagnostic signature: (?:car-loading-error|track-loading-error|single-content-error|loading-error-(?:3|49))\]", System.Text.RegularExpressions.RegexOptions.IgnoreCase))) return null;
         if (lines.Any(IRacingLoadingError77Policy.IsError))
         {
             var root = IRacingLocator.FindRoot();
@@ -234,19 +244,23 @@ public static class RepairPlanner
         }
         var renderer = RepairEvidencePolicy.RendererRepair(lines);
         if (renderer is not null) return ScopedConfigurationRepair.CreatePlan(GameKind.IRacing, renderer);
-        if (lines.Any(line => System.Text.RegularExpressions.Regex.IsMatch(line, @"\bLoading Error\s*[:#-]?\s*49\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
-            || IRacingRepairSignaturePolicy.FindKnowledgeSignature(lines) == "iracing-loading-error-49")
-        {
-            var root = IRacingLocator.FindRoot();
-            return LoadingError49Plan(root is not null && IRacingLocator.IsSteamInstall(root));
-        }
+        var messages = lines.Select(RepairEvidencePolicy.OriginalMessage).ToArray();
+        if (messages.Any(m => m.Contains("missing file privileges", StringComparison.OrdinalIgnoreCase))
+            || lines.Any(m => m.Contains("diagnostic signature: missing-file-privileges", StringComparison.OrdinalIgnoreCase))) return null;
+        if (messages.Any(IsSteamLock))
+            return IRacingLocator.VerifiedSteamRoot() is null ? null : PlanForSignature("iracing-content-file-locked");
         var plan = PlanFromEvidence("iRacing", lines) ?? PlanForCategory(category);
-        if (plan?.Id == "iracing-renderer-reset") return null;
+        if (plan?.Id is "iracing-renderer-reset" or "iracing-release-content-lock") return null;
         if (plan?.Id == "iracing-helper-service"
             && lines.Any(line => line.Contains(IRacingDiagnosticPolicy.HelperProcessAbsent, StringComparison.OrdinalIgnoreCase)))
             return plan with { RequiresApproval = true, Safety = RepairSafety.Reversible };
         return plan;
     }
+
+    internal static bool IsSteamLock(string line) => line.Length <= 512
+        && line.Contains("content file locked", StringComparison.OrdinalIgnoreCase)
+        && !System.Text.RegularExpressions.Regex.IsMatch(line, @"\b(no|not|without|fixed|resolved|old|previous|cleared|ignore|example)\b",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
     internal static RepairPlan? LoadingError49Plan(bool verifiedSteam) => verifiedSteam
         ? Simple("iracing-error49-verify", "Verify iRacing files for Loading Error 49",
@@ -274,6 +288,7 @@ public static class RepairPlanner
             return accControl;
         if (game == "Automobilista 2" && evidence.Any(ChampionshipSavePolicy.IsFailure))
             return ChampionshipSavePolicy.FromEvidence(evidence);
+        if (game == "Automobilista 2" && evidence.Any(ProfileRecovery.ProfileLine)) return ProfileRecovery.Ams(evidence);
         var text = string.Join("\n", evidence);
         if (game.Equals("Assetto Corsa EVO", StringComparison.OrdinalIgnoreCase)
             && evidence.Any(line => line.Contains("vr.videosettings", StringComparison.OrdinalIgnoreCase)
@@ -285,6 +300,14 @@ public static class RepairPlanner
                 && System.Text.RegularExpressions.Regex.IsMatch(text, @"\bloading error\s+" , System.Text.RegularExpressions.RegexOptions.IgnoreCase)
                 && !System.Text.RegularExpressions.Regex.IsMatch(text, @"\bloading error\s+(49|62|71)\b", System.Text.RegularExpressions.RegexOptions.IgnoreCase)) continue;
             if (entry.Id is "ams2-championship-state" or "acc-controls" or "acc-trueforce") continue;
+            if (entry.Id == "lmu-startup-config")
+            {
+                if (evidence.Any(ProfileRecovery.Dx11Failure)) return PlanForSignature(entry.Id);
+                continue;
+            }
+            if (entry.Id == "raceroom-shader-cache" && !evidence.Any(line => ProfileRecovery.Failure(line)
+                && (line.Contains("ShaderCache.bin", StringComparison.OrdinalIgnoreCase)
+                    || line.Contains("shader cache", StringComparison.OrdinalIgnoreCase)))) continue;
             if (entry.Id == "raceroom-browser-cache" && !evidence.Any(RepairEvidencePolicy.RaceRoomLocalCacheFailure)) continue;
             if (entry.Id == "ace-video-settings" && text.Contains("vr.videosettings", StringComparison.OrdinalIgnoreCase)) continue;
             if (entry.Id is "ace-video-settings" or "raceroom-graphics-config" or "acc-game-user-settings" or "ams2-graphics-config")
@@ -309,7 +332,6 @@ public static class RepairPlanner
         if (c.Contains("ui startup")) return PlanForSignature("iracing-ui-cache");
         if (c.Contains("anti-cheat")) return PlanForSignature("iracing-eac-error73");
         if (c.Contains("update verification")) return PlanForSignature("iracing-update-verification");
-        if (c.Contains("track content") && c.Contains("steam")) return PlanForSignature("iracing-loading-error-49");
         if (c.Contains("track content")) return PlanForSignature("iracing-track-corruption");
         if (c.Contains("car content")) return PlanForSignature("iracing-car-corruption");
         if (c.Contains("already-running")) return PlanForSignature("iracing-trueforce-stale-state");
@@ -336,10 +358,7 @@ public static class RepairPlanner
             "Le Mans Ultimate", RepairSafety.Automatic, 1, false,
             new[] { "Confirm LMU is closed", "Back up generated shader/cache files", "Clear Shaders, CBash and dynamic.cache", "Verify the cache paths are clean" }),
 
-        "lmu-startup-config" => Simple("lmu-reset-dx11-config", "Reset LMU graphics initialization",
-            "PitMedic will back up and remove LMU's DX11 configuration file so it is regenerated on the next launch.",
-            "Le Mans Ultimate", RepairSafety.Reversible, 1, false,
-            new[] { "Confirm LMU is closed", "Back up Config_DX11/config_dx11.ini", "Remove the active DX11 config", "Allow LMU to regenerate it on next launch" }),
+        "lmu-startup-config" => ScopedConfigurationRepair.CreatePlan(GameKind.LeMansUltimate, ScoutSettings.Dx11),
 
         "lmu-plugin-conflict" => ScopedConfigurationRepair.CreatePlan(GameKind.LeMansUltimate, "lmu-disable-plugins"),
 
@@ -392,24 +411,8 @@ public static class RepairPlanner
             "iRacing", RepairSafety.Reversible, 2, false,
             new[] { "Locate iRacingUpdater", "Run -autoinstall", "Wait for updater to initialize" }),
 
-        "iracing-track-corruption" or "iracing-track-loading-errors" => Simple("iracing-track-index-reset", "Repair iRacing track content index",
-            "PitMedic will back up track index metadata, remove the active tracks.dat/version.txt metadata, and launch the updater so track content is revalidated.",
-            "iRacing", RepairSafety.Reversible, 4, true,
-            new[] { "Back up track metadata", "Reset tracks.dat/version.txt", "Launch updater", "Allow iRacing to reacquire track metadata/content" }),
-
-        "iracing-car-corruption" or "iracing-car-loading-errors" => Simple("iracing-car-index-reset", "Repair iRacing car content index",
-            "PitMedic will back up cars.dat/version.txt and reset the active car-content index so iRacing can redetect and redownload damaged vehicle data.",
-            "iRacing", RepairSafety.Reversible, 4, true,
-            new[] { "Back up car metadata", "Reset cars.dat/version.txt", "Launch updater", "Allow iRacing to reacquire required car content" }),
-
-        "iracing-loading-error-49" => null, // Exact error and verified Steam identity are required above.
-
         "iracing-content-file-locked" => Simple("iracing-release-content-lock", "Release iRacing update file lock",
-            "PitMedic will stop the iRacing Helper Service, wait for file handles to release, and start Steam validation. The service is restarted afterward.",
-            "iRacing", RepairSafety.Reversible, 4, true, new[] { "Stop iRacing Helper Service", "Wait for locks to release", "Start Steam validation", "Restart Helper Service" }, "266410"),
-
-        "iracing-missing-file-privileges" => Simple("iracing-release-file-privileges", "Release iRacing files for Steam update",
-            "PitMedic will stop the iRacing Helper Service, wait for its file handles to release, and start Steam validation. The service is restarted afterward.",
+            "PitMedic will stop the iRacing Helper Service, wait for file handles to release, and start Steam validation. A previously running service is restored even if you cancel. Wait for Steam to finish before retrying.",
             "iRacing", RepairSafety.Reversible, 4, true, new[] { "Stop iRacing Helper Service", "Wait for locks to release", "Start Steam validation", "Restart Helper Service" }, "266410"),
 
         "iracing-renderer-config" => Simple("iracing-renderer-reset", "Reset iRacing renderer configuration",
@@ -421,11 +424,6 @@ public static class RepairPlanner
             "PitMedic will back up app.ini and disable the two iRacing Logitech features that official support has documented as causes of stale/already-running simulator states: TrueForce and Logitech hardware lighting.",
             "iRacing", RepairSafety.Significant, 1, true,
             new[] { "Close a stale iRacing simulator process if present", "Back up app.ini", "Set trueForceEnabled to 0", "Set enableLogitechLED to 0", "Verify both settings" }),
-
-        "iracing-loading-error-3" => Simple("iracing-reset-user-config", "Reset iRacing user configuration",
-            "Loading Error 3 can be caused by damaged user configuration. PitMedic will preserve the entire Documents\\iRacing folder and let iRacing create a clean configuration on next launch. Setups, replays and paints remain in the backup.",
-            "iRacing", RepairSafety.Significant, 3, true,
-            new[] { "Confirm iRacing is closed", "Preserve Documents\\iRacing", "Move the active configuration aside", "Allow iRacing to create a clean profile" }),
 
         "iracing-compatibility-flags" => Simple("iracing-clear-compatibility", "Reset iRacing compatibility flags",
             "PitMedic will back up Windows compatibility-layer values for iRacing executables and remove Run-as-admin/compatibility overrides that can prevent launch.",
@@ -455,25 +453,9 @@ public static class RepairPlanner
             "Assetto Corsa EVO", RepairSafety.Reversible, 8, true,
             new[] { "Confirm Assetto Corsa EVO is closed", "Start Steam validation", "Keep Steam in the background", "Record validation launch" }, "3058630"),
 
-        "raceroom-browser-cache" => Simple("raceroom-browser-reset", "Refresh RaceRoom browser cache",
-            "PitMedic will preserve RaceRoom BrowserData and clear the active browser cache/state so the embedded UI can rebuild cleanly.",
-            "RaceRoom Racing Experience", RepairSafety.Reversible, 1, false,
-            new[] { "Confirm RaceRoom is closed", "Back up BrowserData", "Clear active browser cache/state", "Allow RaceRoom to rebuild browser data" }),
-
-        "raceroom-graphics-config" => Simple("raceroom-graphics-reset", "Reset RaceRoom graphics configuration",
-            "PitMedic will back up graphics_options.xml and remove the active copy so RaceRoom can regenerate display and resolution settings.",
-            "RaceRoom Racing Experience", RepairSafety.Reversible, 1, false,
-            new[] { "Confirm RaceRoom is closed", "Back up graphics_options.xml", "Remove the active graphics configuration", "Allow RaceRoom to regenerate graphics settings" }),
-
-        "raceroom-shader-cache" => Simple("raceroom-shader-reset", "Rebuild RaceRoom shader cache",
-            "PitMedic will preserve ShaderCache.bin and remove the active cache so RaceRoom can rebuild shaders on the next launch.",
-            "RaceRoom Racing Experience", RepairSafety.Reversible, 1, false,
-            new[] { "Confirm RaceRoom is closed", "Back up ShaderCache.bin", "Remove the active shader cache", "Allow RaceRoom to rebuild shaders" }),
-
-        "raceroom-user-config" => Simple("raceroom-profile-reset", "Reset RaceRoom user configuration",
-            "PitMedic will preserve the RaceRoom Racing Experience user folder and move the active copy aside so RaceRoom can generate a clean configuration.",
-            "RaceRoom Racing Experience", RepairSafety.Significant, 3, true,
-            new[] { "Confirm RaceRoom is closed", "Preserve RaceRoom user data", "Move the active profile aside", "Allow RaceRoom to create a clean profile" }),
+        "raceroom-browser-cache" => ProfileRecovery.RaceRoom("raceroom-browser-reset"),
+        "raceroom-graphics-config" => ProfileRecovery.RaceRoom("raceroom-graphics-reset"),
+        "raceroom-shader-cache" => ProfileRecovery.RaceRoom("raceroom-shader-reset"),
 
         "raceroom-steam-content" => Simple("raceroom-steam-verify", "Validate RaceRoom game files",
             "PitMedic will ask Steam to verify RaceRoom Racing Experience and reacquire files that are missing or damaged.",
@@ -507,21 +489,9 @@ public static class RepairPlanner
         "ams2-graphics-config" => Simple("ams2-graphics-reset", "Reset AMS2 graphics configuration",
             "PitMedic will preserve graphicsconfigdx11.xml and remove the active copy so Automobilista 2 can regenerate display settings.",
             "Automobilista 2", RepairSafety.Reversible, 1, false, new[] { "Confirm AMS2 is closed", "Back up graphics configuration", "Remove active graphicsconfigdx11.xml", "Allow AMS2 to regenerate it" }),
-        "ams2-vr-config" => Simple("ams2-vr-reset", "Reset AMS2 VR configuration",
-            "PitMedic will preserve OpenVR/Oculus graphics and VR settings XML files and remove the active copies so VR configuration can be regenerated.",
-            "Automobilista 2", RepairSafety.Significant, 1, true, new[] { "Confirm AMS2 is closed", "Back up VR XML settings", "Remove active VR settings", "Retest in VR" }),
-        "ams2-controller-config" => Simple("ams2-controller-reset", "Reset AMS2 controller configuration",
-            "PitMedic will preserve default.controllersettings.v1.03.sav and remove the active copy so wheel/controller bindings can be rebuilt.",
-            "Automobilista 2", RepairSafety.Significant, 1, true, new[] { "Confirm AMS2 is closed", "Back up controller profile", "Remove active controller settings", "Remap controls after launch" }),
         "ams2-ffb-custom" => Simple("ams2-ffb-reset", "Reset AMS2 custom FFB file",
             "PitMedic will preserve ffb_custom_settings.txt and remove the active copy so a clean/default custom FFB state can be recreated.",
             "Automobilista 2", RepairSafety.Significant, 1, true, new[] { "Confirm AMS2 is closed", "Back up custom FFB file", "Remove active custom FFB file", "Retest FFB" }),
-        "ams2-tuning-setups" => Simple("ams2-tuning-reset", "Reset incompatible AMS2 car setups",
-            "PitMedic will preserve tuning setup folders and move the active copies aside when older setups are incompatible with physics updates.",
-            "Automobilista 2", RepairSafety.Significant, 1, true, new[] { "Confirm AMS2 is closed", "Back up tuning setups", "Move stale setup data aside", "Retest affected cars" }),
-        "ams2-user-profile" => Simple("ams2-profile-reset", "Reset AMS2 user profile",
-            "PitMedic will preserve the complete Documents\\Automobilista 2 folder and move the active copy aside so the simulator can create clean user data.",
-            "Automobilista 2", RepairSafety.Significant, 3, true, new[] { "Confirm AMS2 is closed", "Preserve user data", "Move active profile aside", "Allow AMS2 to create clean settings" }),
         "ams2-steam-content" => Simple("ams2-steam-verify", "Validate AMS2 game files",
             "PitMedic will ask Steam to verify Automobilista 2 and reacquire missing or damaged files.",
             "Automobilista 2", RepairSafety.Reversible, 8, true, new[] { "Confirm AMS2 is closed", "Start Steam validation", "Keep Steam in the background", "Record validation launch" }, "1066890"),

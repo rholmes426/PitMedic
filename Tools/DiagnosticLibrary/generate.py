@@ -198,6 +198,12 @@ def load_entries() -> list[dict[str, object]]:
         if not re.fullmatch(r"\d+\.\d+\.\d+\.\d+", value):
             raise ValueError(f"Invalid guide availability version: {value}")
         return tuple(map(int, value.split(".")))
+    # Keep the download page accurate while the next protected release is pending.
+    for entry in entries:
+        earlier = PUBLIC_CONTENT[entry["id"]].get("earlier_release")
+        if earlier and version(RELEASE_VERSION) < version(earlier["before"]):
+            entry["repair"] = earlier["repair"]
+            entry["safety"] = "Check scope before continuing"
     return [entry for entry in entries
             if version(str(PUBLIC_CONTENT[entry["id"]].get("available_from", "0.0.0.0"))) <= version(RELEASE_VERSION)]
 

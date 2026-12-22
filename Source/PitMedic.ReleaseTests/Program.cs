@@ -2,6 +2,7 @@ using PitMedic.Models;
 using PitMedic.Services;
 using System.Text.Json;
 
+DecemberRepairTests.Run();
 ScoutRepairTests.Run();
 if (args.Contains("--scout-only")) return;
 
@@ -168,10 +169,10 @@ AssertTrue(
 AssertTrue(
     IRacingRepairSignaturePolicy.MapDiagnosticSignature("missing-file-privileges")
         .Equals("iracing-missing-file-privileges", StringComparison.Ordinal),
-    "Steam Missing File Privileges must map to the targeted iRacing file-release repair.");
+    "Steam Missing File Privileges must map to its diagnostic guide.");
 AssertTrue(
-    ElevatedRepairPolicy.RequiresElevation("iracing-release-file-privileges"),
-    "The iRacing Helper Service file-release workflow must remain approval-gated and elevated.");
+    !ElevatedRepairPolicy.RequiresElevation("iracing-release-file-privileges"),
+    "A privilege warning must not stop the Helper Service.");
 
 // Normal update activity must not become a cache-reset or stopped-service repair.
 var updateState = new IRacingUpdateState();

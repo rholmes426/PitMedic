@@ -14,7 +14,10 @@ public static class ElevatedRepairPolicy
         // Le Mans Ultimate files beneath the Steam installation.
         "lmu-targeted-content-reacquire",
         "lmu-shader-cache",
-        "lmu-reset-dx11-config",
+        ScoutSettings.Dx11,
+        ScoutSettings.Dx11 + "-restore",
+        ScoutSettings.Boot,
+        ScoutSettings.Boot + "-restore",
         "lmu-disable-plugins",
         "lmu-disable-plugins-restore",
         "lmu-reinstall-eac",
@@ -35,11 +38,7 @@ public static class ElevatedRepairPolicy
         "iracing-eac-reinstall",
         "iracing-update-reset",
         "iracing-updater-autoinstall",
-        "iracing-track-index-reset",
-        "iracing-car-index-reset",
-        "iracing-steam-track-repair",
         "iracing-release-content-lock",
-        "iracing-release-file-privileges",
         "iracing-run-updater",
         "iracing-windows-integrity",
 

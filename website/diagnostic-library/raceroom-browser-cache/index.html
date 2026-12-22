@@ -4,19 +4,19 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Browser cache / Error 503 / UI loading problem — RaceRoom Racing Experience | PitMedic</title>
-  <meta name="description" content="RaceRoom&#x27;s built-in browser can fail while the game is still running." />
+  <meta name="description" content="Help with browser cache / error 503 / ui loading problem in RaceRoom Racing Experience. See what PitMedic checks and how it can respond." />
   <meta name="robots" content="index,follow" />
   <link rel="canonical" href="https://pitmedic.com/diagnostic-library/raceroom-browser-cache/" />
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="PitMedic" />
   <meta property="og:title" content="Browser cache / Error 503 / UI loading problem — RaceRoom Racing Experience | PitMedic" />
-  <meta property="og:description" content="RaceRoom&#x27;s built-in browser can fail while the game is still running." />
+  <meta property="og:description" content="Help with browser cache / error 503 / ui loading problem in RaceRoom Racing Experience. See what PitMedic checks and how it can respond." />
   <meta property="og:url" content="https://pitmedic.com/diagnostic-library/raceroom-browser-cache/" />
   <meta property="og:image" content="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" />
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
   <link rel="stylesheet" href="/styles.css?v=20261115-design" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"RaceRoom Racing Experience"}]},{"@type":"TechArticle","headline":"RaceRoom Racing Experience: Browser cache / Error 503 / UI loading problem","description":"RaceRoom's built-in browser can fail while the game is still running.","url":"https://pitmedic.com/diagnostic-library/raceroom-browser-cache/","dateModified":"2026-12-04","author":{"@type":"Organization","name":"PitMedic Project"},"about":"RaceRoom Racing Experience"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"RaceRoom Racing Experience"}]},{"@type":"TechArticle","headline":"RaceRoom Racing Experience: Browser cache / Error 503 / UI loading problem","description":"Help with browser cache / error 503 / ui loading problem in RaceRoom Racing Experience. See what PitMedic checks and how it can respond.","url":"https://pitmedic.com/diagnostic-library/raceroom-browser-cache/","dateModified":"2026-12-22","author":{"@type":"Organization","name":"PitMedic Project"},"about":"RaceRoom Racing Experience"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#pitmedic-content">Skip to content</a>
@@ -32,18 +32,18 @@
       <span class="section-kicker">Simulator repair</span>
       <p class="library-product">RaceRoom Racing Experience</p>
       <h1>Browser cache / Error 503 / UI loading problem</h1>
-      <p>RaceRoom&#x27;s built-in browser can fail while the game is still running. Resetting BrowserData may help damaged local data, but a 503 error can also come from RaceRoom&#x27;s servers.</p>
-      <div class="issue-status"><span>Automatic repair available</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-12-04</span></div>
+      <p>A blank menu can have a local cause or a server-side cause.</p>
+      <div class="issue-status"><span>Approval required</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-12-22</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
         <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>
-          <h3>Before you start</h3><ul class="guide-checks"><li>Record the exact browser error and whether the rest of RaceRoom remains responsive.</li><li>Check RaceRoom’s official service information before resetting local data for a 503.</li><li>If current evidence supports damaged local browser state, close RaceRoom and preserve BrowserData before clearing it.</li></ul>
-          <h3>Check the result</h3><p>Relaunch and revisit the same browser screen. If a service outage persists, a rebuilt local cache will not resolve it; retain the error and retry when the service is available.</p>
-          <h3>Limits and when to stop</h3><p>Old saved recommendations are reassessed from their evidence in 1.0.0.15. Normal BrowserData startup lines remain normal. Cache clearing cannot fix RaceRoom’s remote services.</p>
+          <h3>Before you start</h3><ul class="guide-checks"><li>Compare the main profile and any numbered Install folders under My Games/SimBin. Preserve the active folder before a change.</li><li>Check for a BrowserData read error or corruption on the same line. If the server is unavailable, wait and retry.</li></ul>
+          <h3>Check the result</h3><p>Confirm the same menu opens after the service is available again. If needed, close the game and preserve the new item before restoring the original.</p>
+          <h3>Limits and when to stop</h3><p>Skip this reset when multiple RaceRoom folders exist. You may need to sign in again. A remote HTTP 503 alone cannot establish local cache damage.</p>
         </section>
-        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>PitMedic 1.0.0.15 requires an independent local cache failure before suggesting a BrowserData reset. HTTP 503 is recorded as service unavailable and does not select the reset on its own.</p><h3>Error messages PitMedic checks for</h3><ul class="signal-list"><li><code>503</code></li><li><code>BrowserData</code></li><li><code>CEF</code></li><li><code>browser cache</code></li></ul></section>
-        <section class="diagnostic-card"><h2>What PitMedic does</h2><p>For qualifying local cache evidence, the existing BrowserData recovery remains available. For HTTP 503, retry later or check RaceRoom service status. A CEF prefix on a 503 line is not proof of a damaged local cache.</p><div class="safety-note"><strong>Repair safety</strong><span>Automatic / reversible / one-click</span></div></section>
+        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>Identify the RaceRoom Racing Experience folder the game actually used before changing BrowserData.</p><h3>Error messages PitMedic checks for</h3><ul class="signal-list"><li><code>503</code></li><li><code>BrowserData</code></li><li><code>CEF</code></li><li><code>browser cache</code></li></ul></section>
+        <section class="diagnostic-card"><h2>What PitMedic does</h2><p>Version 1.1.0.1 can clear BrowserData in multiple installations. Verify that the issue is local before considering a cache refresh.</p><div class="safety-note"><strong>Repair safety</strong><span>Check scope before continuing</span></div></section>
 <section class="diagnostic-card diagnostic-example">
           <h2>Normal initialization text is not a fault</h2>
           <p class="example-label">Automated regression test passed · 2026-09-28</p>
@@ -55,7 +55,7 @@
       </div>
       <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic checks the information on your PC against this problem. It offers a repair only when the required checks match.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.1/PitMedic-Setup-x64.exe">Download v1.1.0.1</a><a class="button button-secondary" href="/simulators/raceroom/">Support for RaceRoom Racing Experience</a><small>Free and open source · Windows 10/11</small></aside>
     </div>
-    <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for RaceRoom Racing Experience</h2><div><a href="/diagnostic-library/raceroom-graphics-config/"><strong>Broken graphics / resolution configuration</strong><span>Automatic repair available</span></a><a href="/diagnostic-library/raceroom-shader-cache/"><strong>Shader cache corruption</strong><span>Automatic repair available</span></a><a href="/diagnostic-library/raceroom-user-config/"><strong>Damaged RaceRoom user configuration</strong><span>Approval required</span></a><a href="/diagnostic-library/raceroom-steam-content/"><strong>Missing or damaged Steam game files</strong><span>Approval required</span></a></div></nav>
+    <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for RaceRoom Racing Experience</h2><div><a href="/diagnostic-library/raceroom-graphics-config/"><strong>Broken graphics / resolution configuration</strong><span>Approval required</span></a><a href="/diagnostic-library/raceroom-shader-cache/"><strong>Shader cache corruption</strong><span>Approval required</span></a><a href="/diagnostic-library/raceroom-user-config/"><strong>Damaged RaceRoom user configuration</strong><span>Approval required</span></a><a href="/diagnostic-library/raceroom-steam-content/"><strong>Missing or damaged Steam game files</strong><span>Approval required</span></a></div></nav>
   </article>
   <footer>
     <a class="brand" href="/"><img src="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" alt="" /><span>Pit<em>Medic</em></span></a>

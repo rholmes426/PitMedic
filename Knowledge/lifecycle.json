@@ -213,9 +213,9 @@
     },
     {
       "id": "iracing-missing-file-privileges",
-      "kind": "simulator-repair",
-      "status": "active",
-      "lastVerified": "2026-09-03",
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-12-22",
       "reviewCadenceDays": 180
     },
     {
@@ -423,9 +423,9 @@
     },
     {
       "id": "ams2-tuning-setups",
-      "kind": "simulator-repair",
-      "status": "active",
-      "lastVerified": "2026-09-03",
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-12-22",
       "reviewCadenceDays": 180
     },
     {
@@ -444,9 +444,9 @@
     },
     {
       "id": "ams2-user-profile",
-      "kind": "simulator-repair",
-      "status": "active",
-      "lastVerified": "2026-09-03",
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-12-22",
       "reviewCadenceDays": 180
     },
     {
@@ -608,6 +608,34 @@
       "kind": "simulator-guidance",
       "status": "guidance",
       "lastVerified": "2026-12-06",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "companion-logitech-ghub-settings-save",
+      "kind": "windows-repair",
+      "status": "active",
+      "lastVerified": "2026-12-22",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-ipv6-farm-routing",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-12-22",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-ipv6-service-start",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-12-22",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "iracing-racelab-overlay",
+      "kind": "simulator-repair",
+      "status": "active",
+      "lastVerified": "2026-12-22",
       "reviewCadenceDays": 180
     }
   ]

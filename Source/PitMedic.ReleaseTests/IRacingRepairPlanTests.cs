@@ -25,7 +25,7 @@ internal static class IRacingRepairPlanTests
         {
             ("ui-render-failure", "iracing-ui-cache"),
             ("eac-error-73", "iracing-eac-reinstall"),
-            ("missing-file-privileges", "iracing-release-file-privileges"),
+
             ("ui-welcome", "iracing-ui-safe"),
             ("helper-service", "iracing-helper-service")
         })
@@ -35,6 +35,7 @@ internal static class IRacingRepairPlanTests
             // An unmapped secondary error must not mask a later supported signature.
             Check("Application fault", [connection, fault], expected);
         }
+        Check("Application fault", [connection with { SignatureId = "missing-file-privileges", Message = "missing file privileges" }], null);
         var status = new IncidentRecord
         {
             Game = "iRacing", ExitCode = 0,

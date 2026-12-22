@@ -6,6 +6,10 @@ public static class RepairCapabilityCatalog
 {
     public static IReadOnlyList<RepairCapability> Capabilities { get; } = new[]
     {
+        new RepairCapability("iracing-racelab-overlay", "Racelab overlay disappears while driving on a single monitor", "iRacing", "Configuration"),
+        new RepairCapability("iracing-ipv6-service-start", "IPv6 turns off after boot until the Helper Service restarts", "iRacing", "Configuration"),
+        new RepairCapability("iracing-ipv6-farm-routing", "Test IPv4 on one race server farm", "iRacing", "Configuration"),
+        new RepairCapability("companion-logitech-ghub-settings-save", "Logitech G HUB forgets settings after sleep or restart", "Windows", "Configuration"),
         new RepairCapability("windows-dns-cache-recovery", "Windows DNS cache refresh", "Windows", "Services & System"),
         new RepairCapability("windows-audio-service-recovery", "Start stopped Windows audio services", "Windows", "Services & System"),
         new RepairCapability("ac-video-config", "Original AC display configuration with Restore", "Assetto Corsa", "Configuration"),
@@ -38,7 +42,6 @@ public static class RepairCapabilityCatalog
         new RepairCapability("iracing-car-capability", "Car loading/content corruption", "iRacing", "Game & Content"),
         new RepairCapability("iracing-error49-capability", "Loading Error 49 / Steam track corruption", "iRacing", "Game & Content"),
         new RepairCapability("iracing-lock-capability", "Steam Content File Locked", "iRacing", "Game & Content"),
-        new RepairCapability("iracing-privileges-capability", "Steam Missing File Privileges", "iRacing", "Game & Content"),
         new RepairCapability("iracing-renderer-capability", "rendererDX11 configuration corruption", "iRacing", "Configuration"),
         new RepairCapability("iracing-trueforce-capability", "Already running / Logitech TrueForce shutdown conflict", "iRacing", "Services & System"),
         new RepairCapability("iracing-error3-capability", "Loading Error 3 / damaged user configuration", "iRacing", "Configuration"),
@@ -73,10 +76,8 @@ public static class RepairCapabilityCatalog
         new RepairCapability("ams2-vr-capability", "Broken OpenVR / Oculus configuration", "Automobilista 2", "Configuration"),
         new RepairCapability("ams2-controller-capability", "Controller / wheel configuration corruption", "Automobilista 2", "Configuration"),
         new RepairCapability("ams2-ffb-capability", "Custom FFB configuration corruption", "Automobilista 2", "Configuration"),
-        new RepairCapability("ams2-tuning-capability", "Stale / incompatible car setup data", "Automobilista 2", "Configuration"),
         new RepairCapability("ams2-default-profile-capability", "Damaged default profile settings", "Automobilista 2", "Configuration"),
         new RepairCapability("ams2-championship-capability", "Corrupted custom championship state", "Automobilista 2", "Configuration"),
-        new RepairCapability("ams2-profile-capability", "Damaged AMS2 user profile", "Automobilista 2", "Configuration"),
         new RepairCapability("ams2-content-capability", "Missing or damaged Steam game files", "Automobilista 2", "Game & Content"),
 
         // rFactor 2

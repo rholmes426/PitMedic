@@ -80,11 +80,12 @@
     "description": "An incorrect Windows clock can cause connection errors in apps that depend on accurate time."
   },
   "windows-network-health": {
-    "modified": "2026-12-04",
+    "modified": "2026-12-22",
     "available_from": "1.0.0.14",
     "intro": "When a race or another app disconnects, PitMedic can help you check what was happening on your PC's network connection.",
     "meaning": "PitMedic checks adapter status, usable addresses, configured gateways and DNS servers, and local packet counters. It uses those readings to suggest what to check next.",
     "checks": [
+      "For P-HPR or P-HPR GT CPU spikes, check iRacing 2027 Season 1 Patch 1 (2026.12.16.02) and retry the same session before changing haptic ownership or network settings. A packet warning alone cannot identify the cause.",
       "Review automatic findings under Home → Windows & Network Health.",
       "From PitMedic 1.0.0.15, Last Session shows a Network Report only when actionable evidence was detected. Monitoring still runs without the report card.",
       "Adapter discards are context. Consecutive increases in packet errors on the same adapter are required for packet-counter guidance; compare these signs with the actual connection problem."
@@ -99,11 +100,12 @@
     "repair": "Read the finding in Home or Last Session. Check the adapter, router or DHCP settings, DNS, or VPN named in that finding. PitMedic does not reset the connection or send test probes."
   },
   "windows-background-health": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-22",
     "available_from": "1.0.0.14",
     "intro": "Windows can record system problems even when your sim keeps running. PitMedic checks for some of these automatically.",
     "meaning": "While no sim is running, PitMedic checks recent System log metadata and audio services set to start automatically. It can suggest checks for problems recorded during the race as well.",
     "checks": [
+      "On Windows 11 24H2, 25H2 or 26H2, check Update History for KB5127936 followed by KB5135566 or later failing with 0x800f081f. Event 20 alone is insufficient. Check for a later success and allow Windows Update to retry. If it still fails, review Microsoft’s current-version repair and restart requirements.",
       "Review Home, under Windows & Network Health. Match the timestamp to the symptom before following a recommendation.",
       "For a stopped automatic audio service and missing sound, use the existing approval-gated audio recovery. For disk, hardware, display, DNS or update evidence, use the corresponding next step in the finding."
     ],
@@ -223,73 +225,50 @@
     "description": "When rFactor 2 closes unexpectedly, a trace log can show what it was doing alongside any Windows crash event or dump."
   },
   "iracing-missing-file-privileges": {
-    "heading": "iRacing Missing File Privileges during a Steam update",
-    "modified": "2026-11-30",
-    "title": "iRacing Missing File Privileges: Safe Steam Fix | PitMedic",
-    "description": "Check the Helper Service when Steam reports Missing File Privileges during an iRacing update. See what PitMedic can repair and what to check first.",
-    "intro": "Steam may report Missing File Privileges if the iRacing Helper Service is still using a file the update needs to replace. PitMedic checks for that combination before offering a repair.",
-    "meaning": "The message does not always mean your Windows account has lost access to the installation. The background Helper Service may have a file open that Steam needs to replace. Content File Locked can have the same cause.",
+    "modified": "2026-12-22",
+    "intro": "Access problems and active file locks have different causes.",
+    "meaning": "Access problems and active file locks have different causes.",
     "checks": [
-      "Close the iRacing simulator and finish any active session before changing update files.",
-      "Confirm the error appears while Steam is updating iRacing, rather than during an unrelated Steam download.",
-      "Check whether iRacing.com Helper Service is still running in Windows Task Manager.",
-      "Allow time for Steam validation: on a large installation it can take more than two minutes."
+      "Restart Steam and review the exact file and library in the failed download. Check whether the same library can update another title.",
+      "Check whether Steam names a file, a folder or a whole library."
     ],
-    "result": "Steam should be able to validate or update the installation after the Helper Service releases its file handles. PitMedic restarts the service afterward. If Steam still reports the error, stop rather than repeatedly deleting content and continue with iRacing's official support guidance.",
+    "result": "Retry the update and check for a new error. Treat a specific Content File Locked message separately.",
+    "limits": "Skip the service-stop suggestion for a privileges message alone. Changing folder permissions broadly can affect other games.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 can offer a service restart for this message. Check access to the installation first and contact support if the error repeats."
+    },
+    "title": "iRacing Missing File Privileges: Safe Steam Fix | PitMedic",
+    "heading": "iRacing Missing File Privileges during a Steam update",
     "related": [
       "iracing-content-file-locked",
       "iracing-helper-service",
       "iracing-update-verification",
       "iracing-car-loading-errors"
-    ],
-    "limits": "This targets the iRacing service/file-lock combination, not arbitrary Windows permissions. Do not take ownership of the full Steam library or disable security software. An active iRacing updater must finish before repair.",
-    "examples": [
-      {
-        "title": "Repair selection stays the same after saving",
-        "setup": "Synthetic findings combined an application fault with a specific service, UI, update-permissions, or Error 73 signature.",
-        "outcome": "The initial finding, saved history, and repair helper all selected the matching repair, even when the saved recommendation was old or had been changed.",
-        "scope": "This tests plan consistency; it does not execute a service restart, delete a cache, or demonstrate a successful repair on a simulator installation.",
-        "source": "https://github.com/rholmes426/PitMedic/blob/6faed4256d39b9067f8f0ccfdd08a09a2feea1e1/Source/PitMedic.ReleaseTests/IRacingRepairPlanTests.cs",
-        "validation": "https://github.com/rholmes426/PitMedic/actions/runs/36379079203/job/108790897664",
-        "verified": "2026-09-28"
-      }
-    ],
-    "manual_intro": "Use these steps only for a failed Steam update of iRacing. For Missing File Privileges, this is a check for the same service lock, not proof of a Windows permissions problem.",
-    "manual_steps": [
-      "Finish your session and close the simulator. Let any update that is still progressing finish; intervene only after it has failed.",
-      "Press Ctrl+Shift+Esc to open Task Manager. Under background processes, locate iRacing.com Helper Service, right-click it, and select End task.",
-      "Return to Steam and retry the failed iRacing update. Wait for Steam to report completion before launching the simulator.",
-      "After the update, restart Windows to restore normal background services, then open iRacing and test the session again.",
-      "If the named process is absent or the same error returns, stop here and use iRacing Support. Do not delete the Steam library or change broad folder permissions."
-    ],
-    "manual_sources": [
-      {
-        "title": "iRacing Support: Steam Content File Locked",
-        "url": "https://support.iracing.com/support/solutions/articles/31000167301-steam-accounts-getting-content-file-locked-error"
-      }
     ]
   },
   "iracing-content-file-locked": {
-    "heading": "iRacing Content File Locked during a Steam update",
-    "modified": "2026-11-30",
-    "title": "iRacing Content File Locked: Fix the Steam Update Error | PitMedic",
-    "description": "Check why Steam cannot replace an iRacing file during an update and how PitMedic can release a Helper Service file lock before validation.",
-    "intro": "Content File Locked means Steam could not replace an iRacing file. The Helper Service can cause this, so PitMedic checks it before suggesting a repair.",
-    "meaning": "The Helper Service normally runs in the background. During an update, Windows can block Steam from replacing a file the service still has open. The repair focuses on that process and leaves unrelated settings and vehicle data alone.",
+    "modified": "2026-12-22",
+    "intro": "A process may still be using the file Steam is trying to replace.",
+    "meaning": "A process may still be using the file Steam is trying to replace.",
     "checks": [
-      "Close the simulator, iRacing UI, and any active Steam update dialog.",
-      "Confirm Content File Locked names the iRacing installation.",
-      "Check Task Manager for iRacing.com Helper Service before using broader repair steps.",
-      "Preserve user setups, paints, and replays; they are not part of this targeted recovery."
+      "Confirm this is a file lock on iRacing and close the simulator. Use the separate access checks for Missing File Privileges.",
+      "Note the name Steam shows and make sure the download has actually stopped."
     ],
-    "result": "Once the service releases the file, let Steam finish its validation or download. Check that the service is running again, then retry the session. Starting validation alone does not confirm it finished.",
+    "result": "Wait for Steam to finish. Verify the service is running if it was running before, then retry the same update.",
+    "limits": "Check the Helper Service after a cancelled request. Opening Steam does not confirm a completed download.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 may stop the Helper Service and ask Steam to verify the installation. If interrupted, reopen Windows Services and confirm the Helper Service returned to its previous state."
+    },
+    "title": "iRacing Content File Locked: Fix the Steam Update Error | PitMedic",
+    "heading": "iRacing Content File Locked during a Steam update",
     "related": [
       "iracing-missing-file-privileges",
       "iracing-helper-service",
       "iracing-update-verification",
       "iracing-content-corruption"
     ],
-    "limits": "A locked file is not proof of corruption. This targets the implicated service, not all Steam processes or Windows permissions. Let an active iRacing updater finish before repair.",
     "examples": [
       {
         "title": "Steam stays visible when you reopen it",
@@ -300,68 +279,53 @@
         "validation": "https://github.com/rholmes426/PitMedic/actions/runs/36379079203/job/108790897664",
         "verified": "2026-09-28"
       }
-    ],
-    "manual_intro": "Use these steps only for a failed Steam update of iRacing. For Missing File Privileges, this is a check for the same service lock, not proof of a Windows permissions problem.",
-    "manual_steps": [
-      "Finish your session and close the simulator. Let any update that is still progressing finish; intervene only after it has failed.",
-      "Press Ctrl+Shift+Esc to open Task Manager. Under background processes, locate iRacing.com Helper Service, right-click it, and select End task.",
-      "Return to Steam and retry the failed iRacing update. Wait for Steam to report completion before launching the simulator.",
-      "After the update, restart Windows to restore normal background services, then open iRacing and test the session again.",
-      "If the named process is absent or the same error returns, stop here and use iRacing Support. Do not delete the Steam library or change broad folder permissions."
-    ],
-    "manual_sources": [
-      {
-        "title": "iRacing Support: Steam Content File Locked",
-        "url": "https://support.iracing.com/support/solutions/articles/31000167301-steam-accounts-getting-content-file-locked-error"
-      }
     ]
   },
   "iracing-loading-error-3": {
-    "heading": "iRacing Loading Error 3",
-    "modified": "2026-11-30",
-    "title": "iRacing Loading Error 3: Causes and Recovery Steps | PitMedic",
-    "description": "Troubleshoot iRacing Loading Error 3, rule out car and track problems, preserve Documents\\iRacing, and safely generate a clean configuration.",
-    "intro": "Loading Error 3 can have several causes. PitMedic checks for a car or track problem before offering a full reset of your iRacing configuration.",
-    "meaning": "Damaged car or track files, an unsupported car-and-track combination, or a damaged Documents\\iRacing profile can all cause this error. Error 3 by itself is not a reason to remove the whole profile.",
+    "modified": "2026-12-22",
+    "intro": "A folder name or a longer error number can look like an Error 3 report.",
+    "meaning": "A folder name or a longer error number can look like an Error 3 report.",
     "checks": [
-      "Try another known-good car and track combination to see whether the failure is content-specific.",
-      "Resolve a numbered car or track loading error first if iRacing reports one alongside Error 3.",
-      "Close iRacing before moving its Documents folder.",
-      "Keep setups, replays, paints, and controller information in the preserved backup."
+      "Try a supported combination, finish updates, verify installed content and check for security software blocks. Restart the Helper Service before considering a profile reset.",
+      "Read the full number in the original log. Try the same car at another track."
     ],
-    "result": "A clean profile will make iRacing request graphics configuration and controller calibration again. If the simulator then loads, restore only the personal setups, replays, and paints you need from the backup instead of copying the damaged configuration back wholesale.",
+    "result": "Retest the original session. If it still fails, close iRacing, preserve the new folder separately and put the original back.",
+    "limits": "Decline a whole-profile reset for a number beginning with 3 or a folder name. Moving Documents/iRacing takes your settings, setups, paints and replays out of use.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 may offer to rename your entire iRacing folder. Confirm the exact code and back up the folder independently before you consider this last step."
+    },
+    "title": "iRacing Loading Error 3: Causes and Recovery Steps | PitMedic",
+    "heading": "iRacing Loading Error 3",
     "related": [
       "iracing-car-loading-errors",
       "iracing-track-loading-errors",
       "iracing-renderer-config",
       "iracing-content-corruption"
-    ],
-    "limits": "A profile reset requires your approval and comes after the narrower checks. You may need to set up graphics, controls, and preferences again. The backup lets you restore the old profile; it does not mean every file in it was damaged."
+    ]
   },
   "iracing-car-loading-errors": {
-    "heading": "iRacing Loading Error 22 or 71",
-    "modified": "2026-12-06",
-    "title": "iRacing Loading Error 22 or 71: Repair Car Files | PitMedic",
-    "description": "Loading Error 22 or 71 usually points to damaged or outdated iRacing car content. Identify the affected car, preserve unrelated files, and redownload only what is needed.",
-    "intro": "Error 22 can affect a single car. Error 71 has a different content-recovery procedure. Check the exact number and installation channel before approving a repair.",
-    "meaning": "If other cars load at the same track, check the affected vehicle's files first. Error 71 can also involve shared car metadata or the pace-car safety directory. If every car fails, a single-car repair may not be enough.",
+    "modified": "2026-12-22",
+    "intro": "Earlier car names can come from a successful load.",
+    "meaning": "Earlier car names can come from a successful load.",
     "checks": [
-      "Record which car or multiclass session triggers the loading error.",
-      "Test a different car at the same track to separate car content from track content.",
-      "Close iRacing before changing files in its installation directory.",
-      "Start with the named car when it is identifiable. If several cars fail, review the shared-metadata recovery rather than removing the full cars directory.",
-      "From PitMedic 1.0.0.12, exact Loading Error 77 is routed to supported reacquisition. Only a single car/track folder identified by the Error 77 evidence may be isolated; ambiguous targets use the updater or Steam validation without folder removal.",
-      "For a one-item repair in 1.0.0.16, review the exact folder before approving. Wait for downloads to finish and retry the same session. For a repeat failure, use the linked iRacing escalation steps. Repair Tools can restore the original and preserve a replacement download."
+      "Check the session roster, pace car and pending downloads. Compare with a practice session in the same car.",
+      "Compare the car folder in the failing line with the one in the repair preview."
     ],
-    "result": "iRacing should offer the removed car or shared metadata as an update. After it is downloaded again, retry the same car-and-track combination and confirm that other installed content remains available.",
+    "result": "Retry the original session after downloads finish. Save the roster and exact message if only that field fails.",
+    "limits": "Decline any broad car or index reset based on Error 71 alone. A car mentioned in a previous log entry can be healthy.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 can offer a car index reset using names from other log lines. Cancel that action if the preview goes beyond the damaged car."
+    },
+    "title": "iRacing Loading Error 22 or 71: Repair Car Files | PitMedic",
+    "heading": "iRacing Loading Error 22 or 71",
     "related": [
       "iracing-loading-error-3",
       "iracing-track-loading-errors",
       "iracing-content-corruption",
       "iracing-update-verification"
-    ],
-    "limits": "The single-item operation in 1.0.0.16 requires the registered direct helper and updater in Program Files and one matching failure-line path. Ambiguous paths, Steam installs and unverified custom locations require a separate diagnosis. Shared indexes are preserved by this operation.",
-    "repair": "In 1.0.0.15 the index repair can remove shared metadata on the first attempt. From 1.0.0.16, exact Error 22 on a verified direct Program Files install can preserve and reacquire just the car named on the failing line. Restore is available. Check Error 71 separately."
+    ]
   },
   "iracing-eac-error73": {
     "heading": "iRacing Error 73 / Easy Anti-Cheat failure",
@@ -474,18 +438,19 @@
     "description": "A damaged shader cache can stop LMU from loading a car or track. Loading that stalls near 48% is worth checking, but that percentage alone does not identify the cause."
   },
   "lmu-startup-config": {
-    "modified": "2026-12-04",
-    "intro": "Saved display or browser settings can stop LMU before it reaches a session. Check which part of startup is failing before resetting anything.",
-    "meaning": "Saved display or browser settings can stop LMU before it reaches a session. Check which part of startup is failing before resetting anything.",
+    "modified": "2026-12-22",
+    "intro": "Graphics initialization can fail before you reach the display menu.",
+    "meaning": "Graphics initialization can fail before you reach the display menu.",
     "checks": [
-      "Note whether a window appears, stays black, or closes before the menu.",
-      "Check the current trace for Config_DX11, dx11 configuration, or CEF initialization failures.",
-      "Close LMU and keep the existing configuration backup and display settings before a targeted reset."
+      "Close LMU and check the active installation in Steam. Preserve the file before changing display preferences.",
+      "Look for a failure reading the INI in UserData. A filename in a routine startup message is insufficient."
     ],
-    "result": "Relaunch to the menu, confirm resolution and display selection, then load a session. If a CEF setting was tested and did not help, restore its previous value.",
-    "limits": "A black screen alone does not establish configuration corruption. Do not reset the entire profile for a clearly identified driver or game-content failure; change only the implicated settings.",
-    "description": "Saved display or browser settings can stop LMU before it reaches a session. Check which part of startup is failing before resetting anything.",
-    "repair": "PitMedic preserves and resets the named DX11 configuration files when matching current evidence supports that recovery. It does not clear a CEF browser cache as part of this operation. Current LMU frontend behavior and the two supported INI filenames should be kept separate from historical browser-related advice."
+    "result": "Restart LMU. Check resolution and display mode, then test the same session. Restore the original if it made no difference.",
+    "limits": "Skip the reset if UserData includes other copies or a competing dx11_config.ini. Keep archives outside the repair scope.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 searches below UserData for both configuration names and can include backups. Check for archived copies before accepting a reset."
+    }
   },
   "lmu-plugin-conflict": {
     "modified": "2026-12-04",
@@ -603,16 +568,19 @@
     "description": "If LMU will not join an online session, try an offline session first. Connection problems and local loading crashes need different checks."
   },
   "iracing-helper-service": {
-    "modified": "2026-11-30",
-    "intro": "The iRacing UI depends on the iRacing.com Helper Service. A stopped service can cause a Not In Service message, but a brief stop during an update is normal.",
-    "meaning": "The iRacing UI depends on the iRacing.com Helper Service. A stopped service can cause a Not In Service message, but a brief stop during an update is normal.",
+    "modified": "2026-12-22",
+    "intro": "A service restart during an update can interrupt installation.",
+    "meaning": "A service restart during an update can interrupt installation.",
     "checks": [
-      "Finish any active iRacing update and allow its settling period to end.",
-      "Open Windows Services and check iRacing.com Helper Service; record whether it is missing, stopped, or running.",
-      "If multiple iRacing copies are installed, compare the service location with the UI shortcut target before restarting anything."
+      "Close the simulator and complete updates. If only the IPv6 switch fails after boot, record whether restarting the service fixes it.",
+      "Check whether the service is stopped or still starting in Windows Services."
     ],
-    "result": "After the service restart, confirm its state is Running and retry opening the UI and a test session. A service that immediately stops again needs its error investigated.",
-    "limits": "Restarting the service does not repair a damaged car, UI cache, or mismatched installation. A missing service may require the vendor installation workflow rather than repeated restart attempts.",
+    "result": "Reopen the UI and start a practice session. Record any service or sign-in error that remains.",
+    "limits": "Check the service state after an interrupted restart. Avoid repeating restarts while an update is still active.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 can request a restart. Confirm the service returns to Running before you open the UI."
+    },
     "examples": [
       {
         "title": "Repair selection stays the same after saving",
@@ -632,20 +600,22 @@
         "validation": "https://github.com/rholmes426/PitMedic/actions/runs/36379079203/job/108790897664",
         "verified": "2026-09-28"
       }
-    ],
-    "description": "The iRacing UI depends on the iRacing.com Helper Service. A stopped service can cause a Not In Service message, but a brief stop during an update is normal."
+    ]
   },
   "iracing-ui-cache": {
-    "modified": "2026-12-04",
-    "intro": "If the iRacing UI is blank or frozen, damaged UI data may be involved. Check that the problem is in the UI itself before clearing its Electron cache.",
-    "meaning": "If the iRacing UI is blank or frozen, damaged UI data may be involved. Check that the problem is in the UI itself before clearing its Electron cache.",
+    "modified": "2026-12-22",
+    "intro": "Local launcher data can outlast a UI update.",
+    "meaning": "Local launcher data can outlast a UI update.",
     "checks": [
-      "Check whether the UI itself is blank, frozen, or unable to render, rather than a simulator session crashing after launch.",
-      "Record the time and look for matching UI failure evidence. The logger name iracing-electron or a connection-reset message alone is insufficient.",
-      "Close the UI and let any updater finish; preserve relevant UI data before clearing %APPDATA%\\iracing-electron."
+      "Check service availability and wait for updates to finish. Confirm the problem persists after reopening the UI.",
+      "Check the same page in a browser and note any outage or connection error."
     ],
-    "result": "Relaunch the UI and retry the screen that failed. If it renders normally, test launching a session separately; a remaining simulator crash needs its own diagnosis.",
-    "limits": "The operation may sign you out or discard unsaved UI state. Missing/empty, oversized, linked or changing cache data stops the reset. It targets the current Windows account and does not repair an unavailable iRacing service or a simulator crash.",
+    "result": "Launch the UI, sign in and open the same page. Restore the backup if refreshing the cache made things worse.",
+    "limits": "Close the UI first and verify the Helper Service after any interruption. Be prepared to sign in again.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 can preserve and clear the launcher cache. If you cancel during service recovery, check the service state before reopening iRacing."
+    },
     "examples": [
       {
         "title": "A launcher connection reset is not a cache diagnosis",
@@ -657,9 +627,7 @@
         "verified": "2026-09-28"
       }
     ],
-    "description": "If the iRacing UI is blank or frozen, damaged UI data may be involved. Check that the problem is in the UI itself before clearing its Electron cache.",
-    "user_requested": true,
-    "repair": "From PitMedic 1.0.0.15, select the blank/frozen UI symptom in iRacing Repair Tools. Close the UI/simulator/updater and approve a bounded backup and reset of the current user’s iracing-electron files, followed by a Helper Service restart. Open the UI again and retest. Restore preserves regenerated files before recovering the previous cache."
+    "user_requested": true
   },
   "iracing-ui-safe": {
     "modified": "2026-12-04",
@@ -741,20 +709,19 @@
     "repair": "Identify the conflicting setting or installation first, then use the matching fix. Moving Documents or uninstalling software requires your approval."
   },
   "iracing-track-loading-errors": {
-    "modified": "2026-12-06",
-    "intro": "Record the exact track loading error and whether you use Steam or the direct iRacing installer. Steam Error 49 and direct-install update failures need different repair steps.",
-    "meaning": "Record the exact track loading error and whether you use Steam or the direct iRacing installer. Steam Error 49 and direct-install update failures need different repair steps.",
+    "modified": "2026-12-22",
+    "intro": "Error 49 is specific to Steam. Errors 61, 62 and 72 can involve one track.",
+    "meaning": "Error 49 is specific to Steam. Errors 61, 62 and 72 can involve one track.",
     "checks": [
-      "Record the complete loading error, track layout, car, and whether the installation is managed by Steam.",
-      "Try the same car at another track to see whether the failure follows the track.",
-      "Close iRacing and preserve track index metadata before the supported reset or validation.",
-      "From PitMedic 1.0.0.12, exact Loading Error 77 is routed to supported reacquisition. Only a single car/track folder identified by the Error 77 evidence may be isolated; ambiguous targets use the updater or Steam validation without folder removal.",
-      "For a one-item repair in 1.0.0.16, review the exact folder before approving. Wait for downloads to finish and retry the same session. For a repeat failure, use the linked iRacing escalation steps. Repair Tools can restore the original and preserve a replacement download."
+      "For Error 62 sign in again and restart first. For Steam Error 49 let verification and downloads finish.",
+      "Check whether another layout or track loads with the same car."
     ],
-    "result": "Complete Steam validation or the direct iRacing update, then retry the original track and layout. Check that the exact loading error has cleared.",
-    "limits": "The single-item operation in 1.0.0.16 requires the registered direct helper and updater in Program Files and one matching failure-line path. Ambiguous paths, Steam installs and unverified custom locations require a separate diagnosis. Shared indexes are preserved by this operation.",
-    "description": "Record the exact track loading error and whether you use Steam or the direct iRacing installer.",
-    "repair": "Steam Error 49 starts Steam verification in 1.0.0.15 and later. The 1.0.0.15 track index repair can also remove shared metadata. From 1.0.0.16 exact Error 61 or 72 on a verified direct Program Files install can isolate just the named track and start the updater. Restore is available."
+    "result": "Retry the same layout and session. If it still fails, keep the new log and the original backup.",
+    "limits": "Decline an index reset or a download for a different track. Keep tracks.dat and version.txt intact when the target is uncertain.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 can include shared metadata or tracks mentioned earlier in the log. If the exact track is uncertain, use the official updater to check that track first."
+    }
   },
   "iracing-trueforce-stale-state": {
     "modified": "2026-11-30",
@@ -833,10 +800,11 @@
     "description": "If iRacing keeps crashing, consider a Windows integrity check after ruling out more specific causes. An exception code alone does not prove Windows is damaged."
   },
   "iracing-renderer-config": {
-    "modified": "2026-12-04",
+    "modified": "2026-12-22",
     "intro": "If Graphics Config fails or renderer settings are damaged, rebuilding those settings may help. First check whether an available iRacing update already fixes your exact symptom.",
     "meaning": "If Graphics Config fails or renderer settings are damaged, rebuilding those settings may help. First check whether an available iRacing update already fixes your exact symptom.",
     "checks": [
+      "If only a Racelab overlay disappears, check that it is enabled, visible and running. On a single monitor try borderless windowed mode and relaunch before resetting the renderer.",
       "Use PitMedic 1.0.0.15 or later for a mode-specific reset with Restore.",
       "Record which display mode fails and compare the symptom with current iRacing release notes.",
       "Close iRacing, its UI and updates. Choose only the affected mode in Repair Tools and review the preferences that may reset.",
@@ -878,31 +846,34 @@
     "repair": "From PitMedic 1.0.0.15, choose the EVO desktop or VR display symptom in Repair Tools. After approval, PitMedic preserves and regenerates only video.videosettings or vr.videosettings in Windows’ active Saved Games/ACE folder for EVO 0.5.2 and later. The other display mode and historical Documents settings remain intact. Restore is available."
   },
   "raceroom-graphics-config": {
-    "modified": "2026-12-04",
-    "intro": "Check RaceRoom's display settings if it opens to a black screen, minimizes, or stops working after a monitor or resolution change.",
-    "meaning": "Check RaceRoom's display settings if it opens to a black screen, minimizes, or stops working after a monitor or resolution change.",
+    "modified": "2026-12-22",
+    "intro": "A display-mode problem can show up immediately after changing monitors.",
+    "meaning": "A display-mode problem can show up immediately after changing monitors.",
     "checks": [
-      "Record the selected monitor and resolution and check for graphics_options.xml evidence.",
-      "Close RaceRoom and preserve UserData\\graphics_options.xml before removing its active copy.",
-      "Write down the settings you will need to enter again. Change only the files named in this check."
+      "Compare the main profile and any numbered Install folders under My Games/SimBin. Preserve the active folder before a change.",
+      "Check resolution, refresh rate and Windows display selection before resetting the XML."
     ],
-    "result": "Reopen RaceRoom and review the rebuilt display settings. Check the intended monitor and load a test session. If the problem remains, save the new log and restore the backup with RaceRoom closed.",
-    "limits": "A display reset does not reinstall a driver or diagnose a GPU fault.",
-    "description": "Check RaceRoom's display settings if it opens to a black screen, minimizes, or stops working after a monitor or resolution change.",
-    "detection": "From PitMedic 1.0.0.15, a graphics/display-specific failure is required. A generic application fault remains a finding without a guessed settings reset. Old saved recommendations are reassessed from their evidence."
+    "result": "Confirm the game opens on the intended screen at a supported resolution. If needed, close the game and preserve the new item before restoring the original.",
+    "limits": "Skip this reset when multiple RaceRoom folders exist. You may need to set resolution and display mode again. For an unsupported refresh rate, check the monitor’s supported modes first.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 can reset graphics_options.xml in several profiles. Confirm which profile contains the affected display settings."
+    }
   },
   "raceroom-shader-cache": {
-    "modified": "2026-12-04",
-    "intro": "If RaceRoom repeatedly reports shader or cache failures, its shader cache may need rebuilding.",
-    "meaning": "If RaceRoom repeatedly reports shader or cache failures, its shader cache may need rebuilding.",
+    "modified": "2026-12-22",
+    "intro": "A first launch after an update may spend extra time compiling shaders.",
+    "meaning": "A first launch after an update may spend extra time compiling shaders.",
     "checks": [
-      "RaceRoom 0.9.9.34 and later can rebuild a damaged shader cache and retry failed shader work. Check whether the same launch recovered before choosing a separate reset. PitMedic does not yet suppress findings based on an unverified guessed recovery message.",
-      "Look for an actual shader compilation or cache failure; ShaderCache initialized successfully is normal.",
-      "Close RaceRoom and preserve UserData\\ShaderCache.bin before removing its active copy.",
-      "Write down the settings you will need to enter again. Change only the files named in this check."
+      "Compare the main profile and any numbered Install folders under My Games/SimBin. Preserve the active folder before a change.",
+      "Look for an explicit failure to open or rebuild ShaderCache.bin."
     ],
-    "result": "Reopen RaceRoom and let the shader cache rebuild, then retry the load or graphics action that failed. If it still fails, save the new log and restore the backup with RaceRoom closed.",
-    "limits": "A normal cache mention is insufficient. Do not reset the full user profile for a single cache failure.",
+    "result": "Load the same track twice and compare the second start. If needed, close the game and preserve the new item before restoring the original.",
+    "limits": "Skip this reset when multiple RaceRoom folders exist. The first load can take longer while shaders rebuild.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 can clear the shader cache in more than one profile, making each affected profile rebuild it on the next load."
+    },
     "examples": [
       {
         "title": "Normal initialization text is not a fault",
@@ -913,8 +884,7 @@
         "validation": "https://github.com/rholmes426/PitMedic/actions/runs/36379079203/job/108790897664",
         "verified": "2026-09-28"
       }
-    ],
-    "description": "If RaceRoom repeatedly reports shader or cache failures, its shader cache may need rebuilding."
+    ]
   },
   "acc-game-user-settings": {
     "modified": "2026-12-04",
@@ -982,34 +952,37 @@
     "description": "ACC may lose the expected wheel response if it cannot read its force-feedback settings."
   },
   "ams2-vr-config": {
-    "modified": "2026-11-30",
-    "intro": "Damaged saved VR settings can stop AMS2 from starting in a headset.",
-    "meaning": "Damaged saved VR settings can stop AMS2 from starting in a headset.",
+    "modified": "2026-12-22",
+    "intro": "OpenVR and Oculus each have separate graphics and headset settings.",
+    "meaning": "OpenVR and Oculus each have separate graphics and headset settings.",
     "checks": [
-      "Record whether the same content starts on a monitor and which OpenVR or Oculus file the failure identifies.",
-      "Close Automobilista 2 and preserve the implicated OpenVR/Oculus graphics and settings XML files before removing its active copy.",
-      "Write down the settings you will need to enter again. Change only the files named in this check."
+      "Check the active account and the exact filename. Cancel if the preview includes another profile, display mode or a Steam verification.",
+      "Identify the XML in the failing read. A headset name alone cannot pick the right file."
     ],
-    "result": "Reopen AMS2, review the rebuilt VR settings, and test the same session in your headset. If it still fails to display correctly, save the new log and restore the backup with AMS2 closed.",
-    "limits": "Only the implicated VR XML files belong in this reset. It does not replace the VR runtime or reset unrelated controller data.",
-    "description": "Damaged saved VR settings can stop AMS2 from starting in a headset."
+    "result": "Launch with the same headset and runtime. Check the other display modes too. Close AMS2 before restoring a previous file.",
+    "limits": "Avoid a broad reset that could affect another account or runtime. Back up the affected item before changing anything.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 can reset all four VR files together. Cancel that reset if the fault affects just one setting or runtime."
+    }
   },
   "ams2-controller-config": {
-    "modified": "2026-11-30",
-    "intro": "After a USB, driver, or device change, AMS2 may need new controller bindings if its saved configuration no longer works.",
-    "meaning": "After a USB, driver, or device change, AMS2 may need new controller bindings if its saved configuration no longer works.",
+    "modified": "2026-12-22",
+    "intro": "A broken binding and an unreadable settings file need different checks.",
+    "meaning": "A broken binding and an unreadable settings file need different checks.",
     "checks": [
-      "A Reiza staff response on September 20, 2026 recommends disabling Steam Input for AMS2 when a wheel or paddles stop working. Record the prior per-game setting, close AMS2, test the AMS2-only override, then retest steering and paddles. Restore the prior setting if ineffective. Do not change the global Steam setting or apply this automatically to gamepads. The thread does not confirm success on the original poster's PC.",
-      "Check device visibility in Windows and record the wheel/pedal connections before blaming the saved configuration.",
-      "Close Automobilista 2 and preserve default.controllersettings.v1.03.sav before removing its active copy.",
-      "Write down the settings you will need to enter again. Change only the files named in this check."
+      "Check the active account and the exact filename. Cancel if the preview includes another profile, display mode or a Steam verification.",
+      "Confirm Windows sees the wheel and pedals before looking at saved controls."
     ],
-    "result": "Reopen AMS2 and recreate the bindings and calibration. Test steering, pedals, and buttons in a session. If the problem remains, save the new log and restore the backup with AMS2 closed.",
-    "limits": "You must remap and calibrate controls. A reset does not repair a missing device or guarantee stable USB enumeration.",
+    "result": "Remap and test steering, pedals and buttons. Close AMS2 before restoring a previous file.",
+    "limits": "Avoid a broad reset that could affect another account or runtime. Back up the affected item before changing anything.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 can reset controller files in multiple account folders. Keep the originals and confirm the driver account before making a change."
+    },
     "related": [
       "ams2-steam-input-guidance"
-    ],
-    "description": "After a USB, driver, or device change, AMS2 may need new controller bindings if its saved configuration no longer works."
+    ]
   },
   "ams2-ffb-custom": {
     "modified": "2026-11-30",
@@ -1025,17 +998,19 @@
     "description": "An invalid custom force-feedback file can cause AMS2 to report setup or parsing errors."
   },
   "ams2-default-profile": {
-    "modified": "2026-11-30",
-    "intro": "Use this check when the error specifically names AMS2's default.sav profile.",
-    "meaning": "Use this check when the error specifically names AMS2's default.sav profile.",
+    "modified": "2026-12-22",
+    "intro": "The main driver profile and controller mappings use different files.",
+    "meaning": "The main driver profile and controller mappings use different files.",
     "checks": [
-      "Distinguish default.sav errors from controller-specific profile errors and note which settings or mode fail.",
-      "Close Automobilista 2 and preserve default.sav before removing its active copy.",
-      "Write down the settings you will need to enter again. Change only the files named in this check."
+      "Check the active account and the exact filename. Cancel if the preview includes another profile, display mode or a Steam verification.",
+      "Match the numbered savegame folder to the driver whose settings failed."
     ],
-    "result": "Reopen AMS2 and review the new default profile settings, then retry the action that failed. If it still fails, save the new log and restore the backup with AMS2 closed.",
-    "limits": "Default preferences may need to be set again. Use the controller-specific guide when that separate file is implicated.",
-    "description": "Use this check when the error specifically names AMS2's default.sav profile."
+    "result": "Review driver preferences and retry the action that failed. Close AMS2 before restoring a previous file.",
+    "limits": "Avoid a broad reset that could affect another account or runtime. Back up the affected item before changing anything.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 may propose Steam verification or a full profile reset instead of repairing default.sav. Cancel either suggestion for an isolated settings error."
+    }
   },
   "ace-user-profile": {
     "modified": "2026-11-30",
@@ -1051,17 +1026,19 @@
     "description": "Try a new EVO profile only after smaller repairs have failed and the current logs point to damaged configuration."
   },
   "raceroom-user-config": {
-    "modified": "2026-11-30",
-    "intro": "Try a new RaceRoom profile only after smaller repairs have failed and the current logs point to damaged configuration.",
-    "meaning": "Try a new RaceRoom profile only after smaller repairs have failed and the current logs point to damaged configuration.",
+    "modified": "2026-12-22",
+    "intro": "A clean profile is a last step for a persistent settings failure.",
+    "meaning": "A clean profile is a last step for a persistent settings failure.",
     "checks": [
-      "Identify the repeated startup failure and record which targeted cache, display, or controller repairs have already been tried.",
-      "Locate the RaceRoom Racing Experience user folder in the actual user profile, including any redirected Documents location.",
-      "Close RaceRoom and preserve the complete affected data before approving a move of the active copy."
+      "Compare the main profile and any numbered Install folders under My Games/SimBin. Preserve the active folder before a change.",
+      "Try the specific graphics, shader or browser check first."
     ],
-    "result": "Relaunch RaceRoom to create clean user data, review graphics and controls, and retry the original failure. If it works, bring back personal data selectively; if it fails, restore the preserved profile with the simulator closed.",
-    "limits": "A new profile may reset preferences and bindings or leave saved data temporarily unavailable. It does not repair drivers, hardware, or game files. Keep the backup and test before copying the old configuration back.",
-    "description": "Try a new RaceRoom profile only after smaller repairs have failed and the current logs point to damaged configuration."
+    "result": "Check controls, graphics and sign-in before deciding whether to keep the clean profile. If needed, close the game and preserve the new item before restoring the original.",
+    "limits": "Skip this reset when multiple RaceRoom folders exist. All settings and controls in that folder will be unavailable until restored or reconfigured.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 may choose the main user folder even if you play from a numbered installation. Cancel the move if the path is wrong."
+    }
   },
   "acc-user-profile": {
     "modified": "2026-11-30",
@@ -1077,17 +1054,19 @@
     "description": "Try a new ACC profile only after smaller repairs have failed and the current logs point to damaged configuration."
   },
   "ams2-user-profile": {
-    "modified": "2026-11-30",
-    "intro": "Try a new AMS2 profile only after smaller repairs have failed and the current logs point to damaged configuration.",
-    "meaning": "Try a new AMS2 profile only after smaller repairs have failed and the current logs point to damaged configuration.",
+    "modified": "2026-12-22",
+    "intro": "A single unreadable file can prevent some settings from loading.",
+    "meaning": "A single unreadable file can prevent some settings from loading.",
     "checks": [
-      "Identify the repeated startup failure and record which targeted cache, display, or controller repairs have already been tried.",
-      "Locate Documents\\Automobilista 2 in the actual user profile, including any redirected Documents location.",
-      "Close Automobilista 2 and preserve the complete affected data before approving a move of the active copy."
+      "Check the active account under savegame. Compare the failed filename with default.sav and default.controllersettings.v1.03.sav.",
+      "Check whether a second account or a different championship works."
     ],
-    "result": "Relaunch Automobilista 2 to create clean user data, review graphics and controls, and retry the original failure. If it works, bring back personal data selectively; if it fails, restore the preserved profile with the simulator closed.",
-    "limits": "A new profile may reset preferences and bindings or leave saved data temporarily unavailable. It does not repair drivers, hardware, or game files. Keep the backup and test before copying the old configuration back.",
-    "description": "Try a new AMS2 profile only after smaller repairs have failed and the current logs point to damaged configuration."
+    "result": "Test the same account and mode. Preserve a regenerated file separately if you put the original back.",
+    "limits": "Skip a whole-folder move when a single profile file is implicated. It can take other accounts and setups out of use.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 can rename the entire Automobilista 2 folder. Preserve every account before considering that action."
+    }
   },
   "ace-steam-content": {
     "modified": "2026-11-30",
@@ -1187,16 +1166,19 @@
     "description": "Steam can check missing or unreadable AMS2 game files. First confirm the error names a file that belongs to the installed game."
   },
   "raceroom-browser-cache": {
-    "modified": "2026-12-04",
-    "intro": "RaceRoom's built-in browser can fail while the game is still running. Resetting BrowserData may help damaged local data, but a 503 error can also come from RaceRoom's servers.",
-    "meaning": "RaceRoom's built-in browser can fail while the game is still running. Resetting BrowserData may help damaged local data, but a 503 error can also come from RaceRoom's servers.",
+    "modified": "2026-12-22",
+    "intro": "A blank menu can have a local cause or a server-side cause.",
+    "meaning": "A blank menu can have a local cause or a server-side cause.",
     "checks": [
-      "Record the exact browser error and whether the rest of RaceRoom remains responsive.",
-      "Check RaceRoom’s official service information before resetting local data for a 503.",
-      "If current evidence supports damaged local browser state, close RaceRoom and preserve BrowserData before clearing it."
+      "Compare the main profile and any numbered Install folders under My Games/SimBin. Preserve the active folder before a change.",
+      "Check for a BrowserData read error or corruption on the same line. If the server is unavailable, wait and retry."
     ],
-    "result": "Relaunch and revisit the same browser screen. If a service outage persists, a rebuilt local cache will not resolve it; retain the error and retry when the service is available.",
-    "limits": "Old saved recommendations are reassessed from their evidence in 1.0.0.15. Normal BrowserData startup lines remain normal. Cache clearing cannot fix RaceRoom’s remote services.",
+    "result": "Confirm the same menu opens after the service is available again. If needed, close the game and preserve the new item before restoring the original.",
+    "limits": "Skip this reset when multiple RaceRoom folders exist. You may need to sign in again. A remote HTTP 503 alone cannot establish local cache damage.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 can clear BrowserData in multiple installations. Verify that the issue is local before considering a cache refresh."
+    },
     "examples": [
       {
         "title": "Normal initialization text is not a fault",
@@ -1207,10 +1189,7 @@
         "validation": "https://github.com/rholmes426/PitMedic/actions/runs/36379079203/job/108790897664",
         "verified": "2026-09-28"
       }
-    ],
-    "description": "RaceRoom's built-in browser can fail while the game is still running.",
-    "detection": "PitMedic 1.0.0.15 requires an independent local cache failure before suggesting a BrowserData reset. HTTP 503 is recorded as service unavailable and does not select the reset on its own.",
-    "repair": "For qualifying local cache evidence, the existing BrowserData recovery remains available. For HTTP 503, retry later or check RaceRoom service status. A CEF prefix on a 503 line is not proof of a damaged local cache."
+    ]
   },
   "acc-trueforce": {
     "modified": "2026-12-06",
@@ -1254,17 +1233,19 @@
     "detection": "From PitMedic 1.0.0.15, a graphics/display-specific failure is required. A generic application fault remains a finding without a guessed settings reset. Old saved recommendations are reassessed from their evidence."
   },
   "ams2-tuning-setups": {
-    "modified": "2026-11-30",
-    "intro": "If a car goes back to its factory setup, check AMS2's setup-autoload setting first. Your saved tuning data may still be fine.",
-    "meaning": "If a car goes back to its factory setup, check AMS2's setup-autoload setting first. Your saved tuning data may still be fine.",
+    "modified": "2026-12-22",
+    "intro": "A physics update can change how a familiar setup feels.",
+    "meaning": "A physics update can change how a familiar setup feels.",
     "checks": [
-      "Record the installed version and check the Gameplay setup-autoload setting.",
-      "Try manually loading the saved setup and compare the affected car with its factory setup.",
-      "Only if evidence identifies incompatible setup data, close AMS2 and preserve the implicated tuning folders before moving active copies aside."
+      "Relaunch AMS2 after the 1.7 update. Check the autoload preference and load a known setup manually for the same car and track.",
+      "Check whether a factory setup works and whether the problem follows just one save."
     ],
-    "result": "The affected car should load with factory settings. If a saved setup still fails, keep it preserved and rebuild it against the current version rather than restoring all old setup data.",
-    "limits": "AMS2 1.6.8 changed the default autoload behavior, as described in the linked notes. A clean setup test does not recover an overwritten setup or prove a physics-update incompatibility on its own.",
-    "description": "If a car goes back to its factory setup, check AMS2's setup-autoload setting first. Your saved tuning data may still be fine."
+    "result": "Compare a second saved setup. If only one fails, keep both files and record the exact account, build and error.",
+    "limits": "Skip the legacy setup-folder reset. It may move other drivers’ setups and miss the version currently in use.",
+    "earlier_release": {
+      "before": "1.1.0.2",
+      "repair": "Version 1.1.0.1 can move legacy tuning folders for several accounts. Leave these folders in place while checking how the current build loads saved setups."
+    }
   },
   "ams2-championship-state": {
     "modified": "2026-12-06",
@@ -1316,10 +1297,11 @@
     "description": "PitMedic can restart Fanatec software after a confirmed app crash or when a process remains open. A device, driver, or firmware fault needs separate checks."
   },
   "companion-logitech-ghub-service-recovery": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-22",
     "intro": "If G HUB has crashed or left a process running, PitMedic can restart the app and its supported service. Check whether the failure is in G HUB before investigating the device, driver, or firmware.",
     "meaning": "If G HUB has crashed or left a process running, PitMedic can restart the app and its supported service. Check whether the failure is in G HUB before investigating the device, driver, or firmware.",
     "checks": [
+      "If G HUB opens but forgets changes after sleep, inspect the read-only flags on settings.db and settings.backup before restarting services.",
       "G HUB 2026.7.1011216 addresses a blocked app-to-service connection, process update issues, and cases where quitting from the tray left the agent running. Compare the installed version before repeating recovery for those symptoms.",
       "2026.6.974819 (September 21, 2026) fixes G29/G920 input not registering inside G HUB, tray-process crashes when Windows switches light/dark mode, and updater memory leaks causing excess memory/disk use during downloads. Match the exact symptom and retest after a supported manual update; missing input inside G HUB does not prove a simulator binding fault.",
       "Close every supported simulator and save any work in the companion app.",
@@ -1343,10 +1325,11 @@
     "description": "If G HUB has crashed or left a process running, PitMedic can restart the app and its supported service."
   },
   "companion-simagic-clean-recovery": {
-    "modified": "2026-12-04",
+    "modified": "2026-12-22",
     "intro": "If SimPro Manager crashes or leaves a process running, PitMedic can restart the app. Confirm that firmware flashing has finished, then check whether the problem is in the app, device, or driver.",
     "meaning": "If SimPro Manager crashes or leaves a process running, PitMedic can restart the app. Confirm that firmware flashing has finished, then check whether the problem is in the app, device, or driver.",
     "checks": [
+      "For P-HPR or P-HPR GT CPU spikes, check iRacing 2027 Season 1 Patch 1 (2026.12.16.02) and retry the same session before changing haptic ownership or network settings. A packet warning alone cannot identify the cause.",
       "SimPro 3.2.6 (December 3, 2026) documents GT Neo reconnection after PC shutdown/restart, telemetry compatibility and an EVO Pro torque correction. Match hardware and firmware before following the vendor’s manual update. A PitMedic restart does not apply those device fixes.",
       "SimPro 3.2.3 (October 14, 2026) fixes some failures to launch and shortcuts that stopped working after reinstalling. If affected on 3.2.2, follow SIMAGIC's supported manual update to 3.2.3 or a later compatible release, with the game and Steam closed. Preserve profiles and verify the installed executable path. GT Neo / Neo X push-pull and three-way paddle fixes involve device firmware and remain a separate manual vendor procedure.",
       "For repeated Windows Reliability Monitor failures or shutdown prompts, compare SimPro with 3.2.2 (September 22, 2026). Review hardware compatibility and the manual vendor update; preserve genuine fault evidence.",
@@ -1398,12 +1381,13 @@
   },
   "lmu-vendor-update-guidance": {
     "heading": "Released crash, team-sync and RaceHub data fixes",
-    "modified": "2026-11-30",
+    "modified": "2026-12-22",
     "title": "Released crash, team-sync and RaceHub data fixes | PitMedic",
     "description": "Check whether your LMU build or RaceHub version has a published fix for the crash, team-sync delay, or missing telemetry you are seeing.",
     "intro": "LMU 1.4.2 includes fixes for shared-memory threading and certain temporary-car, car-position, and session-join crashes. Version 1.4.2.1 fixes long team-event synchronization. Check these updates before resetting an older affected build. Missing RaceHub TC/ABS data has a separate fix in RaceHub 4.5.1. Keep the logs and retest the same session.",
     "meaning": "Compare your installed LMU version and the session that failed with the published fix. A general crash or slow join alone does not confirm a match.",
     "checks": [
+      "LMU 1.5.0.2 addresses repeated force feedback pauses during device reinitialization and specific replay and HUD crashes. Retest with unchanged bindings first. A persistent disconnect needs separate checks.",
       "Record the LMU build and whether the problem occurs in hosted/practice sessions, during a session join, or while syncing into a team event.",
       "For an older affected build, use the supported update and retry the same car, track and session type.",
       "If only RaceHub TC/ABS data is missing, compare the RaceHub version with 4.5.1 before changing LMU settings."
@@ -1420,12 +1404,13 @@
   },
   "ace-companion-update-guidance": {
     "heading": "SimPro startup conflicts and RaceHub display data",
-    "modified": "2026-11-30",
+    "modified": "2026-12-22",
     "title": "SimPro startup conflicts and RaceHub display data | PitMedic",
     "description": "First identify which wheel app is running and whether EVO itself fails to start or only the peripheral's displayed data is wrong.",
     "intro": "SIMAGIC's SimPro 3.0.3 notes from May 7, 2026 describe an EVO startup and crash conflict. Check your installed SimPro generation and its supported update. RaceHub 4.5.1 separately fixes EVO DRS data and uses core tyre temperature to match the sim. Update the relevant app manually and retest before considering an EVO profile reset.",
     "meaning": "First identify which wheel app is running and whether EVO itself fails to start or only the peripheral's displayed data is wrong.",
     "checks": [
+      "In EVO 0.10.2, force feedback switches off in menus, on the map and while paused. Compare parked, paused and on-track behavior. Test paddles and the H-shifter while driving before resetting wheel settings.",
       "Record the EVO build, installed SimPro or RaceHub version, and whether the problem concerns startup or only peripheral data.",
       "Review vendor hardware compatibility and the supported update path; never interrupt firmware flashing.",
       "Retest the same launch or DRS/temperature display after the vendor update. Preserve settings and captured faults."
@@ -1527,12 +1512,13 @@
   },
   "raceroom-loading-ffb-update-guidance": {
     "heading": "RaceRoom startup, loading and force feedback update checks",
-    "modified": "2026-12-04",
+    "modified": "2026-12-22",
     "title": "RaceRoom startup, loading and force feedback update checks | PitMedic",
     "description": "Record the RaceRoom version and whether the problem happens at the end of loading, during a multiplayer join, or with a wheel using a gamepad profile.",
     "intro": "RaceRoom 0.9.9.14 fixes one crash near the end of loading. Version 0.9.9.15 fixes another when joining multiplayer, along with certain wheel force-feedback dropouts and stutters. If your older build has a matching symptom, let Steam finish the supported update. Retry the same session and controls before resetting graphics or profiles.",
     "meaning": "Record the RaceRoom version and whether the problem happens at the end of loading, during a multiplayer join, or with a wheel using a gamepad profile.",
     "checks": [
+      "RaceRoom 0.9.9.42 changed manual with auto-blip to manual with auto-clutch and blip once. Check the selected assist and try a standing start. Reselect your previous mode if you prefer it.",
       "Check current RaceRoom 0.9.9.38 / build 27115066 against regional-format startup crashes, low-memory or older-GPU UI fallback, competition loading, controller-profile and Fanatec cases. Apply the supported Steam update and retest the same scenario.",
       "Versions 0.9.9.34 and later can rebuild a corrupt shader cache or retry shader work internally. A single failure line does not prove the game failed to recover; preserve the current log before considering a reset.",
       "Record the client version and whether the crash occurs at the end of loading or only when joining multiplayer. For force feedback loss, note the wheelbase and whether the active profile was created for a gamepad.",
@@ -1563,10 +1549,11 @@
   },
   "lmu-controller-config": {
     "available_from": "1.0.0.12",
-    "modified": "2026-12-06",
+    "modified": "2026-12-22",
     "intro": "If LMU's wheel, pedal, or button bindings stop working, PitMedic can back up and reset its four controller configuration files.",
     "meaning": "You choose this settings test yourself. It does not confirm a fault in the hardware, firmware, or game.",
     "checks": [
+      "LMU 1.5.0.2 addresses repeated force feedback pauses during device reinitialization and specific replay and HUD crashes. Retest with unchanged bindings first. A persistent disconnect needs separate checks.",
       "If the wheel still steers and the pedals respond, assign Reset FFB in LMU's Controls menu and try it in practice. This resets the force-feedback effect without removing your bindings. A wheel that disappears from Windows needs a different check.",
       "Confirm Windows and the wheel/pedal vendor software can see the devices. Try reconnecting and rebinding before resetting.",
       "Check the installed LMU version before resetting bindings. The V1.4 notes include a fix for some devices that failed with DirectInput Fallback false. Current vendor advice still describes a fallback for certain GameInput-incompatible pedals; consult its version-specific instructions rather than guessing a JSON filename.",
@@ -1599,10 +1586,11 @@
   },
   "iracing-socket-connection": {
     "available_from": "1.0.0.12",
-    "modified": "2026-11-30",
+    "modified": "2026-12-22",
     "intro": "For socket errors 10057, 10035, or 10054, PitMedic can try the specific connection-setting change documented by iRacing.",
     "meaning": "These errors can have several causes. Changing connect_sockets lets you compare the result with the original setting; it does not prove a network device is faulty.",
     "checks": [
+      "For trouble confined to one region, compare IPv4 and IPv6 in Connections on the same farm several times. A socket reset cannot diagnose route quality.",
       "Confirm the exact socket error or select that symptom in iRacing's Repair Tools. Do not use this for a generic internet outage.",
       "Close the simulator and let any updater finish. Review the repair; PitMedic preserves core.ini and changes only the existing key in [Communications].",
       "An absent, duplicated or unsupported key stops the edit. An existing value of 1 is a no-op."
@@ -1680,12 +1668,13 @@
     "description": "PitMedic can ask Steam to verify the original Assetto Corsa's installed files when its stock content needs checking."
   },
   "iracing-simhub-data-config": {
-    "modified": "2026-12-06",
+    "modified": "2026-12-22",
     "available_from": "1.0.0.15",
     "user_requested": true,
     "intro": "If iRacing runs but SimHub receives no live data, check whether the existing memory feed is disabled.",
     "meaning": "PitMedic offers a one-key test after you try SimHub’s own game-configuration check. It does not install SimHub or change logging, encoding or force-feedback settings.",
     "checks": [
+      "If SimHub fails at startup or uses excessive CPU, check 9.13.13 first. It addresses an issue with Newtonsoft.Json 13.0.1 and lowers iRacing data-read CPU use. Retest the same workload before touching the feed.",
       "Close iRacing, its UI and updater.",
       "In iRacing Repair Tools, select SimHub receives no iRacing live data and approve the edit.",
       "The existing [Misc] irsdkEnableMem setting must be uniquely present as 0 or 1; a value already at 1 is unchanged.",
@@ -1713,5 +1702,57 @@
     "related": [
       "ac-controls-config"
     ]
+  },
+  "companion-logitech-ghub-settings-save": {
+    "modified": "2026-12-22",
+    "available_from": "1.1.0.2",
+    "user_requested": true,
+    "intro": "G HUB opens and accepts changes, but the next session starts with your old settings.",
+    "meaning": "G HUB opens and accepts changes, but the next session starts with your old settings.",
+    "checks": [
+      "Look for a read-only settings.db or settings.backup in %LOCALAPPDATA%/LGHUB.",
+      "If you locked a profile on purpose, leave it alone. Otherwise finish updates and exit G HUB and its agent."
+    ],
+    "result": "Save a small preference change. Check it after restarting G HUB and after waking Windows from sleep.",
+    "limits": "This can make future changes stick. It cannot recover lost bindings. Use the separate startup guide if G HUB never opens."
+  },
+  "iracing-ipv6-farm-routing": {
+    "modified": "2026-12-22",
+    "available_from": "1.1.0.2",
+    "user_requested": true,
+    "intro": "Use this when repeated comparisons in iRacing Connections show worse ping or loss on IPv6 for the same farm.",
+    "meaning": "Use this when repeated comparisons in iRacing Connections show worse ping or loss on IPv6 for the same farm.",
+    "checks": [
+      "Confirm IPv6 is enabled in iRacing. Compare both protocols at similar times and loads.",
+      "Choose the matching city or region and close iRacing, its UI and the updater. Record any previous exclusions."
+    ],
+    "result": "Compare the same farm again and check another region. If the route gets worse, use Restore and retry.",
+    "limits": "Routes change. A single packet-loss warning cannot establish which route is better."
+  },
+  "iracing-ipv6-service-start": {
+    "modified": "2026-12-22",
+    "available_from": "1.1.0.2",
+    "user_requested": true,
+    "intro": "Windows has working IPv6 and restarting the iRacing Helper Service reliably makes the IPv6 switch work again after a cold boot.",
+    "meaning": "Windows has working IPv6 and restarting the iRacing Helper Service reliably makes the IPv6 switch work again after a cold boot.",
+    "checks": [
+      "Confirm that IPv6 works outside iRacing and compare the switch before and after a service restart.",
+      "Close the UI and finish updates. Check the installation location. The core.ini in Documents is for other settings."
+    ],
+    "result": "Restart Windows manually. Check that the service starts and the switch stays on. If needed, restore the previous setting and reboot again.",
+    "limits": "This can delay startup for everyone using the installation. Steam and unverified installations are excluded."
+  },
+  "iracing-racelab-overlay": {
+    "modified": "2026-12-22",
+    "available_from": "1.1.0.2",
+    "user_requested": true,
+    "intro": "Racelab is running and the selected overlay is enabled, but it disappears over the driving window in Monitor mode.",
+    "meaning": "Racelab is running and the selected overlay is enabled, but it disappears over the driving window in Monitor mode.",
+    "checks": [
+      "Confirm the selected overlay is enabled and visible in Racelab. Exclude off-screen placement and missing data.",
+      "Check that the two display options in the current single-monitor profile control fullscreen and window borders. Close iRacing, its UI and the updater."
+    ],
+    "result": "Restart the same session. Check overlay visibility, focus and frame pacing. Use Restore if the desktop or game behaves worse.",
+    "limits": "This check is for one monitor. Use separate diagnostics for VR, triples or blank standings."
   }
 }

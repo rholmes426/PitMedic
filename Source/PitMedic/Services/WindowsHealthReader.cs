@@ -36,6 +36,35 @@ internal static class WindowsHealthReader
         }
     }
 
+    [DllImport("advapi32.dll", SetLastError = true)]
+    private static extern bool ControlService(ServiceHandle handle, uint code, out ServiceStatus status);
+
+    [DllImport("advapi32.dll", EntryPoint = "StartServiceW", SetLastError = true)]
+    private static extern bool StartService(ServiceHandle handle, uint count, IntPtr arguments);
+
+    internal static async Task WithIRacingService(string root, bool explicitRestart,
+        Func<CancellationToken, Task> action, CancellationToken token)
+    {
+        IRacingUpdateGuard.EnsureIdle();
+        using var manager = OpenSCManager(null, null, 1);
+        if (manager.IsInvalid) throw new IOException("Windows Service Control Manager is unavailable.");
+        using var service = OpenService(manager, "iRacingService", 0x34); // query, stop and start
+        if (service.IsInvalid || !root.Equals(IRacingLocator.VerifiedServiceRoot(), StringComparison.OrdinalIgnoreCase))
+            throw new IOException("The installed iRacing Helper Service could not be verified.");
+        bool? Running()
+        {
+            if (!QueryServiceStatus(service, out var status)) throw new IOException("Cannot confirm iRacing service status.");
+            return status.CurrentState switch { 1 => false, 4 => true, _ => null };
+        }
+        void Change(bool start)
+        {
+            if (!start) IRacingUpdateGuard.EnsureIdle();
+            if (!(start ? StartService(service, 0, IntPtr.Zero) : ControlService(service, 1, out _)))
+                throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+        }
+        await IRacingServiceRecovery.Run(explicitRestart, Running, Change, action, token);
+    }
+
     public static bool? ReadAutomaticAudioServiceStopped()
     {
         try

@@ -17,11 +17,67 @@ public static class RepairKnowledgeBase
     {
         new KnowledgeEntry
         {
+            Id = "iracing-racelab-overlay",
+            Game = "iRacing",
+            Issue = "Racelab overlay disappears while driving on a single monitor",
+            Detection = "Racelab is running and the selected overlay is enabled, but it disappears over the driving window in Monitor mode.",
+            RepairStrategy = "After approval PitMedic sets fullScreen and border to 0 in the Display section of rendererDX11Monitor.ini. Both flags must already be present. It keeps the window position, size, refresh rate and VR profiles intact.",
+            Safety = "Ask first / reversible setting change with Restore",
+            Signatures = Array.Empty<string>(),
+            References = new[]
+            {
+                Ref("Racelab overlay disappears while driving on a single monitor", "Racelab", "https://docs.racelab.app/docs/first-steps/iracing/", "Confirm the selected overlay is enabled and visible in Racelab. Exclude off-screen placement and missing data.")
+            }
+        },
+        new KnowledgeEntry
+        {
+            Id = "iracing-ipv6-service-start",
+            Game = "iRacing",
+            Issue = "IPv6 turns off after boot until the Helper Service restarts",
+            Detection = "Windows has working IPv6 and restarting the iRacing Helper Service reliably makes the IPv6 switch work again after a cold boot.",
+            RepairStrategy = "On a verified direct installation, PitMedic sets dependOnLanManWorkstation=1 in the installation core.ini under iRacingService. It preserves the original or records that it created the file. Restore removes a new file only if it is unchanged.",
+            Safety = "Ask first / reversible setting change with Restore",
+            Signatures = Array.Empty<string>(),
+            References = new[]
+            {
+                Ref("IPv6 turns off after boot until the Helper Service restarts", "iRacing Support", "https://support.iracing.com/support/solutions/articles/31000151024-using-ipv6-or-a-mix-of-ipv4-and-ipv6-", "Confirm that IPv6 works outside iRacing and compare the switch before and after a service restart.")
+            }
+        },
+        new KnowledgeEntry
+        {
+            Id = "iracing-ipv6-farm-routing",
+            Game = "iRacing",
+            Issue = "Test IPv4 on one race server farm",
+            Detection = "Use this when repeated comparisons in iRacing Connections show worse ping or loss on IPv6 for the same farm.",
+            RepairStrategy = "PitMedic adds your selected farm to excludeIPv6OnFarms in the Misc section of Documents/iRacing/app.ini. Other entries and Windows network settings stay in place. Restore preserves newer settings before putting the backup back.",
+            Safety = "Ask first / reversible setting change with Restore",
+            Signatures = Array.Empty<string>(),
+            References = new[]
+            {
+                Ref("Test IPv4 on one race server farm", "iRacing Support", "https://support.iracing.com/support/solutions/articles/31000151024-using-ipv6-or-a-mix-of-ipv4-and-ipv6-", "Confirm IPv6 is enabled in iRacing. Compare both protocols at similar times and loads.")
+            }
+        },
+        new KnowledgeEntry
+        {
+            Id = "companion-logitech-ghub-settings-save",
+            Game = "Windows",
+            Issue = "Logitech G HUB forgets settings after sleep or restart",
+            Detection = "G HUB opens and accepts changes, but the next session starts with your old settings.",
+            RepairStrategy = "With G HUB and its agent closed, PitMedic records the identity and flags of settings.db and settings.backup in the current user’s LGHUB folder. It clears only Read-only and checks that the bytes stayed the same. Restore reapplies that bit on the same files.",
+            Safety = "Ask first / reversible setting change with Restore",
+            Signatures = Array.Empty<string>(),
+            References = new[]
+            {
+                Ref("Logitech G HUB forgets settings after sleep or restart", "Logitech Support", "https://support.logi.com/hc/en-gb/articles/1500005396981-How-can-I-make-sure-my-G-HUB-Settings-are-saved", "Look for a read-only settings.db or settings.backup in %LOCALAPPDATA%/LGHUB.")
+            }
+        },
+        new KnowledgeEntry
+        {
             Id = "iracing-simhub-data-config",
             Game = "iRacing",
             Issue = "SimHub receives no iRacing shared-memory data",
             Detection = "The user selects the missing SimHub data symptom after checking SimHub configuration. An unrelated crash does not select this action.",
-            RepairStrategy = "With approval and iRacing, UI and updates closed, change only the existing irsdkEnableMem value from 0 to 1 under [Misc] in app.ini. Preserve encoding, comments, logging rate and UTF-8 preferences. Verify the setting and provide Restore. Retest a practice session with SimHub; file readback alone does not establish live telemetry. If telemetry works but the wrong LED profile loads on startup, check SimHub 9.13.10 and its 9.13.11 hotfix before changing the iRacing feed.",
+            RepairStrategy = "If SimHub fails at startup or uses excessive CPU, check 9.13.13 first. It addresses an issue with Newtonsoft.Json 13.0.1 and lowers iRacing data-read CPU use. Retest the same workload before touching the feed. With approval and iRacing, UI and updates closed, change only the existing irsdkEnableMem value from 0 to 1 under [Misc] in app.ini. Preserve encoding, comments, logging rate and UTF-8 preferences. Verify the setting and provide Restore. Retest a practice session with SimHub; file readback alone does not establish live telemetry. If telemetry works but the wrong LED profile loads on startup, check SimHub 9.13.10 and its 9.13.11 hotfix before changing the iRacing feed.",
             Safety = "Ask first / one-key configuration test / retained backup and Restore",
             Signatures = Array.Empty<string>(),
             References = new[]
@@ -111,11 +167,12 @@ public static class RepairKnowledgeBase
             IsGuidanceOnly = true,
             Issue = "Local Windows connection drops or IP and DNS configuration problems",
             Detection = "Silently sample Windows adapter link state, address, gateway, DNS configuration and local packet counters. Distinguish repeated configuration gaps from isolated readings, and save aggregate evidence with the last simulator session.",
-            RepairStrategy = "Review the evidence in Home or Last Session. Verify the intended adapter, router or DHCP, and DNS or VPN configuration according to the specific finding. No automatic reset or active probe.",
+            RepairStrategy = "For P-HPR or P-HPR GT CPU spikes, check iRacing 2027 Season 1 Patch 1 (2026.12.16.02) and retry the same session before changing haptic ownership or network settings. A packet warning alone cannot identify the cause. Review the evidence in Home or Last Session. Verify the intended adapter, router or DHCP, and DNS or VPN configuration according to the specific finding. No automatic reset or active probe.",
             Safety = "Guidance only / local read-only Windows network evidence",
             Signatures = Array.Empty<string>(),
             References = new[]
             {
+                Ref("Version and symptom checks", "iRacing Support", "https://support.iracing.com/support/solutions/articles/31000180148-2027-season-1-patch-1-release-notes-2026-12-16-02-", "For P-HPR or P-HPR GT CPU spikes, check iRacing 2027 Season 1 Patch 1 (2026.12.16.02) and retry the same session before changing haptic ownership or network settings. A packet warning alone cannot identify the cause."),
                 Ref("Troubleshoot wireless connectivity", "Microsoft Learn", "https://learn.microsoft.com/en-us/troubleshoot/windows-client/networking/wireless-network-connectivity-issues-troubleshooting", "Collect local baseline evidence before resetting adapters."),
                 Ref("Troubleshooting DNS clients", "Microsoft Learn", "https://learn.microsoft.com/windows-server/networking/dns/troubleshoot/troubleshoot-dns-client", "Distinguishes IP configuration, gateway and resolver problems.")
             }
@@ -127,11 +184,12 @@ public static class RepairKnowledgeBase
             IsGuidanceOnly = true,
             Issue = "Recent Windows system events or stopped audio services",
             Detection = "Review selected provider and event IDs for filesystem corruption, storage retries, Windows hardware errors, display resets, Windows Update failure and repeated DNS timeouts. Confirm stopped automatic audio services across idle observations.",
-            RepairStrategy = "Compare detected evidence with the current symptom and use the specific next step. The existing stopped-audio recovery can be approved when applicable; background monitoring does not launch repairs.",
+            RepairStrategy = "On Windows 11 24H2, 25H2 or 26H2, check Update History for KB5127936 followed by KB5135566 or later failing with 0x800f081f. Event 20 alone is insufficient. Check for a later success and allow Windows Update to retry. If it still fails, review Microsoft’s current-version repair and restart requirements. Compare detected evidence with the current symptom and use the specific next step. The existing stopped-audio recovery can be approved when applicable; background monitoring does not launch repairs.",
             Safety = "Guidance only / Windows service state and event metadata read locally",
             Signatures = Array.Empty<string>(),
             References = new[]
             {
+                Ref("Version and symptom checks", "Microsoft", "https://learn.microsoft.com/en-gb/windows/release-health/status-windows-11-25h2", "On Windows 11 24H2, 25H2 or 26H2, check Update History for KB5127936 followed by KB5135566 or later failing with 0x800f081f. Event 20 alone is insufficient. Check for a later success and allow Windows Update to retry. If it still fails, review Microsoft’s current-version repair and restart requirements."),
                 Ref("Troubleshoot storage errors", "Microsoft Learn", "https://learn.microsoft.com/en-us/troubleshoot/windows-server/backup-and-storage/troubleshoot-data-corruption-and-disk-errors", "Describes NTFS and storage I/O event evidence."),
                 Ref("Query WHEA hardware error events", "Microsoft Learn", "https://learn.microsoft.com/en-us/windows-hardware/drivers/whea/querying-the-system-event-log-for-hardware-error-events", "Identifies the Windows hardware error provider.")
             }
@@ -262,11 +320,12 @@ public static class RepairKnowledgeBase
             Game = "Le Mans Ultimate",
             Issue = "Wheel, pedal or button configuration no longer works",
             Detection = "The user selects the matching controls symptom in Repair Tools. A crash or missing optional file alone does not trigger this reset.",
-            RepairStrategy = "With explicit consent, preserve and remove only direct input.json, current controls.json, keyboard.json and gamepad.json beneath UserData/player. Let LMU regenerate them, retest input, and use Restore last backup if needed. When input still works but force feedback drops out, first try the in-game Reset FFB command in practice.",
+            RepairStrategy = "LMU 1.5.0.2 addresses repeated force feedback pauses during device reinitialization and specific replay and HUD crashes. Retest with unchanged bindings first. A persistent disconnect needs separate checks. With explicit consent, preserve and remove only direct input.json, current controls.json, keyboard.json and gamepad.json beneath UserData/player. Let LMU regenerate them, retest input, and use Restore last backup if needed. When input still works but force feedback drops out, first try the in-game Reset FFB command in practice.",
             Safety = "Ask first / bindings may need remapping / retained backup",
             Signatures = Array.Empty<string>(),
             References = new[]
             {
+                Ref("Version and symptom checks", "Studio 397", "https://guide.lemansultimate.com/hc/en-gb/articles/18781792530447-v1-5-0-2-Update-5-Hotfix-2", "LMU 1.5.0.2 addresses repeated force feedback pauses during device reinitialization and specific replay and HUD crashes. Retest with unchanged bindings first. A persistent disconnect needs separate checks."),
                 Ref("Troubleshooting force feedback", "Le Mans Ultimate Support", "https://guide.lemansultimate.com/hc/en-gb/articles/15769340918927-Troubleshooting-Force-Feedback-FFB", "Describes the assignable Reset FFB command."),
                 Ref("Controller recovery", "Le Mans Ultimate Support", "https://guide.lemansultimate.com/hc/en-gb/articles/13260585473551-Common-Fixes", "Official guidance names the exact four controller files. PitMedic preserves them before resetting.")
             }
@@ -277,11 +336,12 @@ public static class RepairKnowledgeBase
             Game = "iRacing",
             Issue = "Connection Error 10057, 10035 or 10054",
             Detection = "An exact supported socket error in current evidence, or the user selecting that symptom in Repair Tools.",
-            RepairStrategy = "With iRacing and updates closed, preserve core.ini and change only the existing connect_sockets value from 0 to 1 in [Communications]. Verify the edit, retry the same connection, and offer Restore last backup if ineffective.",
+            RepairStrategy = "For trouble confined to one region, compare IPv4 and IPv6 in Connections on the same farm several times. A socket reset cannot diagnose route quality. With iRacing and updates closed, preserve core.ini and change only the existing connect_sockets value from 0 to 1 in [Communications]. Verify the edit, retry the same connection, and offer Restore last backup if ineffective.",
             Safety = "Ask first / one-key A/B test / retained backup",
             Signatures = new[] { "PitMedic diagnostic signature: socket-connection-error" },
             References = new[]
             {
+                Ref("Version and symptom checks", "iRacing Support", "https://support.iracing.com/support/solutions/articles/31000151024-using-ipv6-or-a-mix-of-ipv4-and-ipv6-", "For trouble confined to one region, compare IPv4 and IPv6 in Connections on the same farm several times. A socket reset cannot diagnose route quality."),
                 Ref("Error 10057, Error 10035 and Error 10054", "iRacing Support", "https://support.iracing.com/support/solutions/articles/31000156152-error-10057-error-10035-and-error-10054", "Official support documents connect_sockets=1 under [Communications] in core.ini.")
             }
         },
@@ -334,9 +394,9 @@ public static class RepairKnowledgeBase
             Id = "lmu-startup-config",
             Game = "Le Mans Ultimate",
             Issue = "Startup / black-screen / early initialization failure",
-            Detection = "LMU exits during early configuration or CEF/video initialization before a session begins.",
-            RepairStrategy = "Back up and regenerate Config_DX11/dx11 configuration; if evidence points to CEF, test supported CEF mode values with rollback.",
-            Safety = "Reversible / one-click",
+            Detection = "LMU fails to read the active config_dx11.ini during graphics initialization.",
+            RepairStrategy = "With approval PitMedic preserves only UserData/config_dx11.ini and lets LMU regenerate it. A competing name blocks the change. Restore preserves newer settings.",
+            Safety = "Ask first / verify scope and retest",
             Signatures = new[] { "CEF", "Config_DX11", "dx11_config", "black screen" },
             References = new[]
             {
@@ -449,9 +509,9 @@ public static class RepairKnowledgeBase
             Id = "iracing-helper-service",
             Game = "iRacing",
             Issue = "iRacing Helper Service stopped / UI cannot launch",
-            Detection = "An explicit Not In Service message or a stopped Helper Service. When process state is the only evidence, review and approve the restart first.",
-            RepairStrategy = "Restart the iRacing service using the installed service/start-stop helpers, then verify service state.",
-            Safety = "Automatic / short",
+            Detection = "The iRacing UI cannot reach the registered Helper Service after updates have finished.",
+            RepairStrategy = "PitMedic checks the machine service and verifies the stop and start states. An explicit restart can start a stopped service. If cleanup fails, check Windows Services before continuing.",
+            Safety = "Ask first / verify scope and retest",
             Signatures = new[] { "Not In Service", "iRacing.com Helper Service", "iRacingService" },
             References = new[]
             {
@@ -464,9 +524,9 @@ public static class RepairKnowledgeBase
             Id = "iracing-ui-cache",
             Game = "iRacing",
             Issue = "iRacing UI black/white screen, frozen UI, or stale Electron cache",
-            Detection = "A blank or frozen iRacing UI with matching UI evidence, or its explicit Repair Tools symptom.",
-            RepairStrategy = "In PitMedic 1.0.0.15, close the simulator, UI and updater; approve a bounded, current-user iracing-electron cache backup/reset and Helper Service restart. Restore preserves regenerated state. Open the UI again and retest the same screen.",
-            Safety = "Ask first / may sign out / bounded cache backup and Restore",
+            Detection = "The iRacing UI shows a persistent blank page or stale content after a restart.",
+            RepairStrategy = "After approval PitMedic backs up the selected UI cache and verifies service recovery. A service that was stopped stays stopped. Restore is separate from a service restart.",
+            Safety = "Ask first / verify scope and retest",
             // The logger/process name alone is not evidence of a UI failure.
             Signatures = new[] { "white screen", "black screen", "UI cache" },
             References = new[]
@@ -550,9 +610,9 @@ public static class RepairKnowledgeBase
             Id = "iracing-content-file-locked",
             Game = "iRacing",
             Issue = "Steam Content File Locked during iRacing update",
-            Detection = "Steam reports Content File Locked while updating iRacing and the Helper Service is running.",
-            RepairStrategy = "Stop the iRacing Helper Service to release file handles, begin Steam validation/update work, then restart the service.",
-            Safety = "Reversible / approval required because validation may exceed two minutes",
+            Detection = "Steam reports Content File Locked during an iRacing update. Wait until the updater is idle.",
+            RepairStrategy = "For a verified Steam installation PitMedic checks the registered service, requests verification with approval and restores the prior running state even if the request is cancelled. A failed restart needs immediate attention.",
+            Safety = "Ask first / verify scope and retest",
             Signatures = new[] { "Content File Locked", "Helper Service" },
             References = new[]
             {
@@ -564,10 +624,11 @@ public static class RepairKnowledgeBase
             Id = "iracing-missing-file-privileges",
             Game = "iRacing",
             Issue = "Steam Missing File Privileges during an iRacing update",
-            Detection = "Steam reports Missing File Privileges for iRacing while the iRacing Helper Service may still hold installed files open.",
-            RepairStrategy = "Stop the iRacing Helper Service, wait for its file handles to close, start Steam validation/update work, and restart the service afterward.",
-            Safety = "Reversible / approval required because Steam validation may exceed two minutes",
-            Signatures = new[] { "Missing File Privileges", "missing-file-privileges", "Helper Service" },
+            Detection = "Steam shows Missing File Privileges while updating iRacing.",
+            RepairStrategy = "Check Steam library access, free space and security software history. PitMedic leaves the service alone for a permissions message.",
+            Safety = "Guidance only / manual checks",
+            IsGuidanceOnly = true,
+            Signatures = Array.Empty<string>(),
             References = new[]
             {
                 Ref("Steam accounts getting Content File Locked error", "iRacing Support", "https://support.iracing.com/support/solutions/articles/31000167301-steam-accounts-getting-content-file-locked-error", "iRacing officially documents stopping its Helper Service when that process prevents Steam from updating installed files."),
@@ -580,9 +641,9 @@ public static class RepairKnowledgeBase
             Id = "iracing-track-loading-errors",
             Game = "iRacing",
             Issue = "Loading Error 49 / 61 / 62 / 72 and damaged track content",
-            Detection = "iRacing reports a numbered track loading error or a track-specific content failure during sim launch.",
-            RepairStrategy = "Steam Error 49 starts Steam verification in 1.0.0.15 and later. The 1.0.0.15 track index repair can also remove shared metadata. From 1.0.0.16 exact Error 61 or 72 on a verified direct Program Files install can isolate just the named track and start the updater. Restore is available.",
-            Safety = "Reversible; Steam validation may require approval because it can exceed two minutes",
+            Detection = "Start with the exact error number, track and installation type. Keep the message that names the track.",
+            RepairStrategy = "On a verified direct install, Errors 61, 62 or 72 can isolate one track named by the failure after approval. Restore keeps any replacement. Error 49 can request Steam verification on a verified Steam installation. Shared indexes stay in place.",
+            Safety = "Ask first / verify scope and retest",
             Signatures = new[] { "Loading Error 49", "Loading Error 61", "Loading Error 62", "Loading Error 72", "tracks.dat", "version.txt" },
             References = new[]
             {
@@ -597,9 +658,9 @@ public static class RepairKnowledgeBase
             Id = "iracing-car-loading-errors",
             Game = "iRacing",
             Issue = "Loading Error 22 / 71 and damaged car content",
-            Detection = "iRacing reports Loading Error 22/71 or car-data corruption while other content remains available.",
-            RepairStrategy = "In 1.0.0.15 the index repair can remove shared metadata on the first attempt. From 1.0.0.16, exact Error 22 on a verified direct Program Files install can preserve and reacquire just the car named on the failing line. Restore is available. Check Error 71 separately.",
-            Safety = "Reversible / one-click when the affected content can be identified",
+            Detection = "Check whether the failure names one car or occurs only when joining a particular field.",
+            RepairStrategy = "A direct-install Error 22 can isolate one specific car with approval and Restore. Error 71 needs independent evidence of session cars and pace-car requirements. PitMedic leaves those files and the shared indexes in place.",
+            Safety = "Ask first / verify scope and retest",
             Signatures = new[] { "Loading Error 22", "Loading Error 71", "cars.dat", "car data" },
             References = new[]
             {
@@ -613,9 +674,9 @@ public static class RepairKnowledgeBase
             Id = "iracing-loading-error-3",
             Game = "iRacing",
             Issue = "Loading Error 3 / damaged user configuration",
-            Detection = "iRacing reports Loading Error 3 after simpler car/track causes have not produced a more specific signature.",
-            RepairStrategy = "With approval, preserve the entire Documents\\iRacing folder and move the active profile aside so iRacing can generate a clean configuration. Setups, replays and paints remain in the backup.",
-            Safety = "Significant / reversible / ask first",
+            Detection = "Loading Error 3 can involve an incompatible car and track, incomplete content or profile settings.",
+            RepairStrategy = "Only a complete Loading Error 3 can offer the last-resort profile move. Confirm the simpler checks failed before continuing. Restore keeps any regenerated folder separately.",
+            Safety = "Ask first / verify scope and retest",
             Signatures = new[] { "Loading Error 3", "Documents\\iRacing", "iRacing.old" },
             References = new[]
             {
@@ -700,11 +761,12 @@ public static class RepairKnowledgeBase
             Game = "iRacing",
             Issue = "Graphics configuration / renderer settings corruption",
             Detection = "A current failing line names exactly one Monitor, OpenXR, OpenVR or Oculus renderer INI, or the user explicitly chooses that mode in Repair Tools.",
-            RepairStrategy = "In PitMedic 1.0.0.15, preserve and regenerate only the selected rendererDX11Monitor.ini, rendererDX11OpenXR.ini, rendererDX11OpenVR.ini or rendererDX11Oculus.ini. Unknown or ambiguous modes do not select a reset. Other modes, the legacy rendererDX11.ini and wildcard-matching user copies are preserved; Restore is available.",
+            RepairStrategy = "If only a Racelab overlay disappears, check that it is enabled, visible and running. On a single monitor try borderless windowed mode and relaunch before resetting the renderer. In PitMedic 1.0.0.15, preserve and regenerate only the selected rendererDX11Monitor.ini, rendererDX11OpenXR.ini, rendererDX11OpenVR.ini or rendererDX11Oculus.ini. Unknown or ambiguous modes do not select a reset. Other modes, the legacy rendererDX11.ini and wildcard-matching user copies are preserved; Restore is available.",
             Safety = "Ask first / selected mode preferences may reset / verified backup and Restore",
             Signatures = new[] { "rendererDX11", "Graphics Config" },
             References = new[]
             {
+                Ref("Version and symptom checks", "Racelab", "https://docs.racelab.app/docs/first-steps/iracing/", "If only a Racelab overlay disappears, check that it is enabled, visible and running. On a single monitor try borderless windowed mode and relaunch before resetting the renderer."),
                 Ref("Graphics Config crash discussion", "iRacing Reddit community", "https://www.reddit.com/r/iRacing/comments/1lb3obu/", "Community troubleshooting commonly regenerates rendererDX11 files; treat as corroboration until a matching official article is available.", false),
                 Ref("Crash report collection", "iRacing Support", "https://support.iracing.com/support/solutions/articles/31000133598-how-to-get-a-crash-report-to-submit-to-iracing", "Official support confirms Documents\\iRacing crash logs and Windows Application events are key evidence for simulator crashes."),
                 Ref("2026 Season 4 Hotfix 1", "iRacing Support", "https://support.iracing.com/support/solutions/articles/31000179637-2026-season-4-hotfix-1-release-notes-2026-09-11-01-", "Official fixes for minimize and replay-control crashes; check version and symptoms before resetting graphics."),
@@ -760,9 +822,9 @@ public static class RepairKnowledgeBase
             Id = "raceroom-browser-cache",
             Game = "RaceRoom Racing Experience",
             Issue = "Browser cache / Error 503 / UI loading problem",
-            Detection = "Independent local BrowserData or CEF-cache corruption/open/read/write failure evidence. A plain HTTP 503, a CEF prefix or a routine BrowserData startup line does not establish local cache damage.",
-            RepairStrategy = "In PitMedic 1.0.0.15, HTTP 503 remains a service-unavailable finding with retry/status guidance. Preserve and reset local BrowserData only when separate local cache failure evidence qualifies the existing recovery. A local reset cannot repair an unavailable remote service.",
-            Safety = "Automatic / reversible / one-click",
+            Detection = "Identify the RaceRoom Racing Experience folder the game actually used before changing BrowserData.",
+            RepairStrategy = "With the game closed, PitMedic offers one selected location in Repair Tools. It moves only BrowserData aside in that profile and offers Restore. You may need to sign in again. A remote HTTP 503 alone cannot establish local cache damage.",
+            Safety = "Ask first / verify scope and retest",
             Signatures = new[] { "503", "BrowserData", "CEF", "browser cache" },
             References = new[]
             {
@@ -775,9 +837,9 @@ public static class RepairKnowledgeBase
             Id = "raceroom-graphics-config",
             Game = "RaceRoom Racing Experience",
             Issue = "Broken graphics / resolution configuration",
-            Detection = "Current graphics/display-specific failure evidence is required. PitMedic 1.0.0.15 preserves generic application-crash findings without guessing a display-settings reset, including when old recommendations are reopened.",
-            RepairStrategy = "Back up and remove UserData\\graphics_options.xml so RaceRoom creates a fresh display configuration.",
-            Safety = "Automatic / reversible / one-click",
+            Detection = "Identify the RaceRoom Racing Experience folder the game actually used before changing UserData/graphics_options.xml.",
+            RepairStrategy = "With the game closed, PitMedic offers one selected location in Repair Tools. It moves only UserData/graphics_options.xml aside in that profile and offers Restore. You may need to set resolution and display mode again. For an unsupported refresh rate, check the monitor’s supported modes first.",
+            Safety = "Ask first / verify scope and retest",
             Signatures = new[] { "graphics_options.xml", "resolution", "refresh rate", "black screen" },
             References = new[]
             {
@@ -790,9 +852,9 @@ public static class RepairKnowledgeBase
             Id = "raceroom-shader-cache",
             Game = "RaceRoom Racing Experience",
             Issue = "Shader cache corruption",
-            Detection = "RaceRoom logs point to shader compilation/cache errors or graphics behavior persists despite normal configuration.",
-            RepairStrategy = "Back up and remove UserData\\ShaderCache.bin so the simulator rebuilds shader data.",
-            Safety = "Automatic / reversible / one-click",
+            Detection = "Identify the RaceRoom Racing Experience folder the game actually used before changing UserData/ShaderCache.bin.",
+            RepairStrategy = "With the game closed, PitMedic offers one selected location in Repair Tools. It moves only UserData/ShaderCache.bin aside in that profile and offers Restore. The first load can take longer while shaders rebuild.",
+            Safety = "Ask first / verify scope and retest",
             Signatures = new[] { "ShaderCache.bin", "shader cache", "shader" },
             References = new[]
             {
@@ -805,9 +867,9 @@ public static class RepairKnowledgeBase
             Id = "raceroom-user-config",
             Game = "RaceRoom Racing Experience",
             Issue = "Damaged RaceRoom user configuration",
-            Detection = "Repeated startup/loading failure remains after targeted cache/config repairs and evidence points to UserData configuration corruption.",
-            RepairStrategy = "Preserve the complete RaceRoom Racing Experience user folder and move the active copy aside so the game can generate a clean profile.",
-            Safety = "Significant / reversible / ask first",
+            Detection = "Identify the RaceRoom Racing Experience folder the game actually used before changing the entire RaceRoom profile.",
+            RepairStrategy = "With the game closed, PitMedic offers one selected location in Repair Tools. It moves only the entire RaceRoom profile aside in that profile and offers Restore. All settings and controls in that folder will be unavailable until restored or reconfigured.",
+            Safety = "Ask first / verify scope and retest",
             Signatures = new[] { "UserData", "configuration corruption", "RaceRoom Racing Experience.old" },
             References = new[]
             {
@@ -963,9 +1025,9 @@ public static class RepairKnowledgeBase
             Id = "ams2-vr-config",
             Game = "Automobilista 2",
             Issue = "Broken OpenVR or Oculus configuration",
-            Detection = "AMS2 evidence names OpenVR, Oculus, or the related graphics/settings XML files near a VR startup failure.",
-            RepairStrategy = "Back up only the OpenVR/Oculus graphics and settings XML files, then remove the active copies so VR configuration can be regenerated.",
-            Safety = "Significant / reversible / ask first",
+            Detection = "Look for a current failed read or parse that identifies the named OpenVR or Oculus XML.",
+            RepairStrategy = "After approval PitMedic isolates only the named OpenVR or Oculus XML in the chosen location. With several accounts or uncertain evidence, use Repair Tools to choose the exact target. Restore keeps a replacement separately.",
+            Safety = "Ask first / verify scope and retest",
             Signatures = new[] { "graphicsconfigopenvrdx11.xml", "openvrsettings.xml", "graphicsconfigoculusdx11.xml", "oculussettings.xml" },
             References = new[]
             {
@@ -977,9 +1039,9 @@ public static class RepairKnowledgeBase
             Id = "ams2-controller-config",
             Game = "Automobilista 2",
             Issue = "Controller input or calibration is lost",
-            Detection = "AMS2 evidence identifies controller settings or default.controllersettings.v1.03.sav after an update, USB-port change, or driver change.",
-            RepairStrategy = "Preserve and remove only default.controllersettings.v1.03.sav so wheel/controller bindings can be rebuilt without resetting unrelated game settings.",
-            Safety = "Significant / reversible / ask first",
+            Detection = "Look for a current failed read or parse that identifies default.controllersettings.v1.03.sav.",
+            RepairStrategy = "After approval PitMedic isolates only default.controllersettings.v1.03.sav in the chosen location. With several accounts or uncertain evidence, use Repair Tools to choose the exact target. Restore keeps a replacement separately.",
+            Safety = "Ask first / verify scope and retest",
             Signatures = new[] { "default.controllersettings.v1.03.sav", "controller config", "calibration" },
             References = new[]
             {
@@ -1005,10 +1067,11 @@ public static class RepairKnowledgeBase
             Id = "ams2-tuning-setups",
             Game = "Automobilista 2",
             Issue = "Car setups are incompatible after a physics update",
-            Detection = "AMS2 evidence points to tuning setup or vehiclesetups data while an affected car or setup fails after an update.",
-            RepairStrategy = "Check the version and Gameplay setup-autoload preference first. AMS2 1.6.8 (October 2, 2025) disabled setup autoload by default; saved setups can still be loaded manually. Returning to factory setups alone is expected behavior, not corruption. For an evidenced incompatible setup, preserve the tuning setup folders and move their active copies aside so the affected cars can load without stale setup data.",
-            Safety = "Significant / reversible / ask first",
-            Signatures = new[] { "tuningsetups", "vehiclesetups", "tuning setup" },
+            Detection = "A setup may need a manual load after a physics update. Changed handling by itself is weak evidence of a bad file.",
+            RepairStrategy = "PitMedic leaves setup directories intact. Current versioned folders need a verified layout and a repeatable load failure before a single-file repair can be offered.",
+            Safety = "Guidance only / manual checks",
+            IsGuidanceOnly = true,
+            Signatures = Array.Empty<string>(),
             References = new[]
             {
                 Ref("AMS2 file backup locations", "Reiza Studios Forum", "https://forum.reizastudios.com/threads/file-backup.32850/", "The Reiza community identifies vehiclesetups folders as the location of saved car setup data; PitMedic preserves the folders intact.", false),
@@ -1035,9 +1098,9 @@ public static class RepairKnowledgeBase
             Id = "ams2-default-profile",
             Game = "Automobilista 2",
             Issue = "Damaged default profile settings",
-            Detection = "AMS2 reports profile corruption involving default.sav rather than the controller-specific profile file.",
-            RepairStrategy = "Preserve default.sav and remove only the active copy so AMS2 can rebuild default profile state.",
-            Safety = "Significant / reversible / ask first",
+            Detection = "Look for a current failed read or parse that identifies default.sav.",
+            RepairStrategy = "After approval PitMedic isolates only default.sav in the chosen location. With several accounts or uncertain evidence, use Repair Tools to choose the exact target. Restore keeps a replacement separately.",
+            Safety = "Ask first / verify scope and retest",
             Signatures = new[] { "default.sav", "profile corruption", "invalid profile" },
             References = new[]
             {
@@ -1049,10 +1112,11 @@ public static class RepairKnowledgeBase
             Id = "ams2-user-profile",
             Game = "Automobilista 2",
             Issue = "Damaged Automobilista 2 user profile",
-            Detection = "Repeated startup failure remains after targeted repairs and AMS2 evidence identifies corrupt, invalid, or unparseable profile state.",
-            RepairStrategy = "Preserve the complete Documents\\Automobilista 2 folder and move the active copy aside so AMS2 can generate clean user data.",
-            Safety = "Significant / reversible / ask first",
-            Signatures = new[] { "profile corrupt", "invalid profile", "Documents\\Automobilista 2" },
+            Detection = "A profile message may point to one account, controller file or championship slot.",
+            RepairStrategy = "PitMedic keeps the full user folder in place. Use the specific profile, controller or championship check once you identify the failing item.",
+            Safety = "Guidance only / manual checks",
+            IsGuidanceOnly = true,
+            Signatures = Array.Empty<string>(),
             References = new[]
             {
                 Ref("Crashing on game startup", "Reiza Studios Forum", "https://forum.reizastudios.com/tags/crash-to-desktop/", "A resolved Reiza forum report confirms that regenerating the Documents\\Automobilista 2 folder restored startup. PitMedic preserves the original folder instead of deleting it.", false),
@@ -1082,11 +1146,12 @@ public static class RepairKnowledgeBase
             IsGuidanceOnly = true,
             Issue = "Released crash, team-sync and RaceHub data fixes",
             Detection = "Compare the installed LMU build and session context; a generic crash or long join does not establish a vendor-known cause.",
-            RepairStrategy = "LMU 1.4.2 fixes shared-memory threading and specific temporary-car, car-position and session-join crashes. 1.4.2.1 fixes long synchronization into team events. For matching symptoms on older builds, review the supported update before resetting configuration. Missing TC/ABS data in RaceHub is separately addressed by RaceHub 4.5.1. Preserve evidence and retest the same session.",
+            RepairStrategy = "LMU 1.5.0.2 addresses repeated force feedback pauses during device reinitialization and specific replay and HUD crashes. Retest with unchanged bindings first. A persistent disconnect needs separate checks. LMU 1.4.2 fixes shared-memory threading and specific temporary-car, car-position and session-join crashes. 1.4.2.1 fixes long synchronization into team events. For matching symptoms on older builds, review the supported update before resetting configuration. Missing TC/ABS data in RaceHub is separately addressed by RaceHub 4.5.1. Preserve evidence and retest the same session.",
             Safety = "Guidance only / manual vendor update or reversible check",
             Signatures = Array.Empty<string>(),
             References = new[]
             {
+                Ref("Version and symptom checks", "Studio 397", "https://guide.lemansultimate.com/hc/en-gb/articles/18781792530447-v1-5-0-2-Update-5-Hotfix-2", "LMU 1.5.0.2 addresses repeated force feedback pauses during device reinitialization and specific replay and HUD crashes. Retest with unchanged bindings first. A persistent disconnect needs separate checks."),
                 Ref("LMU 1.4.2 release notes", "Le Mans Ultimate Support", "https://guide.lemansultimate.com/hc/en-gb/articles/17713037697807-V1-4-2-Update-1-4-Patch-2", "Released fixes for specific crash contexts; not every crash."),
                 Ref("LMU 1.4.2.1 hotfix", "Le Mans Ultimate Support", "https://guide.lemansultimate.com/hc/en-gb/articles/17739847034383-v1-4-2-1-Update-4-Patch-2-Hotfix-1", "Released team-event synchronization fix."),
                 Ref("RaceHub 4.5.1 release notes", "Asetek Racing", "https://www.asetek.com/simsports/wp-content/uploads/2026/09/Release-Note-for-RaceHub-version-4.5.1.pdf", "September 24, 2026: missing LMU TC/ABS data fix."),
@@ -1099,11 +1164,12 @@ public static class RepairKnowledgeBase
             IsGuidanceOnly = true,
             Issue = "SimPro startup conflicts and RaceHub display data",
             Detection = "Check which companion app is running and distinguish an EVO startup failure from incorrect peripheral display data.",
-            RepairStrategy = "SIMAGIC documented an EVO startup/crash conflict with SimPro 3 in the older 3.0.3 release (May 7, 2026). Check the installed generation and current supported update. RaceHub 4.5.1 fixes EVO DRS data and uses core tyre temperature to match the simulator. Update the relevant vendor app manually and retest; these symptoms alone do not justify deleting EVO profiles.",
+            RepairStrategy = "In EVO 0.10.2, force feedback switches off in menus, on the map and while paused. Compare parked, paused and on-track behavior. Test paddles and the H-shifter while driving before resetting wheel settings. SIMAGIC documented an EVO startup/crash conflict with SimPro 3 in the older 3.0.3 release (May 7, 2026). Check the installed generation and current supported update. RaceHub 4.5.1 fixes EVO DRS data and uses core tyre temperature to match the simulator. Update the relevant vendor app manually and retest; these symptoms alone do not justify deleting EVO profiles.",
             Safety = "Guidance only / manual vendor update or reversible check",
             Signatures = Array.Empty<string>(),
             References = new[]
             {
+                Ref("Version and symptom checks", "Kunos", "https://steamcommunity.com/app/3058630/announcements/", "In EVO 0.10.2, force feedback switches off in menus, on the map and while paused. Compare parked, paused and on-track behavior. Test paddles and the H-shifter while driving before resetting wheel settings."),
                 Ref("SIMAGIC SimPro release notes", "SIMAGIC", "https://simagic.com/pages/download-center", "Historical 3.0.3 EVO startup fix; match generation and symptom."),
                 Ref("RaceHub 4.5.1 release notes", "Asetek Racing", "https://www.asetek.com/simsports/wp-content/uploads/2026/09/Release-Note-for-RaceHub-version-4.5.1.pdf", "EVO DRS and tyre-temperature display corrections."),
             }
@@ -1176,11 +1242,12 @@ public static class RepairKnowledgeBase
             IsGuidanceOnly = true,
             Issue = "Loading-screen crashes and force feedback loss after the Historic Update",
             Detection = "Check the installed RaceRoom client version and whether the issue occurs at the end of loading, while joining multiplayer, or when using a wheel with a gamepad profile.",
-            RepairStrategy = "RaceRoom 0.9.9.14 fixed a crash near the end of loading. Version 0.9.9.15 fixed another end-of-loading crash when joining multiplayer, along with specific wheel force feedback loss and stutter. For matching symptoms on older builds, let Steam apply the current supported update, then retry the same session and controls before resetting graphics or user profiles.",
+            RepairStrategy = "RaceRoom 0.9.9.42 changed manual with auto-blip to manual with auto-clutch and blip once. Check the selected assist and try a standing start. Reselect your previous mode if you prefer it. RaceRoom 0.9.9.14 fixed a crash near the end of loading. Version 0.9.9.15 fixed another end-of-loading crash when joining multiplayer, along with specific wheel force feedback loss and stutter. For matching symptoms on older builds, let Steam apply the current supported update, then retry the same session and controls before resetting graphics or user profiles.",
             Safety = "Guidance only / manual vendor update or reversible check",
             Signatures = Array.Empty<string>(),
             References = new[]
             {
+                Ref("Version and symptom checks", "RaceRoom", "https://steamcommunity.com/app/211500/allnews/", "RaceRoom 0.9.9.42 changed manual with auto-blip to manual with auto-clutch and blip once. Check the selected assist and try a standing start. Reselect your previous mode if you prefer it."),
                 Ref("RaceRoom October 24 and 25 patch notes", "RaceRoom on Steam", "https://steamcommunity.com/app/211500/allnews", "Client versions 0.9.9.14 and 0.9.9.15 document the loading fixes and the later force feedback changes."),
             }
         },
@@ -1193,6 +1260,9 @@ public static class RepairKnowledgeBase
 
     public static string? PublicIdForPlan(string planId)
     {
+        planId = planId.Split('@')[0];
+        if (planId == GHubSettings.RestoreId) planId = GHubSettings.Id;
+        if (planId.StartsWith(ScoutSettings.Farm + "-", StringComparison.Ordinal) && ScopedConfigurationRepair.IsSupported(planId)) planId = ScoutSettings.Farm;
         planId = ScopedConfigurationRepair.IsSupported(planId) ? ScopedConfigurationRepair.BaseId(planId) : planId;
         var id = planId switch
         {

@@ -6,6 +6,11 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../PitMedic/Services/IRacingServiceRecovery.cs" Link="IRacingServiceRecovery.cs" />
+    <Compile Include="../PitMedic/Services/ProfileRecovery.cs" Link="ProfileRecovery.cs" />
+    <Compile Include="../PitMedic/Services/ScoutSettings.cs" Link="ScoutSettings.cs" />
+    <Compile Include="../PitMedic/Services/GHubSettings.cs" Link="GHubSettings.cs" />
+
     <Compile Include="../PitMedic/Services/IRacingSingleContentPolicy.cs" Link="IRacingSingleContentPolicy.cs" />
     <Compile Include="../PitMedic/Services/ChampionshipSavePolicy.cs" Link="ChampionshipSavePolicy.cs" />
     <Compile Include="../PitMedic/Services/RepairEvidencePolicy.cs" Link="RepairEvidencePolicy.cs" />

@@ -32,6 +32,7 @@ public static class CompanionSoftwareKnowledgeBase
         },
         CompanionSoftwareKind.LogitechGHub => new[]
         {
+            Official("Check the symptom before a restart", "Logitech Support", "https://support.logi.com/hc/en-gb/articles/1500005396981-How-can-I-make-sure-my-G-HUB-Settings-are-saved", "If G HUB opens but forgets changes after sleep, inspect the read-only flags on settings.db and settings.backup before restarting services."),
             Official("G HUB release notes", "Logitech Support", "https://support.logi.com/hc/en-gb/articles/360048967733-G-HUB-Update-Release-Notes",
                 "2026.7 documents app-to-service connectivity, updater, and tray-exit fixes. 2026.6 documents G29/G920 input, Windows-theme tray crashes and updater memory fixes; 2026.4 documents memory fixes; 2026.5 adds a manual Windows reinstall option. Match the installed version and symptom before escalating."),
             Official("G HUB freezes while loading", "Logitech Support", "https://support.logi.com/hc/en-ca/articles/360036179173-G-HUB-freezes-while-loading-and-logo-animation-loops",
@@ -41,6 +42,7 @@ public static class CompanionSoftwareKnowledgeBase
         },
         CompanionSoftwareKind.SimagicSimProManager => new[]
         {
+            Official("Check the symptom before a restart", "iRacing Support", "https://support.iracing.com/support/solutions/articles/31000180148-2027-season-1-patch-1-release-notes-2026-12-16-02-", "For P-HPR or P-HPR GT CPU spikes, check iRacing 2027 Season 1 Patch 1 (2026.12.16.02) and retry the same session before changing haptic ownership or network settings. A packet warning alone cannot identify the cause."),
             Official("SIMAGIC software download center", "SIMAGIC", "https://simagic.com/pages/download-center",
                 "3.2.6 documents GT Neo reconnection after a PC restart, telemetry compatibility and an EVO Pro torque correction. Match hardware and firmware; PitMedic process recovery does not apply vendor updates. 3.2.3 addresses launch failures and broken reinstall shortcuts; 3.2.2 addresses repeated Windows app-failure reports and shutdown prompts; historical 3.0.3 addresses EVO startup conflicts. Check generation and hardware; all vendor updates remain manual."),
             Community("SimPro Manager suddenly turning off", "SIMAGIC Community", "https://www.reddit.com/r/Simagic/comments/1qgzd6o/simpro_manager_suddenly_turning_off_and_not/",
