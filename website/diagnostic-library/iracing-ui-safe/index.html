@@ -15,7 +15,7 @@
   <meta property="og:image" content="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" />
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
-  <link rel="stylesheet" href="/styles.css?v=20261115-design" />
+  <link rel="stylesheet" href="/styles.css?v=20261223-compact" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"iRacing"}]},{"@type":"TechArticle","headline":"iRacing: iRacing UI stuck on Welcome to iRacing","description":"If the UI gets stuck on Welcome to iRacing, the UISafe setting may help you test the problem. Use this check only if that setting already exists.","url":"https://pitmedic.com/diagnostic-library/iracing-ui-safe/","dateModified":"2026-12-04","author":{"@type":"Organization","name":"PitMedic Project"},"about":"iRacing"}]}</script>
 </head>
 <body>
@@ -29,20 +29,18 @@
   <article class="library-page issue-page" id="pitmedic-content" tabindex="-1">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>›</span><a href="/diagnostic-library/">Diagnostic Library</a><span>›</span><span>iRacing</span></nav>
     <header class="library-hero">
-      <span class="section-kicker">Simulator repair</span>
-      <p class="library-product">iRacing</p>
       <h1>iRacing UI stuck on Welcome to iRacing</h1>
       <p>If the UI gets stuck on Welcome to iRacing, the UISafe setting may help you test the problem. Use this check only if that setting already exists.</p>
-      <div class="issue-status"><span>Approval required</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-12-04</span></div>
+      <div class="issue-status"><span>Approval required</span><span>Updated 2026-12-04</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
         <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>
-          <h3>Before you start</h3><ul class="guide-checks"><li>Use PitMedic 1.0.0.15 or later and confirm the UI is stuck on Welcome to iRacing.</li><li>Close the UI, simulator and updater. Select the matching Repair Tools symptom, review and approve.</li><li>Restart the UI, retest the same screen and use Restore if the test does not help.</li></ul>
+          <ul class="guide-checks"><li>Use PitMedic 1.0.0.15 or later and confirm the UI is stuck on Welcome to iRacing.</li><li>Close the UI, simulator and updater. Select the matching Repair Tools symptom, review and approve.</li><li>Restart the UI, retest the same screen and use Restore if the test does not help.</li></ul>
           <h3>Check the result</h3><p>Relaunch the UI. It should progress beyond the welcome screen; if there is no improvement, restore the saved setting and retain the UI log.</p>
           <h3>Limits and when to stop</h3><p>Missing, duplicated or unsupported keys/sections stop the edit. An existing zero is a no-op and does not replace the previous useful backup. This does not reset every iRacing preference.</p>
         </section>
-        <section class="diagnostic-card"><h2>When to use this check</h2><p>The exact Welcome-screen symptom with an existing unambiguous UISafe setting, or the corresponding Repair Tools request.</p><h3>Error messages PitMedic checks for</h3><ul class="signal-list"><li><code>Welcome to iRacing</code></li><li><code>UISafe</code></li></ul></section>
+        <section class="diagnostic-card"><h2>When to use this check</h2><p>The exact Welcome-screen symptom with an existing unambiguous UISafe setting, or the corresponding Repair Tools request.</p><details class="guide-details"><summary>Error messages</summary><ul class="signal-list"><li><code>Welcome to iRacing</code></li><li><code>UISafe</code></li></ul></details></section>
         <section class="diagnostic-card"><h2>What PitMedic does</h2><p>From PitMedic 1.0.0.15, select the Welcome-screen symptom in iRacing Repair Tools. With approval and the UI/simulator/updater closed, PitMedic changes only the unique existing UISafe value under [Graphics DX11] from 1 to 0. It preserves the original file and supports Restore.</p><div class="safety-note"><strong>Repair safety</strong><span>Ask first / one existing setting / retained backup and Restore</span></div></section>
 <section class="diagnostic-card diagnostic-example">
           <h2>Repair selection stays the same after saving</h2>
@@ -51,9 +49,11 @@
           <h3>Test result</h3><p>The initial finding, saved history, and repair helper all selected the matching repair, even when the saved recommendation was old or had been changed.</p>
           <h3>What this test covers</h3><p>This tests plan consistency; it does not execute a service restart, delete a cache, or demonstrate a successful repair on a simulator installation.</p>
           <p class="example-evidence"><a href="https://github.com/rholmes426/PitMedic/blob/6faed4256d39b9067f8f0ccfdd08a09a2feea1e1/Source/PitMedic.ReleaseTests/IRacingRepairPlanTests.cs">Read the test source</a> · <a href="https://github.com/rholmes426/PitMedic/actions/runs/36379079203/job/108790897664">View the passing Windows test run</a></p>
-        </section>        <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list"><li><div><strong>iRacing UI crashing or stuck on Welcome to iRacing</strong><span>iRacing Support · Official source</span><p>Official 2026 support guidance specifies UISafe=0 in Documents\iRacing\app.ini.</p></div><a href="https://support.iracing.com/support/solutions/articles/31000178873-iracing-ui-crashing-or-stuck-on-welcome-to-iracing-" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
+        </section>        <details class="diagnostic-card guide-details"><summary>Sources</summary>
+          <p>Evidence reviewed 2026-09-01</p><ul class="source-list"><li><div><strong>iRacing UI crashing or stuck on Welcome to iRacing</strong><span>iRacing Support · Official source</span><p>Official 2026 support guidance specifies UISafe=0 in Documents\iRacing\app.ini.</p></div><a href="https://support.iracing.com/support/solutions/articles/31000178873-iracing-ui-crashing-or-stuck-on-welcome-to-iracing-" target="_blank" rel="noreferrer">Open source</a></li></ul>
+        </details>
       </div>
-      <aside class="library-aside"><h2>Start this check in PitMedic</h2><p>Open the simulator page, choose Repair Tools and select the matching symptom. Review and approve the requested action, then retest the same problem.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.2/PitMedic-Setup-x64.exe">Download v1.1.0.2</a><a class="button button-secondary" href="/simulators/iracing/">Support for iRacing</a><small>Free and open source · Windows 10/11</small></aside>
+      <aside class="library-aside"><h2>Start this check in PitMedic</h2><p>Open Repair Tools on your sim’s page. Choose the symptom, review the repair and retest afterward.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.2/PitMedic-Setup-x64.exe">Download v1.1.0.2</a><a class="button button-secondary" href="/simulators/iracing/">Support for iRacing</a><small>Free and open source · Windows 10/11</small></aside>
     </div>
     <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for iRacing</h2><div><a href="/diagnostic-library/iracing-racelab-overlay/"><strong>Racelab overlay disappears while driving on a single monitor</strong><span>Approval required</span></a><a href="/diagnostic-library/iracing-ipv6-service-start/"><strong>IPv6 turns off after boot until the Helper Service restarts</strong><span>Approval required</span></a><a href="/diagnostic-library/iracing-ipv6-farm-routing/"><strong>Test IPv4 on one race server farm</strong><span>Approval required</span></a><a href="/diagnostic-library/iracing-simhub-data-config/"><strong>SimHub receives no iRacing shared-memory data</strong><span>Approval required</span></a></div></nav>
   </article>

@@ -25,7 +25,7 @@ RELEASE_VERSION = RELEASE_VERSION_MATCH.group(1)
 LOGO_URL = "https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png"
 # Date of the last editorial change to the collection page itself. Individual
 # guide dates also advance its sitemap entry when the collection changes.
-INDEX_MODIFIED = "2026-11-30"
+INDEX_MODIFIED = "2026-12-23"
 
 GAME_SLUGS = {
     "Le Mans Ultimate": "le-mans-ultimate",
@@ -230,7 +230,7 @@ def page_header(title: str, description: str, canonical: str, structured_data: d
   <meta property="og:image" content="{LOGO_URL}" />
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
-  <link rel="stylesheet" href="/styles.css?v=20261115-design" />
+  <link rel="stylesheet" href="/styles.css?v=20261223-compact" />
   <script type="application/ld+json">{json.dumps(structured_data, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")}</script>
 </head>
 <body>
@@ -298,12 +298,12 @@ def write_issue_page(entry: dict[str, object], all_entries: list[dict[str, objec
     editorial = PUBLIC_CONTENT.get(str(entry["id"]), {})
     user_requested = editorial.get("user_requested", False)
     aside_heading = "Compare your symptoms" if is_guidance else "Let PitMedic check it"
-    aside_summary = ("Check the version and symptoms before following this advice. These are manual checks; PitMedic does not detect or repair this issue automatically."
-                     if is_guidance else "PitMedic checks the information on your PC against this problem. It offers a repair only when the required checks match.")
+    aside_summary = ("Check your version first. PitMedic can’t detect or repair this issue automatically."
+                     if is_guidance else "PitMedic offers a repair only when the checks match.")
     if user_requested:
         aside_heading = "Start this check in PitMedic"
-        aside_summary = ("Open Home, choose Windows repair tools, and select this action. PitMedic asks for your approval and saves the result."
-                         if product == "Windows" else "Open the simulator page, choose Repair Tools and select the matching symptom. Review and approve the requested action, then retest the same problem.")
+        aside_summary = ("Open Home, choose Windows repair tools and review the action before approving."
+                         if product == "Windows" else "Open Repair Tools on your sim’s page. Choose the symptom, review the repair and retest afterward.")
     if entry["id"] == "windows-thermal-limiting":
         aside_heading = "Review your thermal report"
         aside_summary = "After the simulator closes, open its page and review Last Session. Thermal monitoring is silent during the race."
@@ -344,7 +344,7 @@ def write_issue_page(entry: dict[str, object], all_entries: list[dict[str, objec
     ) or '<li><div><strong>PitMedic recovery policy</strong><span>PitMedic implementation</span><p>These steps describe what PitMedic does.</p></div></li>'
     signals = "".join(f"<li><code>{esc(item)}</code></li>" for item in entry.get("signatures", []))
     steps = "".join(f"<li>{esc(item)}</li>" for item in entry.get("steps", []))
-    details = f'<h3>Error messages PitMedic checks for</h3><ul class="signal-list">{signals}</ul>' if signals else ""
+    details = f'<details class="guide-details"><summary>Error messages</summary><ul class="signal-list">{signals}</ul></details>' if signals else ""
     if steps:
         details += f'<h3>Restart steps</h3><ol class="repair-steps">{steps}</ol>'
     entry_by_id = {str(item["id"]): item for item in all_entries}
@@ -372,7 +372,7 @@ def write_issue_page(entry: dict[str, object], all_entries: list[dict[str, objec
         checks_html = "".join(f"<li>{esc(item)}</li>" for item in checks)
         meaning_html = f"<p>{esc(meaning)}</p>" if meaning != intro else ""
         explanation_html = f'''        <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>{meaning_html}
-          <h3>Before you start</h3><ul class="guide-checks">{checks_html}</ul>
+          <ul class="guide-checks">{checks_html}</ul>
           <h3>Check the result</h3><p>{esc(result)}</p>
           <h3>Limits and when to stop</h3><p>{esc(editorial.get("limits", ""))}</p>
         </section>
@@ -404,17 +404,17 @@ def write_issue_page(entry: dict[str, object], all_entries: list[dict[str, objec
   <article class="library-page issue-page" id="pitmedic-content" tabindex="-1">
     {crumb_html}
     <header class="library-hero">
-      <span class="section-kicker">{esc(entry["displayKind"])}</span>
-      <p class="library-product">{esc(product)}</p>
       <h1>{esc(display_issue)}</h1>
       <p>{esc(intro)}</p>
-      <div class="issue-status"><span>{esc(repair_label(str(entry["safety"])))}</span><span>{"Guidance" if is_guidance else "Active"}</span><span>Evidence reviewed {esc(entry["lastVerified"])}</span><span>Guide updated {esc(editorial["modified"])}</span></div>
+      <div class="issue-status"><span>{"Manual checks only" if is_guidance else esc(repair_label(str(entry["safety"])))}</span><span>Updated {esc(editorial["modified"])}</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
 {explanation_html}{manual_html}        <section class="diagnostic-card"><h2>{"When to consider this guidance" if is_guidance else "When to use this check" if user_requested else "How PitMedic recognizes it"}</h2><p>{esc(editorial.get("detection", entry["detection"]))}</p>{details}</section>
         <section class="diagnostic-card"><h2>{"Suggested manual checks" if is_guidance else "What PitMedic does"}</h2><p>{esc(editorial.get("repair", entry["repair"]))}</p><div class="safety-note"><strong>Repair safety</strong><span>{esc(entry["safety"])}</span></div></section>
-{examples_html}        <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list">{source_items}</ul></section>
+{examples_html}        <details class="diagnostic-card guide-details"><summary>Sources</summary>
+          <p>Evidence reviewed {esc(entry["lastVerified"])}</p><ul class="source-list">{source_items}</ul>
+        </details>
       </div>
       <aside class="library-aside"><h2>{esc(aside_heading)}</h2><p>{esc(aside_summary)}</p><a class="button button-primary" href="{RELEASE_URL}">Download v{RELEASE_VERSION}</a>{product_link}<small>Free and open source · Windows 10/11</small></aside>
     </div>
@@ -579,10 +579,9 @@ def write_index(entries: list[dict[str, object]], destination: Path) -> None:
   <section class="library-page library-directory" id="pitmedic-content" tabindex="-1">
     {crumb_html}
     <header class="directory-hero">
-      <span class="section-kicker">Fixes built into PitMedic</span>
       <h1>Diagnostic Library</h1>
-      <p>PitMedic detects supported problems and offers the fixes described here. Each guide explains what the app does and which checks you need to do yourself.</p>
-      <div class="directory-download"><a class="button button-primary" href="{RELEASE_URL}">Download PitMedic</a><span>Windows 10/11 · App repairs and manual checks are marked below</span></div>
+      <p>Find your symptom to see what PitMedic can fix and what to check yourself.</p>
+      <div class="directory-download"><a class="button button-primary" href="{RELEASE_URL}">Download PitMedic</a><span>Windows 10/11</span></div>
     </header>
     <form class="directory-search" role="search" onsubmit="return false">
       <label class="directory-search-label" for="library-search">Search {len(entries)} troubleshooting guides</label>
@@ -593,7 +592,6 @@ def write_index(entries: list[dict[str, object]], destination: Path) -> None:
     <div class="directory-groups">{"".join(sections)}
     </div>
     <p class="directory-empty" id="library-empty" hidden>No guides found. Try a different error message or clear your search.</p>
-    <p class="directory-note">Open a guide to see the checks, available repairs, and limits.</p>
   </section>
   <script>
     (() => {{

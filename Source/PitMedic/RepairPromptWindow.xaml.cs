@@ -27,10 +27,13 @@ public partial class RepairPromptWindow : Window
         {
             RepairTitle.Text = "No automatic repair available";
             DiagnosisText.Text = summary.Category;
-            RepairSummary.Text = "PitMedic preserved the issue evidence, but this failure does not yet have a safe automatic repair playbook.";
-            EstimateText.Text = "—";
-            ApprovalNote.Text = "You can still open the evidence folder for the captured issue data.";
-            RepairNowButton.IsEnabled = false;
+            RepairSummary.Text = "PitMedic saved the evidence. Open the finding to review it.";
+            EstimateText.Visibility = Visibility.Collapsed;
+            AffectedContentPanel.Visibility = Visibility.Collapsed;
+            RepairBehaviorText.Visibility = Visibility.Collapsed;
+            ApprovalNote.Visibility = Visibility.Collapsed;
+            RepairNowButton.Visibility = Visibility.Collapsed;
+            DismissButton.Content = "Close";
             ReferencePanel.Visibility = Visibility.Collapsed;
             return;
         }
@@ -38,20 +41,19 @@ public partial class RepairPromptWindow : Window
         RepairTitle.Text = _plan.Title;
         DiagnosisText.Text = incident.Classification.Category;
         RepairSummary.Text = _plan.Summary;
-        EstimateText.Text = _plan.EstimatedMinutes <= 2 ? "under 2 min" : $"~{_plan.EstimatedMinutes} min";
+        EstimateText.Text = _plan.EstimatedMinutes <= 2 ? "Up to 2 min" : $"About {_plan.EstimatedMinutes} min";
         AffectedList.ItemsSource = _plan.AffectedContentRelativePaths.Select(p => $"Installed\\{p}").ToArray();
         AffectedContentPanel.Visibility = _plan.AffectedContentRelativePaths.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        RepairBehaviorText.Text = CompanionRecoveryPolicy.IsSupportedRepairId(_plan.Id)
-            ? _plan.Summary
-            : "PitMedic follows the listed repair steps, preserves recovery data where the playbook changes files, and records every action with this finding.";
+        if (CompanionRecoveryPolicy.IsSupportedRepairId(_plan.Id))
+        {
+            RepairBehaviorText.Visibility = Visibility.Collapsed;
+            ApprovalNote.Text = "Restarting this app needs your approval.";
+        }
         ReferenceList.ItemsSource = _plan.References.Take(2).Select(r => $"{r.Source}: {r.Title}").ToArray();
-        ReferencePanel.Visibility = _plan.References.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ReferencePanel.Visibility = _plan.References.Count > 0 || _diagnosticLibraryUrl is not null ? Visibility.Visible : Visibility.Collapsed;
         DiagnosticLibraryButton.Visibility = _diagnosticLibraryUrl is null ? Visibility.Collapsed : Visibility.Visible;
-        ApprovalNote.Text = _plan.EstimatedMinutes > 2
-            ? "Because this repair is expected to take more than 2 minutes, PitMedic will only start it with your approval."
-            : _plan.RequiresApproval
-                ? "This recovery is quick, but PitMedic will only restart the companion software after you approve it."
-                : "This repair is expected to be quick and reversible.";
+        ApprovalNote.Visibility = _plan.EstimatedMinutes > 2 || _plan.RequiresApproval
+            ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void RepairNow_Click(object sender, RoutedEventArgs e)
@@ -67,7 +69,8 @@ public partial class RepairPromptWindow : Window
         }
         else
         {
-            ApprovalNote.Text = "A repair is already running, or PitMedic could not load this repair plan.";
+            ApprovalNote.Visibility = Visibility.Visible;
+            ApprovalNote.Text = "Repair unavailable. Check for an active repair and try again.";
         }
     }
 

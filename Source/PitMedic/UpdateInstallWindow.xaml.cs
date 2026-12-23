@@ -43,8 +43,8 @@ public partial class UpdateInstallWindow : Window
     {
         try
         {
-            StatusText.Text = "Checking published fingerprint…";
-            DetailText.Text = "PitMedic is confirming that the package and SHA-256 fingerprint belong to the version you selected.";
+            StatusText.Text = "Checking version…";
+            DetailText.Text = "Checking the installer against this release.";
             Progress.IsIndeterminate = true;
 
             using var client = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
@@ -59,8 +59,8 @@ public partial class UpdateInstallWindow : Window
             var tempPath = finalPath + ".download";
             if (File.Exists(tempPath)) File.Delete(tempPath);
 
-            StatusText.Text = "Downloading inside PitMedic…";
-            DetailText.Text = "The update is being saved to PitMedic's private update folder. Your browser and Downloads folder are not used.";
+            StatusText.Text = "Downloading installer…";
+            DetailText.Text = "You’ll confirm before installation.";
             Progress.IsIndeterminate = false;
             Progress.Value = 0;
 
@@ -74,7 +74,7 @@ public partial class UpdateInstallWindow : Window
             }
 
             StatusText.Text = "Verifying Windows signature…";
-            DetailText.Text = "PitMedic is independently checking the installer's Authenticode signature and publisher before it can run.";
+            DetailText.Text = "Checking the publisher before installation.";
             AuthenticodeVerifier.VerifyTrustedPitMedicInstaller(tempPath, ExpectedPublisher);
 
             File.Move(tempPath, finalPath, true);
@@ -84,7 +84,7 @@ public partial class UpdateInstallWindow : Window
             ProgressText.Text = "Verified";
             TitleText.Text = "Ready to install";
             StatusText.Text = "Download and publisher verified";
-            DetailText.Text = "PitMedic verified the complete installer against the published SHA-256 fingerprint and a Windows-trusted Authenticode signature from Robert Holmes. Click Install now when you are ready.";
+            DetailText.Text = "PitMedic will close during installation and reopen afterward.";
             SafetyText.Text = $"Trusted publisher: {ExpectedPublisher} · SHA-256: {manifest.Sha256.ToLowerInvariant()}";
             InstallButton.IsEnabled = true;
         }
@@ -97,15 +97,17 @@ public partial class UpdateInstallWindow : Window
             AppLog.Write($"In-app update preparation failed ({ex.GetType().Name}): {ex.Message}");
             Progress.IsIndeterminate = false;
             Progress.Value = 0;
-            TitleText.Text = "Update needs attention";
-            StatusText.Text = "PitMedic blocked this update";
+            TitleText.Text = "Update blocked";
+            VerificationDetails.IsExpanded = true;
+            FooterText.Visibility = Visibility.Collapsed;
+            StatusText.Text = "Couldn’t verify the update";
             DetailText.Text = ex is InvalidDataException
                 ? ex.Message
-                : "PitMedic could not securely download and verify the update. Nothing was installed.";
+                : "Check your connection and try again.";
             SafetyBorder.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, "WarnSoftBrush");
             SafetyBorder.SetResourceReference(System.Windows.Controls.Border.BorderBrushProperty, "WarnBorderBrush");
             SafetyText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "WarnTextBrush");
-            SafetyText.Text = "No installer was run. You can close this window and try again later.";
+            SafetyText.Text = "Nothing was installed.";
             InstallButton.IsEnabled = false;
             CancelButton.Content = "Close";
         }
@@ -234,7 +236,7 @@ public partial class UpdateInstallWindow : Window
             CancelButton.IsEnabled = false;
             TitleText.Text = "Starting installer";
             StatusText.Text = "Windows may ask for administrator approval";
-            DetailText.Text = "After approval, PitMedic will close, install the verified update silently, and relaunch automatically.";
+            DetailText.Text = "PitMedic will reopen after installation.";
             Progress.IsIndeterminate = true;
             ProgressText.Text = "";
 
@@ -259,7 +261,7 @@ public partial class UpdateInstallWindow : Window
             AppLog.Write($"Could not start verified update installer ({ex.GetType().Name}): {ex.Message}");
             TitleText.Text = "Update not started";
             StatusText.Text = "Windows did not start the installer";
-            DetailText.Text = "Nothing was changed. You can try Install now again.";
+            DetailText.Text = "Nothing changed. Try again.";
             Progress.IsIndeterminate = false;
             Progress.Value = 100;
             ProgressText.Text = "Verified installer retained";

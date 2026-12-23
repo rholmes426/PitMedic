@@ -76,8 +76,8 @@ public partial class RepairProgressWindow : Window
             CancelButton.Visibility = Visibility.Collapsed;
             CloseButton.Visibility = Visibility.Visible;
             FooterText.Text = status.Success
-                ? "The linked issue is now marked resolved. You can retry the simulator when ready."
-                : "The repair log and recovery data were preserved for review.";
+                ? "Try the same session again to check the fix."
+                : "Repair log and recovery data saved.";
         }
         else
         {

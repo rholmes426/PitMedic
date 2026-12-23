@@ -36,16 +36,24 @@ internal static class Program
             throw new InvalidOperationException("First run must be opt-in with a neutral Continue action.");
         Save(setup, "PitMedic-setup.png");
 
-        var prompt = Load("RepairPromptWindow.xaml", 680, 780);
+        var prompt = Load("RepairPromptWindow.xaml");
         Text(prompt, "RepairTitle", "Replace damaged LMU content");
         Text(prompt, "DiagnosisText", "LMU content read / decompression failure");
-        Text(prompt, "RepairSummary", "Replace only the affected content, then ask Steam to validate and reacquire clean files.");
-        Text(prompt, "EstimateText", "~8 min");
+        Text(prompt, "RepairSummary", "PitMedic will back up and remove the damaged packages below. Steam will verify the files and download fresh copies.");
+        Text(prompt, "EstimateText", "About 6 min");
         Items(prompt, "AffectedList", new[] { @"Installed\Locations\Silverstone_2025" });
         Items(prompt, "ReferenceList", new[] { "Le Mans Ultimate Support: Common Fixes", "Le Mans Ultimate Community: targeted track replacement" });
+        // A plan with no affected paths still needs an action and time estimate.
+        var affected = (FrameworkElement)prompt.FindName("AffectedContentPanel");
+        affected.Visibility = Visibility.Collapsed;
+        foreach (var name in new[] { "RepairSummary", "EstimateText", "ApprovalNote" })
+            for (var node = (DependencyObject)prompt.FindName(name); node != null; node = LogicalTreeHelper.GetParent(node))
+                if (node == affected)
+                    throw new InvalidOperationException($"The file list must not hide {name}.");
+        affected.Visibility = Visibility.Visible;
         Save(prompt, "pitmedic-repair-carbon-lime.png");
 
-        var progress = Load("RepairProgressWindow.xaml", 820, 690);
+        var progress = Load("RepairProgressWindow.xaml");
         Text(progress, "RepairTitle", "Replace damaged LMU content");
         Text(progress, "StageText", "Reacquiring clean content");
         Text(progress, "MessageText", "Steam validation is in progress.");

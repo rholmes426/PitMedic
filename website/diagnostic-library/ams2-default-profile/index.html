@@ -15,7 +15,7 @@
   <meta property="og:image" content="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" />
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
-  <link rel="stylesheet" href="/styles.css?v=20261115-design" />
+  <link rel="stylesheet" href="/styles.css?v=20261223-compact" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Automobilista 2"}]},{"@type":"TechArticle","headline":"Automobilista 2: Damaged default profile settings","description":"Help with damaged default profile settings in Automobilista 2. See what PitMedic checks and how it can respond.","url":"https://pitmedic.com/diagnostic-library/ams2-default-profile/","dateModified":"2026-12-22","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Automobilista 2"}]}</script>
 </head>
 <body>
@@ -29,24 +29,24 @@
   <article class="library-page issue-page" id="pitmedic-content" tabindex="-1">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>›</span><a href="/diagnostic-library/">Diagnostic Library</a><span>›</span><span>Automobilista 2</span></nav>
     <header class="library-hero">
-      <span class="section-kicker">Simulator repair</span>
-      <p class="library-product">Automobilista 2</p>
       <h1>Damaged default profile settings</h1>
       <p>The main driver profile and controller mappings use different files.</p>
-      <div class="issue-status"><span>Approval required</span><span>Active</span><span>Evidence reviewed 2026-09-03</span><span>Guide updated 2026-12-22</span></div>
+      <div class="issue-status"><span>Approval required</span><span>Updated 2026-12-22</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
         <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>
-          <h3>Before you start</h3><ul class="guide-checks"><li>Check the active account and the exact filename. Cancel if the preview includes another profile, display mode or a Steam verification.</li><li>Match the numbered savegame folder to the driver whose settings failed.</li></ul>
+          <ul class="guide-checks"><li>Check the active account and the exact filename. Cancel if the preview includes another profile, display mode or a Steam verification.</li><li>Match the numbered savegame folder to the driver whose settings failed.</li></ul>
           <h3>Check the result</h3><p>Review driver preferences and retry the action that failed. Close AMS2 before restoring a previous file.</p>
           <h3>Limits and when to stop</h3><p>Avoid a broad reset that could affect another account or runtime. Back up the affected item before changing anything.</p>
         </section>
-        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>Look for a current failed read or parse that identifies default.sav.</p><h3>Error messages PitMedic checks for</h3><ul class="signal-list"><li><code>default.sav</code></li><li><code>profile corruption</code></li><li><code>invalid profile</code></li></ul></section>
+        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>Look for a current failed read or parse that identifies default.sav.</p><details class="guide-details"><summary>Error messages</summary><ul class="signal-list"><li><code>default.sav</code></li><li><code>profile corruption</code></li><li><code>invalid profile</code></li></ul></details></section>
         <section class="diagnostic-card"><h2>What PitMedic does</h2><p>After approval PitMedic isolates only default.sav in the chosen location. With several accounts or uncertain evidence, use Repair Tools to choose the exact target. Restore keeps a replacement separately.</p><div class="safety-note"><strong>Repair safety</strong><span>Ask first / verify scope and retest</span></div></section>
-        <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list"><li><div><strong>Steering linearity and profile recovery</strong><span>Reiza Studios Forum · Community evidence</span><p>AMS2 community troubleshooting documents resetting profile save files when in-game reset and recalibration do not correct damaged state.</p></div><a href="https://forum.reizastudios.com/threads/steering-linearity.9686/" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
+        <details class="diagnostic-card guide-details"><summary>Sources</summary>
+          <p>Evidence reviewed 2026-09-03</p><ul class="source-list"><li><div><strong>Steering linearity and profile recovery</strong><span>Reiza Studios Forum · Community evidence</span><p>AMS2 community troubleshooting documents resetting profile save files when in-game reset and recalibration do not correct damaged state.</p></div><a href="https://forum.reizastudios.com/threads/steering-linearity.9686/" target="_blank" rel="noreferrer">Open source</a></li></ul>
+        </details>
       </div>
-      <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic checks the information on your PC against this problem. It offers a repair only when the required checks match.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.2/PitMedic-Setup-x64.exe">Download v1.1.0.2</a><a class="button button-secondary" href="/simulators/automobilista-2/">Support for Automobilista 2</a><small>Free and open source · Windows 10/11</small></aside>
+      <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic offers a repair only when the checks match.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.2/PitMedic-Setup-x64.exe">Download v1.1.0.2</a><a class="button button-secondary" href="/simulators/automobilista-2/">Support for Automobilista 2</a><small>Free and open source · Windows 10/11</small></aside>
     </div>
     <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for Automobilista 2</h2><div><a href="/diagnostic-library/ams2-graphics-config/"><strong>Broken graphics or display configuration</strong><span>Automatic repair available</span></a><a href="/diagnostic-library/ams2-vr-config/"><strong>Broken OpenVR or Oculus configuration</strong><span>Approval required</span></a><a href="/diagnostic-library/ams2-controller-config/"><strong>Controller input or calibration is lost</strong><span>Approval required</span></a><a href="/diagnostic-library/ams2-ffb-custom/"><strong>Damaged custom force-feedback configuration</strong><span>Approval required</span></a></div></nav>
   </article>

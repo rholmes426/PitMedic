@@ -28,7 +28,6 @@
         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="24,18">
             <StackPanel>
                 <TextBlock Text="Settings" FontFamily="{DynamicResource HeadingFont}" FontSize="27" FontWeight="SemiBold"/>
-                <TextBlock Text="Choose what PitMedic monitors and how it behaves." Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,5,0,0"/>
             </StackPanel>
         </Border>
 
@@ -92,7 +91,7 @@
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
                     <StackPanel>
                         <TextBlock Text="Hardware telemetry" Style="{StaticResource SectionHeader}"/>
-                        <TextBlock Text="Uncheck anything you do not want sampled or stored in issue reports." Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,0,0,8"/>
+                        <TextBlock Text="Only selected readings are collected for issue reports." Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,0,0,8"/>
                         <TextBlock Text="CPU" FontWeight="SemiBold" Margin="0,6,0,2"/>
                         <WrapPanel>
                             <CheckBox x:Name="CpuTemp" Content="Temperature"/>
@@ -134,7 +133,7 @@
                                 <ComboBoxItem Content="Imperial (°F, mi)" Tag="Imperial"/>
                             </ComboBox>
                         </StackPanel>
-                        <TextBlock Text="Minimize and Close keep PitMedic monitoring in the notification area. Use Exit from the tray icon to stop PitMedic."
+                        <TextBlock Text="Closing the window keeps PitMedic running. Choose Exit in the tray to stop it."
                                    Foreground="{DynamicResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,7,0,0"/>
                     </StackPanel>
                 </Border>
@@ -142,9 +141,9 @@
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
                     <StackPanel>
                         <TextBlock Text="Repair behavior" Style="{StaticResource SectionHeader}"/>
-                        <TextBlock Text="PitMedic can perform known safe repairs after a diagnosis. Repairs expected to take more than 2 minutes always require your approval." Foreground="{DynamicResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <TextBlock Text="Repairs over 2 minutes always need your approval." Foreground="{DynamicResource MutedBrush}" FontSize="13" TextWrapping="Wrap" Margin="0,0,0,8"/>
                         <WrapPanel>
-                            <CheckBox x:Name="AutoRunSafeRepairs" Content="Automatically run safe repairs expected under 2 minutes"/>
+                            <CheckBox x:Name="AutoRunSafeRepairs" Content="Run safe repairs under 2 minutes automatically"/>
                             <CheckBox x:Name="AlwaysAskBeforeRepair" Content="Always ask before any repair"/>
                             <CheckBox x:Name="KeepRepairBackups" Content="Keep recovery backups after successful repairs"/>
                         </WrapPanel>
@@ -154,7 +153,7 @@
                 <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
                     <StackPanel>
                         <TextBlock Text="Drivers and sensor diagnostics" Style="{StaticResource SectionHeader}"/>
-                        <TextBlock Text="Generate a hardware sensor report if a reading is unavailable." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,0,0,12"/>
+                        <TextBlock Text="Missing a reading? Create a sensor report." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,0,0,12"/>
                         <TextBlock x:Name="DriverStatus" Text="Checking driver prerequisites..." TextWrapping="Wrap" Margin="0,0,0,12"/>
                         <Button Content="Open Windows Update" HorizontalAlignment="Left" Click="WindowsUpdate_Click" Margin="0,0,0,12"/>
                         <Button Content="Generate sensor report" HorizontalAlignment="Left" Click="SensorReport_Click"/>

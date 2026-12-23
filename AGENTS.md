@@ -8,6 +8,13 @@ of this public repository, public issues/pull requests and release archives. Sto
 them privately outside the checkout. Public handoffs should contain only the technical
 context needed to maintain the project; do not reproduce private conversations.
 
+## Website and desktop copy
+
+Lead with the problem and the next action. Keep one primary action per prompt.
+Put logs, sources and technical detail behind descriptive links or expandable
+sections. Keep consent, expected time, affected files, risks and recovery steps
+visible when they matter to a decision.
+
 ## User-initiated Scout review
 
 When the owner asks for a "Scout review", "run Scout", "check Scout", or an equivalent

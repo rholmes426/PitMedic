@@ -528,7 +528,7 @@ public static class RepairPlanner
         {
             Id = "lmu-targeted-content-reacquire",
             Title = "Replace damaged LMU content",
-            Summary = "PitMedic will back up only the affected track/car packages, remove the damaged installed copies, then start Steam validation so clean copies are reacquired.",
+            Summary = "PitMedic will back up and remove the damaged packages below. Steam will verify the files and download fresh copies.",
             Game = "Le Mans Ultimate",
             Safety = RepairSafety.Reversible,
             EstimatedMinutes = estimate,

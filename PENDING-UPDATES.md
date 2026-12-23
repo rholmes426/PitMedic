@@ -1,6 +1,9 @@
 # PitMedic pending updates
 
-## Next desktop release · Setup and updates
+## Next desktop release · Setup, updates and repairs
+
+- Shorter prompts show the proposed repair and time estimate even without a file list. Expand sources, activity or installer checks for details. Verification failures stay visible. Check long paths, scaling and keyboard navigation on Windows before release.
+- Refresh website repair examples from the signed build when this version ships.
 
 - First run and Settings use one checkbox for automatic downloads and a short note about anonymous usage counts. Select the linked counts to preview the data. The box starts unchecked. Continuing without checking it, pressing Escape or closing setup keeps both features off.
 - Keep existing startup-check and usage preferences on upgrade. Require a new opt-in for automatic downloads. Manual checks remain available to everyone.
