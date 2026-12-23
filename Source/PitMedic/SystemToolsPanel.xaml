@@ -60,7 +60,7 @@
                     <StackPanel Grid.Column="1">
                         <TextBlock Text="Power Mode" Style="{StaticResource ToolTitleStyle}"/>
                         <TextBlock x:Name="PowerModeStatus" Text="Checking current plan…" Style="{StaticResource ToolStatusStyle}"/>
-                        <TextBlock Text="Review Windows power settings and choose a performance-focused mode when appropriate." Style="{StaticResource ToolDetailStyle}"/>
+                        <TextBlock Text="Choose a Windows power plan." Style="{StaticResource ToolDetailStyle}"/>
                         <Button Content="Change" HorizontalAlignment="Left" Margin="0,12,0,0" Padding="12,5" Click="PowerMode_Click"/>
                     </StackPanel>
                 </Grid>
@@ -73,7 +73,7 @@
                     <StackPanel Grid.Column="1">
                         <TextBlock Text="Startup Apps" Style="{StaticResource ToolTitleStyle}"/>
                         <TextBlock x:Name="StartupAppsStatus" Text="Checking startup entries…" Style="{StaticResource ToolStatusStyle}"/>
-                        <TextBlock Text="Reduce unnecessary background apps that can consume CPU and memory before a race." Style="{StaticResource ToolDetailStyle}"/>
+                        <TextBlock Text="Choose which apps start with Windows." Style="{StaticResource ToolDetailStyle}"/>
                         <Button Content="Manage" HorizontalAlignment="Left" Margin="0,12,0,0" Padding="12,5" Click="StartupApps_Click"/>
                     </StackPanel>
                 </Grid>
@@ -86,7 +86,7 @@
                     <StackPanel Grid.Column="1">
                         <TextBlock Text="Storage" Style="{StaticResource ToolTitleStyle}"/>
                         <TextBlock x:Name="StorageStatus" Text="Checking free space…" Style="{StaticResource ToolStatusStyle}"/>
-                        <TextBlock Text="Keep enough free space for simulator updates, caches, replays, and Windows temporary files." Style="{StaticResource ToolDetailStyle}"/>
+                        <TextBlock Text="Free up space for updates and replays." Style="{StaticResource ToolDetailStyle}"/>
                         <Button Content="Clean up" HorizontalAlignment="Left" Margin="0,12,0,0" Padding="12,5" Click="Storage_Click"/>
                     </StackPanel>
                 </Grid>
@@ -99,7 +99,7 @@
                     <StackPanel Grid.Column="1">
                         <TextBlock Text="Graphics Settings" Style="{StaticResource ToolTitleStyle}"/>
                         <TextBlock Text="Manage GPU preferences" Style="{StaticResource ToolStatusStyle}"/>
-                        <TextBlock Text="Open Windows per-app graphics settings for simulator GPU and performance preferences." Style="{StaticResource ToolDetailStyle}"/>
+                        <TextBlock Text="Choose a GPU for each sim." Style="{StaticResource ToolDetailStyle}"/>
                         <Button Content="Open" HorizontalAlignment="Left" Margin="0,12,0,0" Padding="12,5" Click="GraphicsSettings_Click"/>
                     </StackPanel>
                 </Grid>

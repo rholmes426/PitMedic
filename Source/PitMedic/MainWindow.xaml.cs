@@ -816,7 +816,7 @@ public partial class MainWindow : Window
         {
             SelectedFindingTitle.Text = active.Category;
             SelectedFindingSummary.Text = string.IsNullOrWhiteSpace(active.Summary)
-                ? "PitMedic captured evidence for this session."
+                ? "Session details saved."
                 : active.Summary;
             SelectedFindingRepairMeta.Text = active.RepairAvailable
                 ? $"SAFE REPAIR · ABOUT {Math.Max(1, active.EstimatedMinutes)} {(Math.Max(1, active.EstimatedMinutes) == 1 ? "MINUTE" : "MINUTES")}"
@@ -848,7 +848,7 @@ public partial class MainWindow : Window
                 : monitored ? $"{UiGameName(_selectedGame)} monitoring is ready" : $"{UiGameName(_selectedGame)} monitoring is disabled";
             SelectedFooterDetail.Text = running
                 ? "PitMedic is preserving live telemetry, logs, and Windows events."
-                : monitored ? "PitMedic will preserve evidence when a finding is detected." : "Enable this simulator from Settings to resume monitoring.";
+                : monitored ? "PitMedic saves details when it finds an issue." : "Turn monitoring back on in Settings.";
             SelectedFooterDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, running ? "GoodBrush" : monitored ? "TelemetryBrush" : "MutedBrush");
             return;
         }
@@ -856,7 +856,7 @@ public partial class MainWindow : Window
         SelectedFooterLabel.Text = incident.IsResolved ? "FINDING RESOLVED" : "FINDING CAPTURED";
         SelectedFooterTitle.Text = incident.Category;
         SelectedFooterDetail.Text = incident.IsResolved
-            ? "The resolution and captured evidence remain available in history."
+            ? "See history for details and the fix."
             : incident.RepairAvailable ? "Evidence saved · safe repair ready for review" : "Evidence saved · review available";
         SelectedFooterDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, incident.IsResolved ? "GoodBrush" : "AccentBrush");
     }

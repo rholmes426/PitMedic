@@ -15,7 +15,7 @@
   <meta property="og:image" content="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" />
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
-  <link rel="stylesheet" href="/styles.css?v=20261115-design" />
+  <link rel="stylesheet" href="/styles.css?v=20261223-compact" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Assetto Corsa Competizione"}]},{"@type":"TechArticle","headline":"Assetto Corsa Competizione: Damaged controller or wheel configuration","description":"If ACC's controls configuration is damaged, the Controls menu or device inputs may stop working.","url":"https://pitmedic.com/diagnostic-library/acc-controls/","dateModified":"2026-12-06","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Assetto Corsa Competizione"}]}</script>
 </head>
 <body>
@@ -29,24 +29,24 @@
   <article class="library-page issue-page" id="pitmedic-content" tabindex="-1">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>›</span><a href="/diagnostic-library/">Diagnostic Library</a><span>›</span><span>Assetto Corsa Competizione</span></nav>
     <header class="library-hero">
-      <span class="section-kicker">Simulator repair</span>
-      <p class="library-product">Assetto Corsa Competizione</p>
       <h1>Damaged controller or wheel configuration</h1>
       <p>If ACC&#x27;s controls configuration is damaged, the Controls menu or device inputs may stop working.</p>
-      <div class="issue-status"><span>Approval required</span><span>Active</span><span>Evidence reviewed 2026-09-03</span><span>Guide updated 2026-12-06</span></div>
+      <div class="issue-status"><span>Approval required</span><span>Updated 2026-12-06</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
         <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>
-          <h3>Before you start</h3><ul class="guide-checks"><li>If the error identifies TrueForce or the manufacturer library, try the targeted extras check first. A controls.json reset means remapping the wheel and pedals.</li><li>Confirm Windows and the vendor app can see the device, then check ACC for controls.json or input-configuration errors.</li><li>Close Assetto Corsa Competizione and preserve controls.json before removing its active copy.</li><li>Write down the settings you will need to enter again. Change only the files named in this check.</li></ul>
+          <ul class="guide-checks"><li>If the error identifies TrueForce or the manufacturer library, try the targeted extras check first. A controls.json reset means remapping the wheel and pedals.</li><li>Confirm Windows and the vendor app can see the device, then check ACC for controls.json or input-configuration errors.</li><li>Close Assetto Corsa Competizione and preserve controls.json before removing its active copy.</li><li>Write down the settings you will need to enter again. Change only the files named in this check.</li></ul>
           <h3>Check the result</h3><p>Reopen ACC, remap your controls, and test steering, pedals, and buttons. Check that the Controls menu opens properly. If the problem remains, save the new log and restore the backup with ACC closed.</p>
           <h3>Limits and when to stop</h3><p>Bindings must be recreated. This does not repair a disconnected USB device, firmware, or a missing driver.</p>
         </section>
-        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>From 1.0.0.16 the bindings reset requires evidence that controls.json itself is invalid or unreadable. A wheel disconnect alone does not qualify.</p><h3>Error messages PitMedic checks for</h3><ul class="signal-list"><li><code>controls.json</code></li><li><code>DirectInput</code></li><li><code>controller</code></li><li><code>wheel</code></li></ul></section>
+        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>From 1.0.0.16 the bindings reset requires evidence that controls.json itself is invalid or unreadable. A wheel disconnect alone does not qualify.</p><details class="guide-details"><summary>Error messages</summary><ul class="signal-list"><li><code>controls.json</code></li><li><code>DirectInput</code></li><li><code>controller</code></li><li><code>wheel</code></li></ul></details></section>
         <section class="diagnostic-card"><h2>What PitMedic does</h2><p>Preserve controls.json, remove the active copy, and allow ACC to create a clean controller configuration. The user must remap controls afterward.</p><div class="safety-note"><strong>Repair safety</strong><span>Significant / reversible / ask first</span></div></section>
-        <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list"><li><div><strong>Key bindings reset to default</strong><span>ACC Steam Community · Community evidence</span><p>ACC users document moving controls.json aside as a targeted way to regenerate controller bindings.</p></div><a href="https://steamcommunity.com/app/805550/discussions/0/562535555862292385/" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
+        <details class="diagnostic-card guide-details"><summary>Sources</summary>
+          <p>Evidence reviewed 2026-09-03</p><ul class="source-list"><li><div><strong>Key bindings reset to default</strong><span>ACC Steam Community · Community evidence</span><p>ACC users document moving controls.json aside as a targeted way to regenerate controller bindings.</p></div><a href="https://steamcommunity.com/app/805550/discussions/0/562535555862292385/" target="_blank" rel="noreferrer">Open source</a></li></ul>
+        </details>
       </div>
-      <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic checks the information on your PC against this problem. It offers a repair only when the required checks match.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.2/PitMedic-Setup-x64.exe">Download v1.1.0.2</a><a class="button button-secondary" href="/simulators/assetto-corsa-competizione/">Support for Assetto Corsa Competizione</a><small>Free and open source · Windows 10/11</small></aside>
+      <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic offers a repair only when the checks match.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.2/PitMedic-Setup-x64.exe">Download v1.1.0.2</a><a class="button button-secondary" href="/simulators/assetto-corsa-competizione/">Support for Assetto Corsa Competizione</a><small>Free and open source · Windows 10/11</small></aside>
     </div>
     <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for Assetto Corsa Competizione</h2><div><a href="/diagnostic-library/acc-game-user-settings/"><strong>Broken display or startup settings</strong><span>Automatic repair available</span></a><a href="/diagnostic-library/acc-engine-config/"><strong>Unreal Engine or graphics configuration failure</strong><span>Automatic repair available</span></a><a href="/diagnostic-library/acc-ffb/"><strong>Invalid or damaged force-feedback settings</strong><span>Approval required</span></a><a href="/diagnostic-library/acc-trueforce/"><strong>Logitech TrueForce or manufacturer-library conflict</strong><span>Approval required</span></a></div></nav>
   </article>

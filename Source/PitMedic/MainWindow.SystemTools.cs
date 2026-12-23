@@ -67,7 +67,8 @@ public partial class MainWindow
         if (_availableUpdate is null || !string.Equals(_availableUpdate.Version, update.Version, StringComparison.OrdinalIgnoreCase))
             return;
 
-        UpdateBannerMessage.Text = $"PitMedic {update.Version} is ready. Install it inside PitMedic when you are ready; the package will be downloaded and verified before installation.";
+        if (_download is not null || _updateReady) return;
+        UpdateBannerMessage.Text = "You’ll confirm after PitMedic verifies the download.";
         RenameUpdateAction();
     }
 

@@ -161,8 +161,7 @@ button, input, select { font: inherit; }
 .featured-guides a:hover svg { stroke: var(--accent); }
 .text-link svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; }
 .process { border-top: 1px solid var(--line); }
-.process-heading { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end; gap: 80px; margin-bottom: 42px; }
-.process-heading > p { max-width: 440px; margin: 0 0 3px; color: var(--muted); font-size: 16px; line-height: 1.75; }
+.process-heading { margin-bottom: 32px; }
 .process-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
 .process-grid article { min-width: 0; padding-top: 26px; border-top: 1px solid var(--line); }
 .step-icon { position: relative; width: 42px; height: 42px; margin-bottom: 21px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
@@ -425,7 +424,7 @@ footer > div a:hover { color: var(--heading); }
 .library-aside{position:sticky;top:96px;padding:27px;border-top:4px solid var(--accent);background:var(--surface);color:#fff}.library-aside h2{color:#fff;font-size:25px}.library-aside p{margin:0 0 22px;color:var(--muted);font-size:13px;line-height:1.65}.library-aside .button{width:100%;margin-top:9px}.library-aside .button-primary{border-color:var(--accent);background:var(--accent);color:var(--accent-text)}.library-aside .button-primary:hover{border-color:var(--accent-hover);background:var(--accent-hover)}.library-aside .button-secondary{border-color:var(--line);color:#fff}.library-aside small{display:block;margin-top:18px;color:var(--muted);font-size:10px;line-height:1.5}
 .related-diagnostics{margin-top:54px;padding-top:45px;border-top:1px solid var(--line)}.related-diagnostics>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.related-diagnostics a{min-height:88px;padding:18px;border:1px solid var(--line);background:var(--surface);display:flex;flex-direction:column;justify-content:center;gap:6px}.related-diagnostics a:hover{border-color:var(--accent)}.related-diagnostics strong{color:var(--heading);font-size:14px;line-height:1.35}.related-diagnostics span{color:var(--muted);font-size:11px}
 @media(max-width:900px){.library-index-hero{display:block}.library-count{margin-top:26px}.library-topics{grid-template-columns:repeat(2,minmax(0,1fr))}.diagnostic-layout{grid-template-columns:1fr}.library-aside{position:static}.library-controls{grid-template-columns:1fr 1fr}.library-controls label:first-child{grid-column:1/-1}}
-@media(max-width:720px){.library-page{padding:24px 20px 58px}.library-hero{padding:44px 0 52px}.library-hero>p{font-size:15px}.library-topics,.library-controls,.library-grid,.related-diagnostics>div{grid-template-columns:1fr}.library-controls label:first-child{grid-column:auto}.diagnostic-card{padding:25px 21px}.source-list li{grid-template-columns:1fr}.source-list a{justify-self:start}.library-card{min-height:220px}}
+@media(max-width:720px){.library-page{padding:24px 20px 58px}.library-hero{padding:24px 0 32px}.library-hero>p{font-size:15px}.library-topics,.library-controls,.library-grid,.related-diagnostics>div{grid-template-columns:1fr}.library-controls label:first-child{grid-column:auto}.diagnostic-card{padding:25px 21px}.source-list li{grid-template-columns:1fr}.source-list a{justify-self:start}.library-card{min-height:220px}}
 
 
 /* Dark-theme interaction states remain visible for keyboard and pointer users. */
@@ -513,7 +512,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
 .directory-row-kind { font-size: 12px; }
 .directory-arrow { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.7; }
 .directory-search-field button { min-height: 36px; padding-inline: 12px; }
-.guide-hero h1, .library-hero h1 { font-size: clamp(36px, 4.5vw, 56px); line-height: 1.12; font-weight: 650; }
+.guide-hero h1, .library-hero h1 { overflow-wrap: anywhere; font-size: clamp(36px, 4.5vw, 56px); line-height: 1.12; font-weight: 650; }
 .diagnostic-card, .library-aside, .related-diagnostics a, .repair-capture figure { border-radius: 12px; }
 .diagnostic-main, .diagnostic-card, .library-aside, .source-list li > div { min-width: 0; }
 .diagnostic-card { overflow-wrap: anywhere; }
@@ -535,8 +534,17 @@ a:focus-visible, button:focus-visible, summary:focus-visible {
   .directory-group-count { font-size: 12px; }
   .directory-row-title { font-size: 14px; }
   .directory-row-kind { font-size: 11px; }
-  .guide-hero h1, .library-hero h1 { font-size: 36px; }
+  .guide-hero h1, .library-hero h1 { font-size: clamp(29px, 9vw, 36px); }
   .diagnostic-card h2, .related-diagnostics h2 { font-size: 24px; }
   .diagnostic-list > a { flex-wrap: wrap; gap: 12px; }
   .diagnostic-focus { margin-inline: 0; border-radius: 12px; }
 }
+
+/* Keep the next step visible and let readers open supporting detail. */
+.diagnostic-card > .guide-details { margin-top: 12px; }
+.guide-details > summary { padding: 10px 0; color: var(--heading); font-weight: 600; cursor: pointer; }
+.guide-details > summary::marker, .guide-details > summary:hover { color: var(--accent); }
+.guide-details > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.guide-details.diagnostic-card { padding-block: 12px; }
+.guide-details.diagnostic-card[open] { padding-bottom: 24px; }
+.guide-details.diagnostic-card > p { font-size: 13px; }

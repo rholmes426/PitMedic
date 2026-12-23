@@ -15,7 +15,7 @@
   <meta property="og:image" content="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" />
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
-  <link rel="stylesheet" href="/styles.css?v=20261115-design" />
+  <link rel="stylesheet" href="/styles.css?v=20261223-compact" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"iRacing"}]},{"@type":"TechArticle","headline":"iRacing: iRacing Loading Error 3","description":"Help with loading error 3 / damaged user configuration in iRacing. See what PitMedic checks and how it can respond.","url":"https://pitmedic.com/diagnostic-library/iracing-loading-error-3/","dateModified":"2026-12-22","author":{"@type":"Organization","name":"PitMedic Project"},"about":"iRacing"}]}</script>
 </head>
 <body>
@@ -29,24 +29,24 @@
   <article class="library-page issue-page" id="pitmedic-content" tabindex="-1">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>›</span><a href="/diagnostic-library/">Diagnostic Library</a><span>›</span><span>iRacing</span></nav>
     <header class="library-hero">
-      <span class="section-kicker">Simulator repair</span>
-      <p class="library-product">iRacing</p>
       <h1>iRacing Loading Error 3</h1>
       <p>A folder name or a longer error number can look like an Error 3 report.</p>
-      <div class="issue-status"><span>Approval required</span><span>Active</span><span>Evidence reviewed 2026-09-01</span><span>Guide updated 2026-12-22</span></div>
+      <div class="issue-status"><span>Approval required</span><span>Updated 2026-12-22</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
         <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>
-          <h3>Before you start</h3><ul class="guide-checks"><li>Try a supported combination, finish updates, verify installed content and check for security software blocks. Restart the Helper Service before considering a profile reset.</li><li>Read the full number in the original log. Try the same car at another track.</li></ul>
+          <ul class="guide-checks"><li>Try a supported combination, finish updates, verify installed content and check for security software blocks. Restart the Helper Service before considering a profile reset.</li><li>Read the full number in the original log. Try the same car at another track.</li></ul>
           <h3>Check the result</h3><p>Retest the original session. If it still fails, close iRacing, preserve the new folder separately and put the original back.</p>
           <h3>Limits and when to stop</h3><p>Decline a whole-profile reset for a number beginning with 3 or a folder name. Moving Documents/iRacing takes your settings, setups, paints and replays out of use.</p>
         </section>
-        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>Loading Error 3 can involve an incompatible car and track, incomplete content or profile settings.</p><h3>Error messages PitMedic checks for</h3><ul class="signal-list"><li><code>Loading Error 3</code></li><li><code>Documents\iRacing</code></li><li><code>iRacing.old</code></li></ul></section>
+        <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>Loading Error 3 can involve an incompatible car and track, incomplete content or profile settings.</p><details class="guide-details"><summary>Error messages</summary><ul class="signal-list"><li><code>Loading Error 3</code></li><li><code>Documents\iRacing</code></li><li><code>iRacing.old</code></li></ul></details></section>
         <section class="diagnostic-card"><h2>What PitMedic does</h2><p>Only a complete Loading Error 3 can offer the last-resort profile move. Confirm the simpler checks failed before continuing. Restore keeps any regenerated folder separately.</p><div class="safety-note"><strong>Repair safety</strong><span>Ask first / verify scope and retest</span></div></section>
-        <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list"><li><div><strong>Loading Error 3</strong><span>iRacing Support · Official source</span><p>Official support lists damaged car/track data and a damaged Documents\iRacing profile as possible causes; its final configuration-reset step is to rename the current Documents\iRacing folder so a clean one is generated.</p></div><a href="https://support.iracing.com/support/solutions/articles/31000154681-loading-error-3" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
+        <details class="diagnostic-card guide-details"><summary>Sources</summary>
+          <p>Evidence reviewed 2026-09-01</p><ul class="source-list"><li><div><strong>Loading Error 3</strong><span>iRacing Support · Official source</span><p>Official support lists damaged car/track data and a damaged Documents\iRacing profile as possible causes; its final configuration-reset step is to rename the current Documents\iRacing folder so a clean one is generated.</p></div><a href="https://support.iracing.com/support/solutions/articles/31000154681-loading-error-3" target="_blank" rel="noreferrer">Open source</a></li></ul>
+        </details>
       </div>
-      <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic checks the information on your PC against this problem. It offers a repair only when the required checks match.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.2/PitMedic-Setup-x64.exe">Download v1.1.0.2</a><a class="button button-secondary" href="/simulators/iracing/">Support for iRacing</a><small>Free and open source · Windows 10/11</small></aside>
+      <aside class="library-aside"><h2>Let PitMedic check it</h2><p>PitMedic offers a repair only when the checks match.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.2/PitMedic-Setup-x64.exe">Download v1.1.0.2</a><a class="button button-secondary" href="/simulators/iracing/">Support for iRacing</a><small>Free and open source · Windows 10/11</small></aside>
     </div>
     <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for iRacing</h2><div><a href="/diagnostic-library/iracing-car-loading-errors/"><strong>Loading Error 22 / 71 and damaged car content</strong><span>Approval required</span></a><a href="/diagnostic-library/iracing-track-loading-errors/"><strong>Loading Error 49 / 61 / 62 / 72 and damaged track content</strong><span>Approval required</span></a><a href="/diagnostic-library/iracing-renderer-config/"><strong>Graphics configuration / renderer settings corruption</strong><span>Approval required</span></a><a href="/diagnostic-library/iracing-content-corruption/"><strong>Corrupt/missing vehicle content</strong><span>Automatic repair available</span></a></div></nav>
   </article>

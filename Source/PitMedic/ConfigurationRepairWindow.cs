@@ -29,8 +29,8 @@ public sealed class ConfigurationRepairWindow : Window
         panel.Children.Add(new TextBlock
         {
             Text = game.HasValue
-                ? "Choose the symptom you are experiencing. Close the simulator and let updates finish before applying a repair."
-                : "Choose a specific Windows problem. Close any running simulators and let updates finish. Each action requires approval.",
+                ? "Close the sim and let updates finish before repair."
+                : "Close all sims and let updates finish. Each change needs your approval.",
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 18)
         });
         var choices = game is GameKind selectedGame
@@ -56,7 +56,7 @@ public sealed class ConfigurationRepairWindow : Window
         actions.Children.Add(apply); actions.Children.Add(_restore); panel.Children.Add(actions);
         panel.Children.Add(new TextBlock
         {
-            Text = "PitMedic records the operation. Retest the same symptom after it finishes; completing an operation does not establish that this was the cause.",
+            Text = "After the repair, check whether the issue happens again.",
             TextWrapping = TextWrapping.Wrap, FontSize = 12
         });
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };

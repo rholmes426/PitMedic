@@ -15,7 +15,7 @@
   <meta property="og:image" content="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" />
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
-  <link rel="stylesheet" href="/styles.css?v=20261115-design" />
+  <link rel="stylesheet" href="/styles.css?v=20261223-compact" />
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Assetto Corsa"}]},{"@type":"TechArticle","headline":"Assetto Corsa: Crew Chief is running but the spotter is silent","description":"Help with crew chief is running but the spotter is silent in Assetto Corsa. See what PitMedic checks and how it can respond.","url":"https://pitmedic.com/diagnostic-library/ac-crewchief-spotter/","dateModified":"2026-12-06","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Assetto Corsa"}]}</script>
 </head>
 <body>
@@ -29,24 +29,24 @@
   <article class="library-page issue-page" id="pitmedic-content" tabindex="-1">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>›</span><a href="/diagnostic-library/">Diagnostic Library</a><span>›</span><span>Assetto Corsa</span></nav>
     <header class="library-hero">
-      <span class="section-kicker">Diagnostic guidance</span>
-      <p class="library-product">Assetto Corsa</p>
       <h1>Crew Chief is running but the spotter is silent</h1>
       <p>Crew Chief needs its CrewChiefEx integration to report nearby cars in the original Assetto Corsa.</p>
-      <div class="issue-status"><span>Guided diagnosis</span><span>Guidance</span><span>Evidence reviewed 2026-12-06</span><span>Guide updated 2026-12-06</span></div>
+      <div class="issue-status"><span>Manual checks only</span><span>Updated 2026-12-06</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
         <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2><p>Start with the selected game, the installed module and its activation setting.</p>
-          <h3>Before you start</h3><ul class="guide-checks"><li>Select the original Assetto Corsa and the correct executable mode in Crew Chief. Start the application and confirm that you hear its startup audio.</li><li>If Crew Chief offers to install its AC integration, use that installer. If already installed, look for CrewChiefEx in the game’s apps settings or Content Manager’s Assetto Corsa Python Apps settings. Enable the matching module.</li><li>Restart the game and run a stock race with AI opponents. Check for a spotter call with a car alongside.</li></ul>
+          <ul class="guide-checks"><li>Select the original Assetto Corsa and the correct executable mode in Crew Chief. Start the application and confirm that you hear its startup audio.</li><li>If Crew Chief offers to install its AC integration, use that installer. If already installed, look for CrewChiefEx in the game’s apps settings or Content Manager’s Assetto Corsa Python Apps settings. Enable the matching module.</li><li>Restart the game and run a stock race with AI opponents. Check for a spotter call with a car alongside.</li></ul>
           <h3>Check the result</h3><p>A call about a nearby car confirms the spotter is receiving usable opponent data and audio is working.</p>
           <h3>Limits and when to stop</h3><p>These are manual checks. PitMedic does not install Python code or change the activation setting. This guide applies to original AC only.</p>
         </section>
         <section class="diagnostic-card"><h2>When to consider this guidance</h2><p>Use these checks when the original Assetto Corsa runs and Crew Chief does not report nearby cars.</p></section>
         <section class="diagnostic-card"><h2>Suggested manual checks</h2><p>Select the original Assetto Corsa game in Crew Chief and start it. Use its own installation prompt if the module is missing. Check that CrewChiefEx is enabled in AC or Content Manager and test a stock race with AI opponents.</p><div class="safety-note"><strong>Repair safety</strong><span>Guidance only / manual activation in the simulator</span></div></section>
-        <section class="diagnostic-card"><h2>Sources</h2><p>We use official documentation first and label community reports separately.</p><ul class="source-list"><li><div><strong>Original Assetto Corsa setup</strong><span>Crew Chief · Official source</span><p>The maintainer identifies the Python module and the game&#x27;s activation step.</p></div><a href="https://mr_belowski.gitlab.io/CrewChiefV4/GettingStarted_GameSpecific_AssettoCorsa.html" target="_blank" rel="noreferrer">Open source</a></li></ul></section>
+        <details class="diagnostic-card guide-details"><summary>Sources</summary>
+          <p>Evidence reviewed 2026-12-06</p><ul class="source-list"><li><div><strong>Original Assetto Corsa setup</strong><span>Crew Chief · Official source</span><p>The maintainer identifies the Python module and the game&#x27;s activation step.</p></div><a href="https://mr_belowski.gitlab.io/CrewChiefV4/GettingStarted_GameSpecific_AssettoCorsa.html" target="_blank" rel="noreferrer">Open source</a></li></ul>
+        </details>
       </div>
-      <aside class="library-aside"><h2>Compare your symptoms</h2><p>Check the version and symptoms before following this advice. These are manual checks; PitMedic does not detect or repair this issue automatically.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.2/PitMedic-Setup-x64.exe">Download v1.1.0.2</a><a class="button button-secondary" href="/diagnostic-library/">Browse all diagnostics</a><small>Free and open source · Windows 10/11</small></aside>
+      <aside class="library-aside"><h2>Compare your symptoms</h2><p>Check your version first. PitMedic can’t detect or repair this issue automatically.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.2/PitMedic-Setup-x64.exe">Download v1.1.0.2</a><a class="button button-secondary" href="/diagnostic-library/">Browse all diagnostics</a><small>Free and open source · Windows 10/11</small></aside>
     </div>
     <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for Assetto Corsa</h2><div><a href="/diagnostic-library/ac-controls-config/"><strong>Original Assetto Corsa wheel or pedals do not respond in a race</strong><span>Approval required</span></a></div></nav>
   </article>
