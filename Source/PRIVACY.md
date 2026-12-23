@@ -1,6 +1,6 @@
 # PitMedic privacy statement
 
-Last updated December 22, 2026
+Last updated December 23, 2026
 
 PitMedic is designed to perform monitoring, diagnostics, and repairs locally on the user's Windows computer.
 
@@ -18,7 +18,7 @@ These files remain on the computer unless the user deliberately opens, copies, e
 
 ## Optional anonymous app-usage count
 
-PitMedic checks every 15 minutes while running whether an optional active-installation count is due. It sends once per UTC day and again if the version, channel, or installation type changes. Failed requests retry no more often than hourly for unchanged data. Usage reporting is **off by default**. In the new setup screen, checking **Enable automatic updates and share anonymous usage counts** and choosing **Continue** turns on both features. Leaving it unchecked, pressing Escape, or closing the window keeps both off. You can review the data before deciding. Settings lets you change the same choice later.
+PitMedic checks every 15 minutes while running whether an optional active-installation count is due. It sends once per UTC day and again if the version, channel, or installation type changes. Failed requests retry no more often than hourly for unchanged data. Usage reporting is **off by default**. In the new setup screen, checking **Download updates automatically** and choosing **Continue** enables automatic downloads and anonymous usage reporting. Select **anonymous usage counts** to preview what PitMedic sends. Leaving it unchecked, pressing Escape, or closing the window keeps both off. You can change this choice later in Settings.
 
 PitMedic 1.1.0.2 and earlier have separate options for sharing usage counts and checking for updates. Upgrading keeps those preferences and does not automatically enable downloads. You can turn off those previous options in Settings.
 
