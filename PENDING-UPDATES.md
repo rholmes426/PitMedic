@@ -2,7 +2,7 @@
 
 ## Next desktop release · Setup and updates
 
-- First run offers one unchecked choice for automatic downloads and anonymous usage counts. Continue without selecting it, Escape and Close keep both off. The preview and privacy policy remain accessible.
+- First run and Settings use one checkbox for automatic downloads and a short note about anonymous usage counts. Select the linked counts to preview the data. The box starts unchecked. Continuing without checking it, pressing Escape or closing setup keeps both features off.
 - Keep existing startup-check and usage preferences on upgrade. Require a new opt-in for automatic downloads. Manual checks remain available to everyone.
 - Download at startup, check the exact release URL, SHA-256 and trusted publisher, then offer Show installer. Users run the installer themselves. No unattended installation.
 - Test scope includes first-run decisions, old settings, manual checks, dismissals, failed verification, cancellation and cache changes. Check a real signed upgrade on Windows before release.

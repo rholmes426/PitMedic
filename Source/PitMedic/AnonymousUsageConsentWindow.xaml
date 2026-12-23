@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="PitMedic setup" Icon="Assets/PitMedic.ico"
-        Width="522" SizeToContent="Height" ResizeMode="NoResize"
+        Width="412" SizeToContent="Height" ResizeMode="NoResize"
         Background="{DynamicResource BgBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="{DynamicResource BodyFont}" WindowStartupLocation="CenterOwner"
         UseLayoutRounding="True" ShowInTaskbar="False">
@@ -11,19 +11,15 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <StackPanel Margin="24,21,24,22">
-            <TextBlock Text="Welcome to PitMedic" FontSize="23" FontWeight="SemiBold" Margin="0,0,0,18"/>
-            <CheckBox x:Name="AutomaticUpdates" Content="Enable automatic updates and share anonymous usage counts"
-                      AutomationProperties.HelpText="Download and verify updates at startup and send anonymous usage counts. You choose when to install."
+        <StackPanel Margin="24,20,24,22">
+            <TextBlock Text="Welcome to PitMedic" FontSize="22" FontWeight="SemiBold" Margin="0,0,0,16"/>
+            <CheckBox x:Name="AutomaticUpdates" Content="Download updates automatically"
+                      AutomationProperties.Name="Download updates automatically and share anonymous usage counts"
+                      AutomationProperties.HelpText="You choose when to install updates."
                       FontSize="14" FontWeight="SemiBold" IsChecked="False"/>
-            <TextBlock Margin="26,7,0,0" FontSize="13" LineHeight="19" Foreground="{DynamicResource MutedBrush}"
-                       Text="PitMedic downloads and verifies updates at startup. You choose when to install them."/>
-            <TextBlock Margin="26,8,0,0" FontSize="13" LineHeight="19" Foreground="{DynamicResource MutedBrush}"
-                       Text="Usage counts include your app version, first launch and active days. No names, files or simulator activity are shared."/>
-            <TextBlock Margin="26,8,0,0" FontSize="13">
-                <Hyperlink Foreground="{DynamicResource AccentBrush}" Click="Preview_Click">Preview data</Hyperlink>
-                <Run Text="   "/>
-                <Hyperlink Foreground="{DynamicResource AccentBrush}" Click="Privacy_Click">Privacy policy</Hyperlink>
+            <TextBlock Margin="26,5,0,0" FontSize="13" Foreground="{DynamicResource MutedBrush}">
+                This also shares <Hyperlink Foreground="{DynamicResource AccentBrush}" Click="Preview_Click"
+                    ToolTip="Preview the data PitMedic sends">anonymous usage counts</Hyperlink>.
             </TextBlock>
         </StackPanel>
         <Border Grid.Row="1" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}"
@@ -31,8 +27,9 @@
             <DockPanel>
                 <Button DockPanel.Dock="Right" x:Name="ContinueButton" Content="Continue" IsDefault="True"
                         Style="{StaticResource PrimaryButtonStyle}" MinWidth="106" Padding="14,7" Click="Continue_Click"/>
-                <TextBlock Text="You can change this in Settings." VerticalAlignment="Center"
-                           Foreground="{DynamicResource MutedBrush}" FontSize="13" Margin="0,0,12,0"/>
+                <TextBlock VerticalAlignment="Center" FontSize="13">
+                    <Hyperlink Foreground="{DynamicResource AccentBrush}" Click="Privacy_Click">Privacy policy</Hyperlink>
+                </TextBlock>
             </DockPanel>
         </Border>
     </Grid>
