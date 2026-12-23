@@ -302,7 +302,7 @@ def write_issue_page(entry: dict[str, object], all_entries: list[dict[str, objec
                      if is_guidance else "PitMedic offers a repair only when the checks match.")
     if user_requested:
         aside_heading = "Start this check in PitMedic"
-        aside_summary = ("On Home, open Windows repair tools. Choose the action and review it before approving."
+        aside_summary = ("Open Home, choose Windows repair tools and review the action before approving."
                          if product == "Windows" else "Open Repair Tools on your sim’s page. Choose the symptom, review the repair and retest afterward.")
     if entry["id"] == "windows-thermal-limiting":
         aside_heading = "Review your thermal report"
