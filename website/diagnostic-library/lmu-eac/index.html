@@ -16,7 +16,7 @@
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
   <link rel="stylesheet" href="/styles.css?v=20261223-compact" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Le Mans Ultimate"}]},{"@type":"TechArticle","headline":"Le Mans Ultimate: Easy Anti-Cheat installation/startup failure","description":"If LMU reports an Easy Anti-Cheat startup error, check the included anti-cheat installation. A general crash alone does not mean that component is broken.","url":"https://pitmedic.com/diagnostic-library/lmu-eac/","dateModified":"2026-11-30","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Le Mans Ultimate"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Le Mans Ultimate"}]},{"@type":"TechArticle","headline":"Le Mans Ultimate: Easy Anti-Cheat installation/startup failure","description":"If LMU reports an Easy Anti-Cheat startup error, check the included anti-cheat installation. A general crash alone does not mean that component is broken.","url":"https://pitmedic.com/diagnostic-library/lmu-eac/","dateModified":"2026-12-23","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Le Mans Ultimate"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#pitmedic-content">Skip to content</a>
@@ -31,14 +31,14 @@
     <header class="library-hero">
       <h1>Easy Anti-Cheat installation/startup failure</h1>
       <p>If LMU reports an Easy Anti-Cheat startup error, check the included anti-cheat installation. A general crash alone does not mean that component is broken.</p>
-      <div class="issue-status"><span>Approval required</span><span>Updated 2026-11-30</span></div>
+      <div class="issue-status"><span>Approval required</span><span>Updated 2026-12-23</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
         <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>
-          <ul class="guide-checks"><li>Record the exact startup message and check that the failure names Easy Anti-Cheat or EAC.</li><li>Close LMU and confirm which installed copy Steam launches.</li><li>Use only the install or repair tools supplied with that LMU installation and review any elevation prompt.</li></ul>
-          <h3>Check the result</h3><p>Launch LMU through its supported path and retry the previously failing session. Confirm that the original startup error has cleared.</p>
-          <h3>Limits and when to stop</h3><p>This repairs the included component; it does not bypass it or change Windows security settings. Keep unrelated driver, content, and configuration failures on their own diagnostic paths.</p>
+          <ul class="guide-checks"><li>Confirm the startup error names Easy Anti-Cheat or EAC, then close Le Mans Ultimate.</li><li>In Steam Library, right-click Le Mans Ultimate and choose Manage &gt; Browse local files.</li><li>Open EasyAntiCheat and run the included Install EAC batch file. Review any administrator prompt.</li></ul>
+          <h3>Check the result</h3><p>Launch LMU through Steam and check whether the same startup error is gone.</p>
+          <h3>Limits and when to stop</h3><p>Use only the files supplied with your Steam installation. If Install EAC is missing or the error persists, note the exact message and contact LMU support. Do not bypass EAC or change Windows security settings.</p>
         </section>
         <section class="diagnostic-card"><h2>How PitMedic recognizes it</h2><p>LMU trace or launch state reports Easy Anti-Cheat/EAC missing, failed, or not installed.</p><details class="guide-details"><summary>Error messages</summary><ul class="signal-list"><li><code>Easy Anti-Cheat</code></li><li><code>EasyAntiCheat</code></li><li><code>EAC</code></li><li><code>not installed</code></li></ul></details></section>
         <section class="diagnostic-card"><h2>What PitMedic does</h2><p>Run LMU&#x27;s included EasyAntiCheat install/reinstall batch file while the simulator is closed.</p><div class="safety-note"><strong>Repair safety</strong><span>Significant / ask first</span></div></section>
