@@ -12,6 +12,7 @@ public sealed record UpdateCheckResult(string Message, AvailableUpdate? Update =
 
 public sealed class UpdateService : IDisposable
 {
+    private static readonly TimeSpan CheckInterval = TimeSpan.FromHours(6);
     private const int MaximumManifestBytes = 16_384;
     private const int MaximumVersionLength = 32;
     private const int MaximumTitleLength = 100;
@@ -23,19 +24,23 @@ public sealed class UpdateService : IDisposable
     private readonly SettingsService _settings;
     private readonly HttpClient _httpClient;
     private readonly Uri _manifestUri;
+    private readonly TimeSpan _checkInterval;
     private readonly SemaphoreSlim _checkGate = new(1, 1);
     private readonly CancellationTokenSource _shutdown = new();
     private bool _disposed;
     private bool _checksEnabled;
     private bool _downloadsEnabled;
+    private int _periodicStarted;
 
     public event Action<AvailableUpdate>? UpdateAvailable;
 
-    public UpdateService(SettingsService settings, HttpClient? httpClient = null, Uri? manifestUri = null)
+    public UpdateService(SettingsService settings, HttpClient? httpClient = null, Uri? manifestUri = null,
+        TimeSpan? checkInterval = null)
     {
         _settings = settings;
         _httpClient = httpClient ?? new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
         _manifestUri = manifestUri ?? new Uri(AppInfo.UpdateManifestUrl);
+        _checkInterval = checkInterval ?? CheckInterval;
         var current = settings.Current;
         _checksEnabled = current.CheckForUpdates;
         _downloadsEnabled = current.AutoDownloadEnabled;
@@ -44,11 +49,24 @@ public sealed class UpdateService : IDisposable
 
     public void Start()
     {
-        if (!_disposed && _settings.Current.CheckForUpdates)
-        {
-            var token = _shutdown.Token;
+        if (_disposed) return;
+        var token = _shutdown.Token;
+        if (Interlocked.Exchange(ref _periodicStarted, 1) == 0)
+            _ = Task.Run(() => RunPeriodicChecksAsync(token), token);
+        if (_settings.Current.CheckForUpdates)
             _ = Task.Run(() => CheckAsync(force: false, token), token);
+    }
+
+    private async Task RunPeriodicChecksAsync(CancellationToken token)
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(_checkInterval);
+            while (await timer.WaitForNextTickAsync(token).ConfigureAwait(false))
+                if (_settings.Current.CheckForUpdates)
+                    await CheckAsync(force: false, token).ConfigureAwait(false);
         }
+        catch (OperationCanceledException) when (token.IsCancellationRequested) { }
     }
 
     public async Task<UpdateCheckResult> CheckAsync(bool force, CancellationToken cancellationToken)

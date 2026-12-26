@@ -7,7 +7,7 @@
 
 - First run and Settings use one checkbox for automatic downloads and a short note about anonymous usage counts. Select the linked counts to preview the data. The box starts unchecked. Continuing without checking it, pressing Escape or closing setup keeps both features off.
 - Keep existing startup-check and usage preferences on upgrade. Require a new opt-in for automatic downloads. Manual checks remain available to everyone.
-- Download at startup, check the exact release URL, SHA-256 and trusted publisher, then offer Show installer. Users run the installer themselves. No unattended installation.
+- Check at startup and every six hours when notifications are enabled; show an in-app banner or clickable notification-area alert. Add notification-only choice in Settings without changing anonymous usage consent or existing opt-outs. Download & install (or Install update for an already downloaded package) verifies the exact release URL, SHA-256 and trusted publisher, then launches the installer after the user's explicit action and Windows administrator approval. No installation during an active simulator session or repair; never install automatically.
 - Test scope includes first-run decisions, old settings, manual checks, dismissals, failed verification, cancellation and cache changes. Check a real signed upgrade on Windows before release.
 
 ## 1.1.0.2 · December 22, 2026

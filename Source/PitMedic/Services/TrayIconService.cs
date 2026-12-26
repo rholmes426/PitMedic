@@ -10,6 +10,8 @@ public sealed class TrayIconService : IDisposable
     private readonly Icon _trayImage;
     private readonly MainWindow _window;
     private readonly Action _exit;
+    private AvailableUpdate? _notificationUpdate;
+    private bool _disposed;
 
     public TrayIconService(MainWindow window, Action exit)
     {
@@ -32,6 +34,29 @@ public sealed class TrayIconService : IDisposable
             ContextMenuStrip = menu
         };
         _icon.DoubleClick += (_, _) => ShowWindow();
+        _icon.BalloonTipClicked += (_, _) => _window.Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (_notificationUpdate is not { } update) return;
+            _notificationUpdate = null;
+            ShowWindow();
+            _ = _window.RequestUpdateInstallAsync(update);
+        }));
+        _window.UpdateNotification += NotifyUpdate;
+    }
+
+    private void NotifyUpdate(AvailableUpdate update)
+    {
+        // The banner is the notification while PitMedic is in use.
+        if (_disposed || _window.IsActive || _window.OwnedWindows.Cast<Window>().Any(window => window.IsActive))
+            return;
+        _notificationUpdate = update;
+        try
+        {
+            _icon.ShowBalloonTip(8000, $"PitMedic {update.Version} is available",
+                "Click to download and install. PitMedic will restart after installation.",
+                Forms.ToolTipIcon.Info);
+        }
+        catch (Exception ex) { AppLog.Write($"Could not show update notification ({ex.GetType().Name})."); }
     }
 
     private static Icon LoadTrayImage()
@@ -65,6 +90,9 @@ public sealed class TrayIconService : IDisposable
 
     public void Dispose()
     {
+        if (_disposed) return;
+        _disposed = true;
+        _window.UpdateNotification -= NotifyUpdate;
         _icon.Visible = false;
         _icon.Dispose();
         _trayImage.Dispose();
