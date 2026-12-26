@@ -116,6 +116,8 @@ internal static class Program
         {
             Width = width, SizeToContent = SizeToContent.Height, WindowStyle = WindowStyle.None,
             ShowInTaskbar = false, UseLayoutRounding = true,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            VerticalContentAlignment = VerticalAlignment.Stretch,
             Background = (Brush)Application.Current.FindResource("PanelBrush"),
             Foreground = (Brush)Application.Current.FindResource("TextBrush"),
             FontFamily = (FontFamily)Application.Current.FindResource("BodyFont"),
@@ -123,12 +125,16 @@ internal static class Program
         };
         window.Show();
         window.UpdateLayout();
+        window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        window.UpdateLayout();
         foreach (var id in new[] { "Cpu", "Gpu", "Ram", "Vram" })
         {
             var value = (TextBlock)control.FindName(id + "Value");
             var detail = (TextBlock)control.FindName(id + "Detail");
-            if (value.ActualWidth < 95 || detail.ActualHeight < 12 || detail.ActualHeight + 0.5 < detail.DesiredSize.Height)
-                throw new InvalidOperationException($"Hardware card {id} is too narrow or clipped in {columns}-column layout.");
+            // DesiredSize includes the top/bottom margin; ActualHeight does not.
+            var requiredTextHeight = Math.Max(0, detail.DesiredSize.Height - detail.Margin.Top - detail.Margin.Bottom);
+            if (value.ActualWidth < 95 || detail.ActualHeight < 12 || detail.ActualHeight + 0.5 < requiredTextHeight)
+                throw new InvalidOperationException($"Hardware card {id} is too narrow or clipped in {columns}-column layout (width {value.ActualWidth:F1}; text height {detail.ActualHeight:F1}/{requiredTextHeight:F1}).");
         }
         Save(window, filename);
     }

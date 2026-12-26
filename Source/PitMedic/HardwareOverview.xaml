@@ -1,7 +1,9 @@
 <UserControl x:Class="PitMedic.HardwareOverview"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:local="clr-namespace:PitMedic">
+             xmlns:local="clr-namespace:PitMedic"
+             HorizontalContentAlignment="Stretch"
+             VerticalContentAlignment="Stretch">
     <UserControl.Resources>
         <Style x:Key="HardwareMetricCard" TargetType="Border">
             <Setter Property="Background" Value="{DynamicResource InsetBrush}"/>
