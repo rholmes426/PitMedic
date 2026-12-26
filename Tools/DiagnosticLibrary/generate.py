@@ -304,6 +304,9 @@ def write_issue_page(entry: dict[str, object], all_entries: list[dict[str, objec
         aside_heading = "Start this check in PitMedic"
         aside_summary = ("Open Home, choose Windows repair tools and review the action before approving."
                          if product == "Windows" else "Open Repair Tools on your sim’s page. Choose the symptom, review the repair and retest afterward.")
+    if entry["id"] == "ams2-moza-simhub-udp-conflict":
+        aside_heading = "Check local UDP listeners"
+        aside_summary = "Open AMS2’s Repair Tools, select the MOZA / SimHub telemetry symptom and choose Check now. This reads port ownership without changing anything."
     if entry["id"] == "windows-thermal-limiting":
         aside_heading = "Review your thermal report"
         aside_summary = "After the simulator closes, open its page and review Last Session. Thermal monitoring is silent during the race."

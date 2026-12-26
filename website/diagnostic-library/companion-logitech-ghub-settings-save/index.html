@@ -16,7 +16,7 @@
   <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
   <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
   <link rel="stylesheet" href="/styles.css?v=20261223-compact" />
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Windows"}]},{"@type":"TechArticle","headline":"Windows: Logitech G HUB forgets settings after sleep or restart","description":"Help with logitech g hub forgets settings after sleep or restart in Windows. See what PitMedic checks and how it can respond.","url":"https://pitmedic.com/diagnostic-library/companion-logitech-ghub-settings-save/","dateModified":"2026-12-22","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Windows"}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Windows"}]},{"@type":"TechArticle","headline":"Windows: Logitech G HUB forgets settings after sleep or restart","description":"Help with logitech g hub forgets settings after sleep or restart in Windows. See what PitMedic checks and how it can respond.","url":"https://pitmedic.com/diagnostic-library/companion-logitech-ghub-settings-save/","dateModified":"2026-12-26","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Windows"}]}</script>
 </head>
 <body>
 <a class="skip-link" href="#pitmedic-content">Skip to content</a>
@@ -31,12 +31,12 @@
     <header class="library-hero">
       <h1>Logitech G HUB forgets settings after sleep or restart</h1>
       <p>G HUB opens and accepts changes, but the next session starts with your old settings.</p>
-      <div class="issue-status"><span>Approval required</span><span>Updated 2026-12-22</span></div>
+      <div class="issue-status"><span>Approval required</span><span>Updated 2026-12-26</span></div>
     </header>
     <div class="diagnostic-layout">
       <div class="diagnostic-main">
         <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2>
-          <ul class="guide-checks"><li>Look for a read-only settings.db or settings.backup in %LOCALAPPDATA%/LGHUB.</li><li>If you locked a profile on purpose, leave it alone. Otherwise finish updates and exit G HUB and its agent.</li></ul>
+          <ul class="guide-checks"><li>If your device is missing rather than settings being forgotten, see the separate device-discovery guidance. Clearing Read-only does not repair device recognition.</li><li>Look for a read-only settings.db or settings.backup in %LOCALAPPDATA%/LGHUB.</li><li>If you locked a profile on purpose, leave it alone. Otherwise finish updates and exit G HUB and its agent.</li></ul>
           <h3>Check the result</h3><p>Save a small preference change. Check it after restarting G HUB and after waking Windows from sleep.</p>
           <h3>Limits and when to stop</h3><p>This can make future changes stick. It cannot recover lost bindings. Use the separate startup guide if G HUB never opens.</p>
         </section>
@@ -48,7 +48,7 @@
       </div>
       <aside class="library-aside"><h2>Start this check in PitMedic</h2><p>Open Home, choose Windows repair tools and review the action before approving.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.2/PitMedic-Setup-x64.exe">Download v1.1.0.2</a><a class="button button-secondary" href="/diagnostic-library/#windows">Browse Windows troubleshooting</a><small>Free and open source · Windows 10/11</small></aside>
     </div>
-    <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for Windows</h2><div><a href="/diagnostic-library/windows-integrity-check/"><strong>Check Windows system file integrity</strong><span>Guided diagnosis</span></a><a href="/diagnostic-library/windows-system-file-integrity/"><strong>Repair confirmed Windows component or system file corruption</strong><span>Approval required</span></a><a href="/diagnostic-library/windows-dns-cache-recovery/"><strong>Windows name resolution fails or uses a stale DNS cache</strong><span>Approval required</span></a><a href="/diagnostic-library/windows-audio-service-recovery/"><strong>Windows audio services are stopped</strong><span>Approval required</span></a></div></nav>
+    <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for Windows</h2><div><a href="/diagnostic-library/companion-logitech-ghub-device-detection/"><strong>A supported device is detected by Windows but missing in G HUB</strong><span>Guided diagnosis</span></a></div></nav>
   </article>
   <footer>
     <a class="brand" href="/"><img src="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" alt="" /><span>Pit<em>Medic</em></span></a>

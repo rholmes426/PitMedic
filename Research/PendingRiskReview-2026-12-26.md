@@ -1,0 +1,37 @@
+# Pending change risk review — December 26, 2026
+
+Baseline: signed 1.1.0.2, main 6137ed6, open update-notification PR #283 and hardware-presentation PR #284. Their required Windows Build Validation passed. This assessment is engineering judgment from source, existing test results, official procedures and new fixtures, not a measured success rate or physical peripheral test. No signed publication is authorized here.
+
+## Decision by pending item
+
+| Item | Confidence in bounded behavior | Potential failure / decision |
+| --- | --- | --- |
+| One-click update notification/installer (#283) | High in safeguards; medium in real installer handoff | Keep queued. Signed installer and publisher/hash verification, user decision, existing UAC and no launch during active repairs/sessions. Real signed upgrade/UAC behavior remains untested. Do not claim installer success from download alone. |
+| Hardware dashboard and sensor accuracy (#284) | High in display and unit math; medium in hardware readings | Keep queued. Build and wide/compact WPF capture checks passed. Sensor availability and GPU adapter variation remain field limitations; no extra polling. |
+| Setup, shorter repair prompts, site examples | High for copy/layout; medium for consent/upgrade | Keep already prepared changes; retain opt-in defaults and warnings. Refresh actual signed-build examples only at publication. |
+| G HUB device-discovery DB reset (KS-MAN-GHUB-DEVICE-DB) | High vendor procedure; medium-low safe functional recovery | Implement separate guidance and links only. Reset would replace a settings database containing profiles/bindings and may encounter unknown SQLite sidecars or active firmware/writers; can't validate device detection or restore on a real current version. No mutation or new automatic trigger. |
+| AMS2/MOZA/SimHub UDP conflict (KS-MAN-AMS2-MOZA-UDP) | High in local bounded read-only behavior; medium in cause identification | Implement on-demand UDP 5606 snapshot inside existing AMS2 Repair Tools; display IPv4/IPv6, PID and best-effort process labels. No incident, socket bind, traffic, polling, process action, config write or upload. Snapshot doesn't prove a conflict or that forwarding works. Guide gated until corresponding app version. |
+| Simucube Tuner obsolete LMU DLL (KS-MAN-LMU-TUNER-LEGACY-DLL) | High optional vendor guidance; low evidence of fault relief | Update app/library context only. No file removal; verify Tuner and LMU versions, actual legacy DLL identity, conflict reproduction, other integrations and hardware retest first. |
+| Fanatec 1.7.3.3 preview (KS-MAN-FANATEC-1733-PREVIEW) | High version-specific documentation | Implement app and guide note, exact hardware and preview/stable distinction. Never apply firmware or driver updates. |
+| Windows 11 HFP calling (KS-MAN-WIN-DEC26-HFP) | High official build and symptom match | Implement app and guide note. Check KB5135566 and KB5143899 or applicable later update; do not infer generic game audio or Windows 10 symptoms. No update or service action on KB evidence alone. |
+| Additional manual configuration tools: ACC desktop display, AMS2 desktop display | High in fixed-path file isolation/Restore; medium in physical display retest | Implement explicit single-file actions using current user AC2 Saved Config WindowsNoEditor GameUserSettings.ini and AMS2 graphicsconfigdx11.xml. Existing ProfileRecovery specifically enumerates targets, uses a fixed sibling backup without overwrite and retains any regenerated file on Restore. Existing game-running and approval guards stay intact; no new automatic profile selection. Refuse linked paths, unsafe directory, missing file or existing backup. Display preferences may reset, but controls, VR and all other files stay intact. Exact path presented to user. |
+| Remaining manual ACC/AMS2/RaceRoom tools | High for existing explicit profiles; medium-low for additional unverified scopes | Already exposed AMS2 active profile/VR and RaceRoom explicit file/cache/profile choices are retained; do not broaden full profiles, force feedback or controls. Additional ACC binding/preset and AMS2 FFB/other config targeting/restore need installed-path and transaction evidence. |
+| User-requested Fanatec/G HUB clean restart | Medium-low safety | Existing confirmed-fault restarts retained. No new manual restart shortcut until updater/firmware state and executable identity are reliably checked, particularly when firmware activity may be invisible. |
+| LMU Racelab plugin enablement | Low installed identity/retest confidence | Hold executable change; need specific installed and recognized DLL, config layout, effect on existing plugin set and verified Restore. Existing plugin-isolation action remains available for matching evidence. |
+| rFactor 2 / Crew Chief plugin enablement | Low installed identity/retest confidence | Hold; need actual vendor plugin and exact current config/telemetry output. Existing manual guidance retained. |
+| Original Assetto Corsa / MOZA module activation | Low current module/INI mapping confidence | Hold; need vendor-shipped module name, active INI, other module preservation, working telemetry and Restore. |
+| Asetek exact Base Profiles recovery | Low physical-device/firmware confidence | Hold; potential profile loss, wheel/firmware state cannot be established. |
+| RaceRoom refresh rate | Low exact current schema and monitor-mode confidence | Hold targeted write; already supported exact graphics-file recovery is a separate user-approved last resort. |
+| RaceRoom built-in shader-recovery suppression | Low current log outcome evidence | Hold; suppressing on generic text could conceal a real crash. Require same-launch recovery and continuation evidence. |
+| LMU OpenXR mask | Medium plausibility; low current headset/display validation | Hold write; effect varies by headset/runtime and can worsen VR output. Existing manual evidence record retained. |
+| AMS2 1.7 setup isolation; iRacing Error 71 session-car identity | Low verified layout/causal evidence | Keep disabled as executable actions; a guessed setup or car can remove working content. |
+| Other Windows/Simagic/Simucube/rFactor 2 investigations | Low case-specific physical/cause evidence | Continue diagnostics/guidance only; notably no firmware, security, driver, permissions or broad resets. |
+
+## New verification
+
+- UDP parser tests verify IPv4/IPv6 network-order ports, IPv6 scope, row bounds, wrong ports, inaccessible versus absent state and best-effort labels. Windows tests bind their own ephemeral loopback UDP sockets and verify PID/address lookup through the real Windows API; no sim or live telemetry needed.
+- Display tests exercise the actual ProfileRecovery transaction using disposable directories, including cancellation, preserving original bytes, refusing replacement of a previous backup, preserving regenerated settings on Restore and leaving a decoy unchanged. Existing tests cover profile ambiguity and game/repair policies. No auto trigger was added.
+- Diagnostic Library regenerated and catalog validated with release URL still 1.1.0.2; the new port-check page is withheld until 1.1.0.3 or later. Other additions describe manual guidance or explicit future version-dependent actions.
+- Required Windows Build Validation must pass for this revised PR and an integrated next release build. These checks are not functional wheel, headset or signed on-machine installer tests.
+
+No hardware-dependent speculative repair is enabled. No production release or website deployment performed.

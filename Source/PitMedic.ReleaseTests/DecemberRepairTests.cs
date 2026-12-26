@@ -24,6 +24,7 @@ internal static class DecemberRepairTests
         try
         {
             Profiles(docs);
+            DisplayRequests(docs);
             Settings(docs);
             Content();
             Service();
@@ -44,12 +45,12 @@ internal static class DecemberRepairTests
         const GameKind rr = GameKind.RaceRoom;
         var profiles = Path.Combine(docs,"Automobilista 2","savegame");
         Directory.CreateDirectory(Path.Combine(profiles,"123"));
-        foreach (var t in ProfileRecovery.Targets(ams,docs))
+        foreach (var t in ProfileRecovery.Targets(ams,docs).Where(t=>t.Id!="ams2-graphics-reset"))
         {
             Directory.CreateDirectory(Path.GetDirectoryName(t.PathName)!);
             File.WriteAllText(t.PathName, "original");
         }
-        foreach (var t in ProfileRecovery.Targets(ams,docs))
+        foreach (var t in ProfileRecovery.Targets(ams,docs).Where(t=>t.Id!="ams2-graphics-reset"))
         {
             var name = Path.GetFileName(t.Name);
             Check(ProfileRecovery.Ams(["failed to read " + name],docs)?.Id == t.Key,"One implicated file");
@@ -86,6 +87,35 @@ internal static class DecemberRepairTests
             ProfileRecovery.Execute(rr,t.Key,default,docs);
             Check(objects.Count(x=>x.Exists(""))==5 && !t.Exists(""),"Single RaceRoom object");
             ProfileRecovery.Execute(rr,t.Key+"-restore",default,docs);
+        }
+    }
+
+    private static void DisplayRequests(string docs)
+    {
+        var local = Directory.CreateDirectory(Path.Combine(docs, "LocalAppData")).FullName;
+        foreach (var game in new[] { GameKind.Automobilista2, GameKind.AssettoCorsaCompetizione })
+        {
+            var id = game == GameKind.Automobilista2 ? "ams2-graphics-reset" : "acc-game-user-settings-reset";
+            var target = ProfileRecovery.Targets(game, docs, local).Single(t => t.Id == id);
+            Directory.CreateDirectory(Path.GetDirectoryName(target.PathName)!);
+            var decoy = Path.Combine(Path.GetDirectoryName(target.PathName)!, "unrelated-config.txt");
+            File.WriteAllText(target.PathName, "original-display");
+            File.WriteAllText(decoy, "untouched");
+            var option = target.Option(false);
+            Check(option.Title.Contains(Path.GetFileName(target.PathName)) && option.Description.Contains("Other profiles"), "Explicit display-only request");
+            if (game == GameKind.Automobilista2)
+                Check(ProfileRecovery.Ams(["failed to read graphicsconfigdx11.xml"], docs) is null, "No new automatic profile selector");
+            Refuse(() => ProfileRecovery.Execute(game, target.Key, new CancellationToken(true), docs, local));
+            Check(File.ReadAllText(target.PathName) == "original-display", "Cancelled before mutation");
+            ProfileRecovery.Execute(game, target.Key, default, docs, local);
+            Check(!File.Exists(target.PathName) && File.ReadAllText(target.PathName + ".PitMedic-original") == "original-display", "Preserve one display file");
+            File.WriteAllText(target.PathName, "new-display");
+            Refuse(() => ProfileRecovery.Execute(game, target.Key, default, docs, local));
+            Check(File.ReadAllText(target.PathName) == "new-display", "Never overwrite first backup");
+            ProfileRecovery.Execute(game, target.Key + "-restore", default, docs, local);
+            Check(File.ReadAllText(target.PathName) == "original-display"
+                && Directory.GetFiles(Path.GetDirectoryName(target.PathName)!,Path.GetFileName(target.PathName)+".PitMedic-replaced-*").Single() is var replacement
+                && File.ReadAllText(replacement) == "new-display" && File.ReadAllText(decoy) == "untouched", "Restore original, preserve replacement and unrelated file");
         }
     }
 

@@ -11,6 +11,7 @@ ProcessExitTests.Run();
 ThermalSessionTests.Run();
 WindowsRepairPolicyTests.Run();
 PassiveHealthTests.Run();
+Ams2TelemetryPortTests.Run();
 SessionPresentationTests.Run();
 
 var rfactor2 = GameDefinition.Supported.Single(game => game.Kind == GameKind.RFactor2);

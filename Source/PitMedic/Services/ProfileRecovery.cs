@@ -36,14 +36,14 @@ internal static class ProfileRecovery
             {
                 "raceroom-shader-reset" => ". The first shader rebuild takes longer.",
                 "raceroom-browser-reset" => ". You may have to sign in again.",
-                "raceroom-graphics-reset" => ". Recheck display mode and resolution after restarting.",
+                "raceroom-graphics-reset" or "ams2-graphics-reset" or "acc-game-user-settings-reset" => ". Recheck desktop resolution and display mode after restarting. Other profiles, controls and settings are not moved.",
                 "raceroom-profile-reset" => ". This moves all settings and bindings. Try the single-item repairs first.",
                 _ => ""
             }),
             []);
     }
 
-    internal static Target[] Targets(GameKind game, string? documents = null)
+    internal static Target[] Targets(GameKind game, string? documents = null, string? localAppData = null)
     {
         var docs = documents ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
         if (!Path.IsPathFullyQualified(docs)) return [];
@@ -52,6 +52,8 @@ internal static class ProfileRecovery
         if (game == GameKind.Automobilista2)
         {
             var root = Path.Combine(docs, "Automobilista 2");
+            // Desktop graphics is a symptom-selected test only; it is not in Names, the automatic profile selector.
+            items.Add(new(game, "ams2-graphics-reset", root, "graphicsconfigdx11.xml"));
             foreach (var name in Vr) items.Add(new(game, "ams2-vr-reset", root, name));
             var save = Path.Combine(root, "savegame");
             if (Directory.Exists(save))
@@ -66,6 +68,13 @@ internal static class ProfileRecovery
                             save, Path.Combine(account, "automobilista 2", "profiles", name)));
                 }
             }
+        }
+        if (game == GameKind.AssettoCorsaCompetizione)
+        {
+            var local = localAppData ?? Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if (Path.IsPathFullyQualified(local))
+                items.Add(new(game, "acc-game-user-settings-reset",
+                    Path.Combine(local, "AC2", "Saved", "Config", "WindowsNoEditor"), "GameUserSettings.ini"));
         }
         if (game == GameKind.RaceRoom)
         {
@@ -155,10 +164,10 @@ internal static class ProfileRecovery
         return Selected(target);
     }
 
-    internal static string Execute(GameKind game, string id, CancellationToken token, string? documents = null)
+    internal static string Execute(GameKind game, string id, CancellationToken token, string? documents = null, string? localAppData = null)
     {
         var restore = id.EndsWith("-restore", StringComparison.Ordinal);
-        var target = Targets(game, documents).SingleOrDefault(t => t.Key == ScopedConfigurationRepair.BaseId(id))
+        var target = Targets(game, documents, localAppData).SingleOrDefault(t => t.Key == ScopedConfigurationRepair.BaseId(id))
             ?? throw new IOException("Profile selection changed. Choose the active location in Repair Tools.");
         var active = ScopedConfigurationRepair.CheckPath(target.Root, target.Name);
         var original = ScopedConfigurationRepair.CheckPath(target.Root, target.Name + Backup);

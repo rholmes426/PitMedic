@@ -1,3 +1,4 @@
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using PitMedic.Models;
@@ -10,6 +11,7 @@ public sealed class ConfigurationRepairWindow : Window
     private readonly ComboBox _choices;
     private readonly TextBlock _description;
     private readonly Button _restore;
+    private readonly Button _apply;
     private readonly MonitoringCoordinator _monitoring;
     private readonly GameKind? _game;
     private readonly Action<IncidentSummary> _openRequest;
@@ -29,13 +31,16 @@ public sealed class ConfigurationRepairWindow : Window
         panel.Children.Add(new TextBlock
         {
             Text = game.HasValue
-                ? "Close the sim and let updates finish before repair."
+                ? "Close the sim and let updates finish before a repair. Read-only checks can run during gameplay."
                 : "Close all sims and let updates finish. Each change needs your approval.",
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 12, 0, 18)
         });
         var choices = game is GameKind selectedGame
             ? UserRequestedRepairPolicy.OptionsFor(selectedGame).Select(x => new RepairChoice(x.Id, x.Title, x.Description, x.Files.Length > 0))
             : WindowsRepairPolicy.Options.Select(x => new RepairChoice(x.Id, x.Title, x.Summary, false));
+        if (game == GameKind.Automobilista2)
+            choices = choices.Append(new RepairChoice(Ams2TelemetryPortDiagnostic.Id, Ams2TelemetryPortDiagnostic.Title,
+                Ams2TelemetryPortDiagnostic.Description, false, ReadOnly: true));
         _choices = new ComboBox
         {
             ItemsSource = choices
@@ -46,14 +51,14 @@ public sealed class ConfigurationRepairWindow : Window
         _choices.SelectionChanged += (_, _) => ShowDescription();
         panel.Children.Add(_choices); panel.Children.Add(_description);
         var actions = new WrapPanel();
-        var apply = new Button { Content = "Review repair", Padding = new Thickness(16, 10, 16, 10), Margin = new Thickness(0, 0, 12, 12) };
-        apply.SetResourceReference(StyleProperty, "PrimaryButtonStyle");
-        apply.Click += (_, _) => Open(false);
+        _apply = new Button { Content = "Review repair", Padding = new Thickness(16, 10, 16, 10), Margin = new Thickness(0, 0, 12, 12) };
+        _apply.SetResourceReference(StyleProperty, "PrimaryButtonStyle");
+        _apply.Click += async (_, _) => await OpenAsync(false);
         _restore = new Button { Content = "Restore last backup", Padding = new Thickness(16, 10, 16, 10), Margin = new Thickness(0, 0, 0, 12),
             ToolTip = "Restore the latest completed backup for the selected repair. Current files are preserved before Restore." };
-        _restore.Click += (_, _) => Open(true);
+        _restore.Click += async (_, _) => await OpenAsync(true);
         if (!game.HasValue) _restore.Visibility = Visibility.Collapsed;
-        actions.Children.Add(apply); actions.Children.Add(_restore); panel.Children.Add(actions);
+        actions.Children.Add(_apply); actions.Children.Add(_restore); panel.Children.Add(actions);
         panel.Children.Add(new TextBlock
         {
             Text = "After the repair, check whether the issue happens again.",
@@ -68,11 +73,23 @@ public sealed class ConfigurationRepairWindow : Window
         var option = (_choices.SelectedItem as ComboBoxItem)?.Tag as RepairChoice;
         _description.Text = option?.Description ?? "";
         if (_restore is not null) _restore.IsEnabled = option?.HasRestore == true;
+        if (_apply is not null) _apply.Content = option?.ReadOnly == true ? "Check now" : "Review repair";
     }
 
-    private void Open(bool restore)
+    private async Task OpenAsync(bool restore)
     {
         if ((_choices.SelectedItem as ComboBoxItem)?.Tag is not RepairChoice option || restore && !option.HasRestore) return;
+        // A diagnostic is a local snapshot, never a repair incident or a process action.
+        if (option.ReadOnly && _game == GameKind.Automobilista2 && option.Id == Ams2TelemetryPortDiagnostic.Id)
+        {
+            _apply.IsEnabled = false;
+            _choices.IsEnabled = false;
+            _description.Text = "Checking local UDP listeners…";
+            try { _description.Text = await Task.Run(Ams2TelemetryPortDiagnostic.Check); }
+            catch (Exception) { _description.Text = "UDP listener information is unavailable. Nothing was changed."; }
+            finally { _choices.IsEnabled = true; _apply.IsEnabled = true; }
+            return;
+        }
         if (_monitoring.CurrentRepair?.IsActive == true)
         { MessageBox.Show(this, "Wait for the current repair to finish.", "PitMedic"); return; }
         var busy = _game is GameKind game
@@ -94,5 +111,5 @@ public sealed class ConfigurationRepairWindow : Window
         catch (Exception ex) { MessageBox.Show(this, ex.Message, "PitMedic", MessageBoxButton.OK, MessageBoxImage.Information); }
     }
 
-    private sealed record RepairChoice(string Id, string Title, string Description, bool HasRestore);
+    private sealed record RepairChoice(string Id, string Title, string Description, bool HasRestore, bool ReadOnly = false);
 }

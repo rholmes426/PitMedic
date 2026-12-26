@@ -754,7 +754,7 @@ and inaccessible forum findings remain pending. No app build, merge or release r
 
 ## Manual Scout review, December 26, 2026
 
-**Proposed, not implemented or approved for release.** [Source bodies, coverage, blockers, rollback and acceptance tests](Research/KnowledgeScoutReview-2026-12-26.md).
+[Original evidence and proposed scope](Research/KnowledgeScoutReview-2026-12-26.md). **Reviewed for risk:** [decision and verification record](Research/PendingRiskReview-2026-12-26.md). Low-risk subset implemented in the development branch; no signed release approved.
 
 | Priority | Item | Scope | Diagnostic Library |
 | --- | --- | --- | --- |
@@ -764,4 +764,9 @@ and inaccessible forum findings remain pending. No app build, merge or release r
 | Guidance | KS-MAN-FANATEC-1733-PREVIEW | Version/hardware-specific preview guidance, no firmware or driver automation. | Update `companion-fanatec-process-recovery` |
 | Guidance | KS-MAN-WIN-DEC26-HFP | Windows 11 KB5135566 HFP-HF calling regression, resolved by KB5143899 or applicable superseding update; no general sound-driver or Windows 10 inference. | Update `windows-audio-service-recovery`, `windows-background-health` |
 
-No new production repair, guide or release yet. Keep previous unresolved cases and field-validation work distinct from these discoveries.
+### Risk-reviewed implementation
+- Implemented the local AMS2 UDP 5606 listener snapshot in existing Repair Tools, plus app and version-gated library guidance. No process or settings changes.
+- Implemented G HUB device-discovery and Simucube legacy DLL guidance only. Database reset and DLL removal remain blocked pending current-device validation.
+- Implemented Fanatec preview and Windows 11 HFP version-specific guidance; no driver, firmware or Windows update automation.
+- Added explicit, approval-gated single desktop display-file isolation/Restore for AMS2 and ACC using the existing ProfileRecovery transaction. No new automatic selector. Existing RaceRoom/AMS2 profile and VR tools unchanged.
+- Other hardware-dependent proposals remain held, with specific blockers in the risk review. Build and generated-library checks required; no signed release or website deployment yet.
