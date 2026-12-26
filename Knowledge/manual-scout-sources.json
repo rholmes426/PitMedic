@@ -934,6 +934,61 @@
       "access": "article-body-opened",
       "checkedOn": "2026-11-26",
       "notes": "Successor search route for older Shavlik patch notes references. Useful release context; distinguish Ivanti-specific and Windows desktop issues."
+    },
+    {
+      "id": "logitech-ghub-device-discovery",
+      "products": [
+        "Logitech G HUB"
+      ],
+      "authority": "official",
+      "category": "vendor-support",
+      "url": "https://support.logi.com/hc/en-gb/articles/360036180213-Device-does-not-appear-in-G-HUB",
+      "searchTemplate": "site:support.logi.com G HUB device not appear settings.db {symptom}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-26",
+      "notes": "Explicit device-discovery procedure with settings backup and defaults reset; not a settings-save or app-crash trigger."
+    },
+    {
+      "id": "moza-telemetry-port-forwarding",
+      "products": [
+        "MOZA Pit House",
+        "Automobilista 2"
+      ],
+      "authority": "official",
+      "category": "vendor-support",
+      "url": "https://support.mozaracing.com/en/support/solutions/articles/70000628623-the-game-plug-in-s-port-conflicts-with-the-telemetry-data-s-port",
+      "searchTemplate": "site:support.mozaracing.com SimHub UDP port conflict {game}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-26",
+      "notes": "Separate UDP listener/forwarding explanation and port table, including AMS2 5606. Do not assume example ports or edit configurations without validation."
+    },
+    {
+      "id": "moza-ams2-telemetry-config",
+      "products": [
+        "MOZA Pit House",
+        "Automobilista 2"
+      ],
+      "authority": "official",
+      "category": "vendor-support",
+      "url": "https://support.mozaracing.com/en/support/solutions/articles/70000628772-automobilista-2-ams2-",
+      "searchTemplate": "site:support.mozaracing.com Automobilista 2 telemetry UDP {symptom}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-26",
+      "notes": "Separate FFB and telemetry configuration; correlate with Reiza staff and actual installed versions."
+    },
+    {
+      "id": "simucube-tuner-lmu-game-setup",
+      "products": [
+        "Simucube Tuner",
+        "Le Mans Ultimate"
+      ],
+      "authority": "official",
+      "category": "vendor-documentation",
+      "url": "https://docs.simucube.com/TunerSoftware/games/LMU.html",
+      "searchTemplate": "site:docs.simucube.com Tuner Le Mans Ultimate plugin shared memory {symptom}",
+      "access": "article-body-opened",
+      "checkedOn": "2026-12-26",
+      "notes": "Current game support and optional exact obsolete plugin removal; does not prove a crash cause."
     }
   ],
   "queryFamilies": [

@@ -751,3 +751,17 @@ and inaccessible forum findings remain pending. No app build, merge or release r
   follows protected PR checks and live Pages verification.
 - Search Console indexing diagnosis remains incomplete; these changes do not
   establish the cause of the impressions drop or guarantee ranking recovery.
+
+## Manual Scout review, December 26, 2026
+
+**Proposed, not implemented or approved for release.** [Source bodies, coverage, blockers, rollback and acceptance tests](Research/KnowledgeScoutReview-2026-12-26.md).
+
+| Priority | Item | Scope | Diagnostic Library |
+| --- | --- | --- | --- |
+| First · New repair | KS-MAN-GHUB-DEVICE-DB | Explicit device-visible-in-Windows but missing-in-G-HUB symptom. Back up and isolate only the exact current-user database after app/device/firmware checks; defaults warning, verified Restore and live device retest. Not an automatic crash-triggered reset. | New `companion-logitech-ghub-device-detection`; update `companion-logitech-ghub-service-recovery`, `companion-logitech-ghub-settings-save` |
+| Second · Diagnosis | KS-MAN-AMS2-MOZA-UDP | Read-only UDP 5606 ownership and symptom routing for AMS2/MOZA/SimHub; explain forwarding, no listener termination or undocumented edits. | New `ams2-moza-simhub-udp-conflict`; update `companion-moza-clean-recovery` |
+| Validate | KS-MAN-LMU-TUNER-LEGACY-DLL | Reproduce a real conflict, verify compatible Tuner/LMU builds and exact obsolete DLL before any single-file quarantine/Restore. Vendor cleanup is optional, not a demonstrated crash fix. | Update `lmu-plugin-conflict`, `simucube-tuner-update-guidance` |
+| Guidance | KS-MAN-FANATEC-1733-PREVIEW | Version/hardware-specific preview guidance, no firmware or driver automation. | Update `companion-fanatec-process-recovery` |
+| Guidance | KS-MAN-WIN-DEC26-HFP | Windows 11 KB5135566 HFP-HF calling regression, resolved by KB5143899 or applicable superseding update; no general sound-driver or Windows 10 inference. | Update `windows-audio-service-recovery`, `windows-background-health` |
+
+No new production repair, guide or release yet. Keep previous unresolved cases and field-validation work distinct from these discoveries.
