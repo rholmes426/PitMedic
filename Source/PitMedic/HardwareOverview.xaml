@@ -1,0 +1,78 @@
+<UserControl x:Class="PitMedic.HardwareOverview"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:PitMedic">
+    <UserControl.Resources>
+        <Style x:Key="HardwareMetricCard" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource InsetBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="{StaticResource CardCornerRadius}"/>
+            <Setter Property="Padding" Value="12,10"/>
+            <Setter Property="Margin" Value="5"/>
+        </Style>
+        <Style x:Key="HardwareMetricLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="HardwareMetricValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="28"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,3,0,6"/>
+        </Style>
+        <Style x:Key="HardwareMetricDetail" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/>
+            <Setter Property="Margin" Value="0,8,0,0"/>
+        </Style>
+    </UserControl.Resources>
+    <UniformGrid Columns="{Binding Columns, RelativeSource={RelativeSource AncestorType={x:Type local:HardwareOverview}}}" Margin="-5">
+        <Border Style="{StaticResource HardwareMetricCard}">
+            <StackPanel>
+                <TextBlock Text="CPU usage" Style="{StaticResource HardwareMetricLabel}"/>
+                <TextBlock x:Name="CpuValue" Text="—" Style="{StaticResource HardwareMetricValue}"
+                           AutomationProperties.Name="CPU usage reading"/>
+                <ProgressBar x:Name="CpuBar" Height="7" Minimum="0" Maximum="100" BorderThickness="0"
+                             Background="{DynamicResource Panel2Brush}" Foreground="{DynamicResource CpuBrush}" Opacity="0.45"
+                             AutomationProperties.Name="CPU usage"/>
+                <TextBlock x:Name="CpuDetail" Text="Temperature unavailable" Style="{StaticResource HardwareMetricDetail}"/>
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource HardwareMetricCard}">
+            <StackPanel>
+                <TextBlock Text="GPU usage" Style="{StaticResource HardwareMetricLabel}"/>
+                <TextBlock x:Name="GpuValue" Text="—" Style="{StaticResource HardwareMetricValue}"
+                           AutomationProperties.Name="GPU usage reading"/>
+                <ProgressBar x:Name="GpuBar" Height="7" Minimum="0" Maximum="100" BorderThickness="0"
+                             Background="{DynamicResource Panel2Brush}" Foreground="{DynamicResource TelemetryBrush}" Opacity="0.45"
+                             AutomationProperties.Name="GPU usage"/>
+                <TextBlock x:Name="GpuDetail" Text="Temperature unavailable" Style="{StaticResource HardwareMetricDetail}"/>
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource HardwareMetricCard}">
+            <StackPanel>
+                <TextBlock Text="System RAM" Style="{StaticResource HardwareMetricLabel}"/>
+                <TextBlock x:Name="RamValue" Text="—" Style="{StaticResource HardwareMetricValue}"
+                           AutomationProperties.Name="System RAM reading"/>
+                <ProgressBar x:Name="RamBar" Height="7" Minimum="0" Maximum="100" BorderThickness="0"
+                             Background="{DynamicResource Panel2Brush}" Foreground="{DynamicResource AccentBrush}" Opacity="0.45"
+                             AutomationProperties.Name="System RAM"/>
+                <TextBlock x:Name="RamDetail" Text="Capacity unavailable" Style="{StaticResource HardwareMetricDetail}"/>
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource HardwareMetricCard}">
+            <StackPanel>
+                <TextBlock Text="VRAM" Style="{StaticResource HardwareMetricLabel}"/>
+                <TextBlock x:Name="VramValue" Text="—" Style="{StaticResource HardwareMetricValue}"
+                           AutomationProperties.Name="VRAM reading"/>
+                <ProgressBar x:Name="VramBar" Height="7" Minimum="0" Maximum="100" BorderThickness="0"
+                             Background="{DynamicResource Panel2Brush}" Foreground="{DynamicResource HotspotBrush}" Opacity="0.45"
+                             AutomationProperties.Name="VRAM"/>
+                <TextBlock x:Name="VramDetail" Text="Capacity unavailable" Style="{StaticResource HardwareMetricDetail}"/>
+            </StackPanel>
+        </Border>
+    </UniformGrid>
+</UserControl>

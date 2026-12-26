@@ -113,60 +113,33 @@ public partial class MainWindow : Window
         // and chart geometry that the user cannot see.
         if (!IsVisible) return;
 
-        CpuTemp.Text = Temp(s.CpuTempC);
-        CpuSub.Text = s.CpuTempC.HasValue
-            ? SubLine(s.CpuLoadPct, s.CpuClockMhz)
-            : "CPU temperature unavailable";
-
-        GpuTemp.Text = Temp(s.GpuTempC);
-        GpuSub.Text = SubLine(s.GpuLoadPct, s.GpuClockMhz);
-        GpuPowerValue.Text = Power(s.GpuPowerW);
-        GpuPowerSub.Text = s.GpuFanRpm.HasValue ? $"Fan {s.GpuFanRpm.Value:0} RPM" : "—";
-
-        SetBar(CpuLoadBar, CpuLoadLabel, s.CpuLoadPct);
-        SetBar(GpuLoadBar, GpuLoadLabel, s.GpuLoadPct);
-        SetBar(RamLoadBar, RamLoadLabel, s.MemoryLoadPct);
-
-        float? vramPct = null;
-        if (s.GpuMemoryUsedMb.HasValue && s.GpuMemoryTotalMb.HasValue && s.GpuMemoryTotalMb.Value > 0)
-            vramPct = s.GpuMemoryUsedMb.Value / s.GpuMemoryTotalMb.Value * 100f;
-        SetBar(VramLoadBar, VramLoadLabel, vramPct);
-        var vramDetail = s.GpuMemoryUsedMb.HasValue
-            ? (s.GpuMemoryTotalMb.HasValue
-                ? $"{s.GpuMemoryUsedMb.Value / 1024f:0.0} / {s.GpuMemoryTotalMb.Value / 1024f:0.0} GB used"
-                : $"{s.GpuMemoryUsedMb.Value / 1024f:0.0} GB used · total unavailable")
-            : "VRAM usage unavailable";
-        VramLoadBar.ToolTip = vramDetail;
-        VramLoadLabel.ToolTip = vramDetail;
-
-        HomeCpuTemp.Text = Temp(s.CpuTempC);
-        HomeCpuDetail.Text = s.CpuLoadPct is float cpuLoad ? $"{cpuLoad:0}% load" : string.Empty;
-        HomeGpuTemp.Text = Temp(s.GpuTempC);
-        HomeGpuDetail.Text = s.GpuLoadPct is float gpuLoad ? $"{gpuLoad:0}% load" : string.Empty;
-        HomeMemoryValue.Text = s.MemoryLoadPct.HasValue ? $"{s.MemoryLoadPct.Value:0}%" : "--%";
-        HomeGpuPower.Text = Power(s.GpuPowerW);
-        if (SimulatorPage.Visibility == Visibility.Visible) DrawChart();
-        if (SystemPage.Visibility == Visibility.Visible) RefreshSystemTelemetry(s, vramDetail);
+        if (HomePage.Visibility == Visibility.Visible)
+            HomeHardware.Update(s, _settings.UseFahrenheit);
+        if (SimulatorPage.Visibility == Visibility.Visible)
+        {
+            SimulatorHardware.Update(s, _settings.UseFahrenheit);
+            DrawChart();
+        }
+        if (SystemPage.Visibility == Visibility.Visible)
+        {
+            SystemHardware.Update(s, _settings.UseFahrenheit);
+            RefreshSystemTelemetry(s);
+        }
     }
 
-    private void RefreshSystemTelemetry(TelemetrySample sample, string vramDetail)
+    private void RefreshSystemTelemetry(TelemetrySample sample)
     {
-        SystemCpuReadings.Text = $"{Temp(sample.CpuTempC)} package · {Power(sample.CpuPowerW)}";
-        SystemCpuActivity.Text = SubLine(sample.CpuLoadPct, sample.CpuClockMhz);
-        SystemGpuReadings.Text = $"{Temp(sample.GpuTempC)} core · {Temp(sample.GpuHotspotC)} hotspot · {Temp(sample.GpuMemoryTempC)} VRAM";
-        var fan = sample.GpuFanRpm is float rpm ? $" · {rpm:0} RPM" : string.Empty;
-        SystemGpuActivity.Text = $"{SubLine(sample.GpuLoadPct, sample.GpuClockMhz)} · {Power(sample.GpuPowerW)}{fan}";
-        SystemVramReadings.Text = vramDetail;
-        SystemMemoryReadings.Text = sample.MemoryLoadPct is float load ? $"{load:0}% used" : "Usage unavailable";
+        SystemCpuClock.Text = Clock(sample.CpuClockMhz);
+        SystemCpuPower.Text = Power(sample.CpuPowerW);
+        SystemGpuClock.Text = Clock(sample.GpuClockMhz);
+        SystemGpuPower.Text = Power(sample.GpuPowerW);
+        SystemGpuHotspot.Text = Temp(sample.GpuHotspotC);
+        SystemGpuMemoryTemp.Text = Temp(sample.GpuMemoryTempC);
+        SystemGpuFan.Text = sample.GpuFanRpm is float rpm && float.IsFinite(rpm) && rpm >= 0 ? $"{rpm:0} RPM" : "—";
     }
 
-    private string SubLine(float? load, float? clock)
-    {
-        if (load.HasValue && clock.HasValue) return $"{load:0}% · {clock:0} MHz";
-        if (load.HasValue) return $"{load:0}% load";
-        if (clock.HasValue) return $"{clock:0} MHz";
-        return "—";
-    }
+    private static string Clock(float? mhz) =>
+        mhz is float clock && float.IsFinite(clock) && clock > 0 ? $"{clock / 1000f:0.00} GHz" : "—";
 
     private void ConfigureSimulatorNavigation()
     {
@@ -238,13 +211,13 @@ public partial class MainWindow : Window
         SystemPage.Visibility = selected == SystemPage ? Visibility.Visible : Visibility.Collapsed;
         SimulatorPage.Visibility = selected == SimulatorPage ? Visibility.Visible : Visibility.Collapsed;
         AboutPage.Visibility = selected == AboutPage ? Visibility.Visible : Visibility.Collapsed;
+        if (_latestTelemetry is not null) UpdateTelemetry(_latestTelemetry, record: false);
     }
 
     private void ShowSystemPage()
     {
         SystemToolsHost.Content ??= new SystemToolsPanel();
         ShowPage(SystemPage);
-        if (_latestTelemetry is not null) UpdateTelemetry(_latestTelemetry, record: false);
     }
 
     private void OpenSystem_Click(object sender, RoutedEventArgs e) => SystemNav.IsChecked = true;
@@ -265,7 +238,6 @@ public partial class MainWindow : Window
         _selectedGame = game;
         ShowPage(SimulatorPage);
         RefreshSelectedSimulatorPage();
-        DrawChart();
     }
 
     private void UpdateGame(GameKind game, bool running)
@@ -1147,12 +1119,6 @@ public partial class MainWindow : Window
 
     private static string Power(float? watts)
         => watts.HasValue ? $"{watts.Value:0} W" : "-- W";
-
-    private static void SetBar(ProgressBar bar, TextBlock label, float? value)
-    {
-        bar.Value = Math.Clamp(value ?? 0, 0, 100);
-        label.Text = value.HasValue ? $"{value:0}%" : "--%";
-    }
 
     private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {

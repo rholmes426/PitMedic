@@ -20,4 +20,6 @@ public sealed record TelemetrySample
     public float? GpuMemoryUsedMb { get; init; }
     public float? GpuMemoryTotalMb { get; init; }
     public float? MemoryLoadPct { get; init; }
+    public float? MemoryUsedMb { get; init; }
+    public float? MemoryTotalMb { get; init; }
 }
