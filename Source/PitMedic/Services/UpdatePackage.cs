@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 
 namespace PitMedic.Services;
 
-// The downloader only prepares files. Installation stays under the user's control.
+// Installation stays under the user's control; retain a verified read handle through launch.
 internal sealed class UpdatePackage
 {
     private const long MaximumBytes = 300L * 1024 * 1024;
@@ -110,9 +110,11 @@ internal sealed class UpdatePackage
 
     public string VerifiedFile(AvailableUpdate update)
     {
-        using var verified = OpenVerified(update, Installer(update));
+        using var verified = OpenVerifiedInstaller(update);
         return verified.Name;
     }
+
+    internal FileStream OpenVerifiedInstaller(AvailableUpdate update) => OpenVerified(update, Installer(update));
 
     private FileStream OpenVerified(AvailableUpdate update, string path)
     {

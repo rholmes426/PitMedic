@@ -1,6 +1,6 @@
 # PitMedic privacy statement
 
-Last updated December 23, 2026
+Last updated December 26, 2026
 
 PitMedic is designed to perform monitoring, diagnostics, and repairs locally on the user's Windows computer.
 
@@ -53,7 +53,7 @@ Diagnostics, findings, repairs, hardware telemetry, and simulator activity are n
 
 PitMedic does not read, store, display, or transmit simulator lap times, monitored duration, distance, track/layout identity, car identity, or clean streaks. Upgrading from a version that included simulator driving stats removes those legacy per-simulator fields from the local statistics file.
 
-New profiles with the combined option enabled check for updates at startup. PitMedic reads a small public version file from `pitmedic.com` and downloads a newer installer from the PitMedic GitHub release when available. It checks the published SHA-256 checksum and Windows publisher signature. **Show installer** opens the folder containing the verified file. You decide when to run it. These requests carry no usage tokens, diagnostics or permanent identifiers. The hosting providers process connection information such as the source IP address to deliver the files.
+With update notifications enabled, PitMedic checks at startup and every six hours while running. It reads a small public version file from `pitmedic.com`. In Settings you can enable notifications alone without sharing usage counts or enabling automatic downloads. When an update is available, choose **Download & install**, or **Install update** if the installer was downloaded automatically. PitMedic verifies the published SHA-256 checksum and Windows publisher signature again before launching the installer with Windows administrator approval. Installation only starts after you choose it; existing opt-outs are respected. These requests carry no usage tokens, diagnostics or permanent identifiers. The hosting providers process connection information such as the source IP address to deliver the files.
 
 You can still check for updates manually in Settings without opting in. On 1.1.0.2 and earlier, startup checks are enabled by default and the Download button opens a browser.
 

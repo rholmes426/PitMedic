@@ -54,21 +54,27 @@ public partial class SettingsWindow : Window
         CaptureEveryExit.IsChecked = s.CaptureEveryGameExit;
         StartWithWindows.IsChecked = s.StartWithWindows;
         MeasurementUnits.SelectedIndex = s.UseFahrenheit ? 1 : 0;
+        NotifyUpdates.IsChecked = s.CheckForUpdates;
         AutomaticUpdates.IsChecked = s.AutoDownloadEnabled;
-        _previousOptions = !s.AutoDownloadEnabled && (s.CheckForUpdates || s.ShareAnonymousUsage == true) ? s : null;
+        _previousOptions = !s.AutoDownloadEnabled && s.ShareAnonymousUsage == true ? s : null;
         PreviousOptions.Visibility = _previousOptions is null ? Visibility.Collapsed : Visibility.Visible;
-        PreviousStatus.Text = (s.CheckForUpdates, s.ShareAnonymousUsage == true) switch
-        {
-            (true, true) => "Your previous settings still allow update notifications and anonymous usage counts.",
-            (true, false) => "Your previous setting still allows update notifications only.",
-            _ => "Your previous setting still shares anonymous usage counts."
-        };
+        PreviousStatus.Text = "Your previous setting still shares anonymous usage counts.";
         AnonymousUsageStatus.Text = s.ShareAnonymousUsage == true ? "Usage reporting " + _anonymousUsage.GetStatusText() : "";
         AnonymousUsageStatus.Visibility = s.ShareAnonymousUsage == true ? Visibility.Visible : Visibility.Collapsed;
         UpdateCheckStatus.Text = $"Installed version {AppInfo.Version}";
         AutoRunSafeRepairs.IsChecked = s.AutoRunSafeRepairs;
         AlwaysAskBeforeRepair.IsChecked = s.AlwaysAskBeforeRepair;
         KeepRepairBackups.IsChecked = s.KeepRepairBackups;
+    }
+
+    private void AutomaticUpdates_Checked(object sender, RoutedEventArgs e)
+    {
+        if (NotifyUpdates is not null) NotifyUpdates.IsChecked = true;
+    }
+
+    private void NotifyUpdates_Unchecked(object sender, RoutedEventArgs e)
+    {
+        if (AutomaticUpdates is not null) AutomaticUpdates.IsChecked = false;
     }
 
     private void DisablePrevious_Click(object sender, RoutedEventArgs e)
@@ -117,12 +123,12 @@ public partial class SettingsWindow : Window
             AlwaysAskBeforeRepair = AlwaysAskBeforeRepair.IsChecked == true,
             KeepRepairBackups = KeepRepairBackups.IsChecked == true
         };
-        if (AutomaticUpdates.IsChecked != true && _previousOptions is { } previous)
+        if (AutomaticUpdates.IsChecked == true) value.SetAutomaticUpdates(true);
+        else
         {
-            value.CheckForUpdates = previous.CheckForUpdates;
-            value.ShareAnonymousUsage = previous.ShareAnonymousUsage;
+            value.CheckForUpdates = NotifyUpdates.IsChecked == true;
+            value.ShareAnonymousUsage = _previousOptions?.ShareAnonymousUsage == true;
         }
-        else value.SetAutomaticUpdates(AutomaticUpdates.IsChecked == true);
         return value;
     }
 
