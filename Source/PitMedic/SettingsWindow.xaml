@@ -41,7 +41,8 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel Margin="0,0,20,0">
                             <TextBlock Text="Updates" Style="{StaticResource SectionHeader}"/>
-                            <CheckBox x:Name="AutomaticUpdates" Content="Download updates automatically"
+                            <CheckBox x:Name="NotifyUpdates" Content="Notify me about updates" Unchecked="NotifyUpdates_Unchecked"/>
+                            <CheckBox x:Name="AutomaticUpdates" Checked="AutomaticUpdates_Checked" Content="Download updates automatically"
                                       AutomationProperties.Name="Download updates automatically and share anonymous usage counts"
                                       AutomationProperties.HelpText="You choose when to install updates."/>
                             <TextBlock FontSize="13" Margin="26,0,0,10" Foreground="{DynamicResource MutedBrush}">
@@ -52,7 +53,7 @@
                             </TextBlock>
                             <StackPanel x:Name="PreviousOptions" Visibility="Collapsed" Margin="0,0,0,8">
                                 <TextBlock x:Name="PreviousStatus" FontSize="13" Foreground="{DynamicResource MutedBrush}"/>
-                                <Button Content="Turn off previous options" Click="DisablePrevious_Click" HorizontalAlignment="Left"
+                                <Button Content="Turn off previous usage sharing" Click="DisablePrevious_Click" HorizontalAlignment="Left"
                                         Padding="10,5" FontSize="12" Margin="0,6,0,0"/>
                             </StackPanel>
                             <TextBlock x:Name="AnonymousUsageStatus" Foreground="{DynamicResource MutedBrush}"

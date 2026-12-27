@@ -61,6 +61,12 @@ public sealed class HardwareMonitorService : IDisposable
                 var cpu = _cpuHardware;
                 var gpu = _gpuHardware;
                 var memory = _memoryHardware;
+                (float? vramUsed, float? vramTotal) = settings.MonitorGpuMemory ? ReadGpuMemory(gpu) : (null, null);
+                // These are physical-memory Data sensors (GB in LHM 0.9.6), not virtual/commit memory.
+                var ramUsed = settings.MonitorSystemMemory
+                    ? HardwarePresentation.Megabytes(Named(memory, SensorType.Data, "Memory Used"), true) : null;
+                var ramAvailable = settings.MonitorSystemMemory
+                    ? HardwarePresentation.Megabytes(Named(memory, SensorType.Data, "Memory Available"), true) : null;
 
                 var sample = new TelemetrySample
                 {
@@ -78,9 +84,13 @@ public sealed class HardwareMonitorService : IDisposable
                     GpuPowerW = settings.MonitorGpuPower ? (NameContains(gpu, SensorType.Power, "gpu package", "gpu power", "total board") ?? Max(gpu, SensorType.Power)) : null,
                     NvidiaGpuThermalLimited = gpuThermalLimited,
                     GpuFanRpm = settings.MonitorGpuFan ? Max(gpu, SensorType.Fan) : null,
-                    GpuMemoryUsedMb = settings.MonitorGpuMemory ? ReadGpuMemory(gpu, true) : null,
-                    GpuMemoryTotalMb = settings.MonitorGpuMemory ? ReadGpuMemory(gpu, false) : null,
-                    MemoryLoadPct = settings.MonitorSystemMemory ? (Named(memory, SensorType.Load, "Memory") ?? Max(memory, SensorType.Load)) : null
+                    GpuMemoryUsedMb = vramUsed,
+                    GpuMemoryTotalMb = vramTotal,
+                    MemoryLoadPct = settings.MonitorSystemMemory
+                        ? HardwarePresentation.Percent(Named(memory, SensorType.Load, "Memory"))
+                            ?? HardwarePresentation.MemoryPercent(ramUsed, HardwarePresentation.MemoryTotal(ramUsed, ramAvailable)) : null,
+                    MemoryUsedMb = ramUsed,
+                    MemoryTotalMb = HardwarePresentation.MemoryTotal(ramUsed, ramAvailable)
                 };
 
                 if ((settings.MonitorCpuTemperature && !sample.CpuTempC.HasValue)
@@ -214,19 +224,32 @@ public sealed class HardwareMonitorService : IDisposable
         return 0;
     }
 
-    private static float? ReadGpuMemory(IEnumerable<IHardware> gpu, bool used)
+    private static (float? Used, float? Total) ReadGpuMemory(IEnumerable<IHardware> gpu)
     {
-        var names = used
-            ? new[] { "GPU Memory Used", "D3D Dedicated Memory Used", "Dedicated Memory Used" }
-            : new[] { "GPU Memory Total", "D3D Dedicated Memory Total", "Dedicated Memory Total" };
-
-        foreach (var type in new[] { SensorType.SmallData, SensorType.Data })
+        // In LibreHardwareMonitor 0.9.6 SmallData is MB and Data is GB.
+        // Match used/total on the same adapter and from the same sensor family.
+        // A small MB value is not a GB reading.
+        (float? Used, float? Total) partial = (null, null);
+        foreach (var adapter in gpu)
         {
-            var sensor = Sensors(gpu, type).FirstOrDefault(s => names.Any(n => s.Name.Contains(n, StringComparison.OrdinalIgnoreCase)));
-            if (sensor?.Value is float value)
-                return type == SensorType.SmallData && value < 256 ? value * 1024f : value;
+            foreach (var (usedName, totalName) in new[]
+            {
+                ("GPU Memory Used", "GPU Memory Total"),
+                ("D3D Dedicated Memory Used", "D3D Dedicated Memory Total"),
+                ("Dedicated Memory Used", "Dedicated Memory Total")
+            })
+            {
+                foreach (var type in new[] { SensorType.SmallData, SensorType.Data })
+                {
+                    var used = HardwarePresentation.Megabytes(Named(new[] { adapter }, type, usedName), type == SensorType.Data);
+                    var total = HardwarePresentation.Megabytes(Named(new[] { adapter }, type, totalName), type == SensorType.Data);
+                    if (used.HasValue && total is > 0 && used.Value <= total.Value) return (used, total);
+                    if (!partial.Used.HasValue && !partial.Total.HasValue && (used.HasValue || total is > 0))
+                        partial = (used, total is > 0 ? total : null);
+                }
+            }
         }
-        return null;
+        return partial;
     }
 
     private TelemetrySample MergeProtectedCpu(TelemetrySample sample, bool collectThermalLimits)

@@ -129,6 +129,29 @@
       "reviewCadenceDays": 180
     },
     {
+      "id": "companion-logitech-ghub-device-detection",
+      "displayKind": "Diagnostic guidance",
+      "product": "Logitech G HUB",
+      "issue": "A supported device is detected by Windows but missing in G HUB",
+      "detection": "Check that Windows recognizes the intended supported device, verify the connection and compatibility, and distinguish missing device recognition from a G HUB loading loop or settings persistence issue.",
+      "repair": "Follow Logitech's device-discovery checks first. If the device remains missing, Logitech documents a backed-up default-settings database rebuild with a separate restoration procedure. This resets custom profiles and preferences; seek Logitech support if the backup cannot be verified, a firmware operation is active or the installed version is uncertain. PitMedic leaves the database untouched.",
+      "safety": "Guidance only / no database reset, profile modification or firmware action",
+      "signatures": [],
+      "references": [
+        {
+          "title": "Device does not appear in G HUB",
+          "source": "Logitech Support",
+          "url": "https://support.logi.com/hc/en-gb/articles/360036180213-Device-does-not-appear-in-G-HUB",
+          "note": "Documents connection and compatibility checks, a backed-up database rebuild at defaults, and restoration.",
+          "official": true
+        }
+      ],
+      "kind": "companion-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-12-26",
+      "reviewCadenceDays": 180
+    },
+    {
       "id": "windows-integrity-check",
       "displayKind": "Diagnostic guidance",
       "product": "Windows",
@@ -222,6 +245,13 @@
       "signatures": [],
       "references": [
         {
+          "title": "Resolved Bluetooth hands-free calling issue",
+          "source": "Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2",
+          "note": "The December 11 update or later resolves the documented HFP calling symptom; check exact build and update history.",
+          "official": true
+        },
+        {
           "title": "Fix audio after a Windows update",
           "source": "Microsoft Support",
           "url": "https://support.microsoft.com/en-us/windows/hardware/audio/fix-audio-stops-working-after-a-windows-update-in-windows",
@@ -307,10 +337,17 @@
       "product": "Windows",
       "issue": "Recent Windows system events or stopped audio services",
       "detection": "Review selected provider and event IDs for filesystem corruption, storage retries, Windows hardware errors, display resets, Windows Update failure and repeated DNS timeouts. Confirm stopped automatic audio services across idle observations.",
-      "repair": "On Windows 11 24H2, 25H2 or 26H2, check Update History for KB5127936 followed by KB5135566 or later failing with 0x800f081f. Event 20 alone is insufficient. Check for a later success and allow Windows Update to retry. If it still fails, review Microsoft’s current-version repair and restart requirements. Compare detected evidence with the current symptom and use the specific next step. The existing stopped-audio recovery can be approved when applicable; background monitoring does not launch repairs.",
+      "repair": "On Windows 11 24H2, 25H2 or 26H2, check Update History for KB5127936 followed by KB5135566 or later failing with 0x800f081f. Event 20 alone is insufficient. Check for a later success and allow Windows Update to retry. If it still fails, review Microsoft’s current-version repair and restart requirements. Compare detected evidence with the current symptom and use the specific next step. The existing stopped-audio recovery can be approved when applicable; background monitoring does not launch repairs. For the specific Windows 11 24H2, 25H2 or 26H2 Bluetooth hands-free calling failure following KB5135566, check Update History for the December 11 KB5143899 fix or a later applicable cumulative update. Do not treat unrelated missing game sound or Windows 10 as this regression. Use supported Windows Update manually; PitMedic does not install or remove Windows updates.",
       "safety": "Guidance only / Windows service state and event metadata read locally",
       "signatures": [],
       "references": [
+        {
+          "title": "Resolved Bluetooth hands-free calling issue",
+          "source": "Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2",
+          "note": "The December 11 update or later resolves the documented HFP calling symptom; check exact build and update history.",
+          "official": true
+        },
         {
           "title": "Version and symptom checks",
           "source": "Microsoft",
@@ -761,13 +798,20 @@
       "product": "Le Mans Ultimate",
       "issue": "Third-party plugin conflict",
       "detection": "Current plugin-specific failure evidence, or an explicit plugin-isolation request. An ordinary plugin name alone is insufficient.",
-      "repair": "In PitMedic 1.0.0.15, approval-gated isolation backs up CustomPluginVariables.JSON, changes only immediate numeric enabled switches on top-level DLL entries from 1 to 0, and verifies the result. The intentional leading space is preserved; nested options and already-disabled entries stay unchanged. Restore preserves newer settings before recovering the original.",
+      "repair": "In PitMedic 1.0.0.15, approval-gated isolation backs up CustomPluginVariables.JSON, changes only immediate numeric enabled switches on top-level DLL entries from 1 to 0, and verifies the result. The intentional leading space is preserved; nested options and already-disabled entries stay unchanged. Restore preserves newer settings before recovering the original. Current Simucube Tuner uses LMU shared memory without the old sc-le-mans-ultimate-plugin-x64.dll. Simucube describes removing that exact legacy DLL as optional; this does not establish a crash cause. Verify installed versions and other integrations before considering manual removal; PitMedic does not remove this DLL.",
       "safety": "Ask first / overlays and telemetry temporarily stop / verified backup and Restore",
       "signatures": [
         "CustomPluginVariables",
         "plugin"
       ],
       "references": [
+        {
+          "title": "LMU support in Simucube Tuner",
+          "source": "Simucube Online Guide",
+          "url": "https://docs.simucube.com/TunerSoftware/games/LMU.html",
+          "note": "Current Tuner does not need the obsolete LMU DLL; removal is optional, not a demonstrated crash repair.",
+          "official": true
+        },
         {
           "title": "Common Fixes",
           "source": "Le Mans Ultimate Support",
@@ -1800,7 +1844,7 @@
       "product": "Assetto Corsa Competizione",
       "issue": "Broken display or startup settings",
       "detection": "Current graphics/display-specific failure evidence is required. PitMedic 1.0.0.15 preserves generic application-crash findings without guessing a display-settings reset, including when old recommendations are reopened.",
-      "repair": "Back up and remove only GameUserSettings.ini so ACC can regenerate clean display and startup settings.",
+      "repair": "Back up and remove only GameUserSettings.ini so ACC can regenerate clean display and startup settings. In the next 1.1.0.3 or later build, a separate symptom-selected Repair Tools action can move only the current-user AC2 Saved Config WindowsNoEditor GameUserSettings.ini to a fixed sibling backup and restore it while preserving a newly generated copy. No automatic selector was broadened.",
       "safety": "Automatic / reversible / one-click",
       "signatures": [
         "GameUserSettings.ini",
@@ -2026,7 +2070,7 @@
       "product": "Automobilista 2",
       "issue": "Broken graphics or display configuration",
       "detection": "Current graphics/display-specific failure evidence is required. PitMedic 1.0.0.15 preserves generic application-crash findings without guessing a display-settings reset, including when old recommendations are reopened.",
-      "repair": "For weather-transition hitches, check the installed version first: Reiza shipped weather-slot CPU improvements in 1.6.9.95 on September 12, 2026. If running an older build, review the supported update before resetting settings. A hitch alone does not prove configuration damage. For an evidenced configuration failure, preserve graphicsconfigdx11.xml and remove the active copy so AMS2 can regenerate clean display settings.",
+      "repair": "For weather-transition hitches, check the installed version first: Reiza shipped weather-slot CPU improvements in 1.6.9.95 on September 12, 2026. If running an older build, review the supported update before resetting settings. A hitch alone does not prove configuration damage. For an evidenced configuration failure, preserve graphicsconfigdx11.xml and remove the active copy so AMS2 can regenerate clean display settings. In the next 1.1.0.3 or later build, a separate symptom-selected Repair Tools action can move only the current-user desktop graphicsconfigdx11.xml to a fixed sibling backup and restore it while preserving a newly generated copy. No automatic selector was broadened.",
       "safety": "Automatic / reversible / one-click",
       "signatures": [
         "graphicsconfigdx11.xml",
@@ -2415,10 +2459,17 @@
       "product": "Simucube Tuner",
       "issue": "Tuner crashes, pedal mapping, force feedback and dash output",
       "detection": "Identify Simucube Tuner and its installed version manually. PitMedic's monitored True Drive process set is separate and does not detect or restart Tuner.",
-      "repair": "Tuner 3.2.0 (October 7, 2026) adds notifications when another app controls wheel LEDs or the dash, profile file export, and Simucube 3 fixes for certain oscillations, weakened direction-change effects and excess force on some DirectInput effects. For missing LEDs or dash data, check whether SimHub or PitStopApp owns the device output before resetting profiles. Use file export to preserve profiles on 3.2.0; older versions need their documented backup method. Hardware/firmware changes remain manual and must not be interrupted. Tuner 3.1.4 (August 20, 2026) fixes high GPU use at Windows autostart and a saving crash after a wireless wheel disconnects. 3.1.5 (September 9) fixes swapped-pedal roles lost across restarts and some input-curve mapping failures. Compare the exact symptom and supported hardware, follow Simucube's manual update instructions, and retest. Do not use True Drive recovery for Tuner.",
+      "repair": "Tuner 3.2.0 (October 7, 2026) adds notifications when another app controls wheel LEDs or the dash, profile file export, and Simucube 3 fixes for certain oscillations, weakened direction-change effects and excess force on some DirectInput effects. For missing LEDs or dash data, check whether SimHub or PitStopApp owns the device output before resetting profiles. Use file export to preserve profiles on 3.2.0; older versions need their documented backup method. Hardware/firmware changes remain manual and must not be interrupted. Tuner 3.1.4 (August 20, 2026) fixes high GPU use at Windows autostart and a saving crash after a wireless wheel disconnects. 3.1.5 (September 9) fixes swapped-pedal roles lost across restarts and some input-curve mapping failures. Compare the exact symptom and supported hardware, follow Simucube's manual update instructions, and retest. Do not use True Drive recovery for Tuner. Current Simucube Tuner uses LMU shared memory without the old sc-le-mans-ultimate-plugin-x64.dll. Simucube describes removing that exact legacy DLL as optional; this does not establish a crash cause. Verify installed versions and other integrations before considering manual removal; PitMedic does not remove this DLL.",
       "safety": "Guidance only / manual vendor update or reversible check",
       "signatures": [],
       "references": [
+        {
+          "title": "LMU support in Simucube Tuner",
+          "source": "Simucube Online Guide",
+          "url": "https://docs.simucube.com/TunerSoftware/games/LMU.html",
+          "note": "Current Tuner does not need the obsolete LMU DLL; removal is optional, not a demonstrated crash repair.",
+          "official": true
+        },
         {
           "title": "Simucube Tuner changelog",
           "source": "Simucube",
@@ -2532,6 +2583,13 @@
       ],
       "references": [
         {
+          "title": "Telemetry port conflicts",
+          "source": "MOZA Support",
+          "url": "https://support.mozaracing.com/en/support/solutions/articles/70000628623-the-game-plug-in-s-port-conflicts-with-the-telemetry-data-s-port",
+          "note": "AMS2 uses UDP 5606; compare actual listener and forwarding configuration rather than treating a bound port as a proven fault.",
+          "official": true
+        },
+        {
           "title": "MOZA Pit House user manual",
           "source": "MOZA Support",
           "url": "https://support.mozaracing.com/en/support/solutions/articles/70000625635-moza-pit-house-user-manual",
@@ -2593,7 +2651,7 @@
       "product": "Fanatec software",
       "issue": "Recover Fanatec software",
       "detection": "Confirmed app fault and process-set recovery",
-      "repair": "Fanatec instructs removing the Fanatec App before choosing legacy Driver/Control Panel and FanaLab; follow vendor instructions manually. For CSL DD or GT DD Pro oscillation after leaving RaceRoom menus, consult the official 1.5.4.2 release notes (including the 1.5.4.1 hotfix) and current supported update. Fanatec App 1.7.1.4 addresses force feedback loss in some games, missing game profiles, and certain controls resetting after an update. Compare the installed app version and retest the matching symptom after a supported manual app update. This release contains no firmware changes. PitMedic does not uninstall software or change drivers, firmware, or profiles. PitMedic closes the Fanatec app, Control Panel, and FanaLab process set, relaunches the validated installed app, and verifies that it stays running.",
+      "repair": "Fanatec instructs removing the Fanatec App before choosing legacy Driver/Control Panel and FanaLab; follow vendor instructions manually. For CSL DD or GT DD Pro oscillation after leaving RaceRoom menus, consult the official 1.5.4.2 release notes (including the 1.5.4.1 hotfix) and current supported update. Fanatec App 1.7.1.4 addresses force feedback loss in some games, missing game profiles, and certain controls resetting after an update. Compare the installed app version and retest the matching symptom after a supported manual app update. This release contains no firmware changes. The December 21 Fanatec App 1.7.3.3 preview describes wheel detection improvements on Podium DD and ClubSport DD/DD+, and a specific CSL DD/GT DD Pro with ClubSport F1 Esports V2 boot-loop correction. Match the hardware, and check the current stable release and known issues before a manual vendor update. PitMedic does not uninstall software or change drivers, firmware, or profiles. PitMedic closes the Fanatec app, Control Panel, and FanaLab process set, relaunches the validated installed app, and verifies that it stays running.",
       "safety": "Ask first / controlled restart",
       "signatures": [],
       "steps": [
@@ -2603,6 +2661,13 @@
         "Verify that the Fanatec software remains running"
       ],
       "references": [
+        {
+          "title": "Fanatec App 1.7.3.3 preview notes",
+          "source": "Fanatec Support",
+          "url": "https://help.fanatec.com/hc/en-us/articles/54313467337105-Fanatec-App-v1-7-3-3-Release-Notes",
+          "note": "December 21 preview describes wheel recognition and specific base/wheel startup fixes. Review hardware and stable-release compatibility; no firmware update is applied by PitMedic.",
+          "official": true
+        },
         {
           "title": "Fanatec app telemetry no longer working",
           "source": "Fanatec Support",
@@ -2657,7 +2722,7 @@
       "product": "Logitech G HUB",
       "issue": "Recover Logitech G HUB",
       "detection": "Loading-loop, agent-fault, and updater-service recovery",
-      "repair": "PitMedic follows Logitech's loading-loop recovery order: close the G HUB UI and agent, restart the G HUB updater service, relaunch G HUB, and verify that it stays running. For recurring faults, compare the installed version with Logitech's notes: 2026.4.4919028 (July 13, 2026) fixed a registry memory leak and one agent memory-corruption source; 2026.5.939708 (August 11) added a Windows troubleshooting-page reinstall option. 2026.6.974819 (September 21, 2026) fixes G29/G920 input not registering inside G HUB, tray-process crashes when Windows switches light/dark mode, and updater memory leaks causing excess memory/disk use during downloads. G HUB 2026.7.1011216 addresses a blocked app-to-service connection, process update issues, and cases where quitting from the tray left the agent running. Compare the installed version before repeating recovery for those symptoms. Match the exact symptom and retest after a supported manual update; missing input inside G HUB does not prove a simulator binding fault. These do not explain every fault. Vendor update or reinstall is a manual escalation; PitMedic preserves settings.",
+      "repair": "PitMedic follows Logitech's loading-loop recovery order: close the G HUB UI and agent, restart the G HUB updater service, relaunch G HUB, and verify that it stays running. For recurring faults, compare the installed version with Logitech's notes: 2026.4.4919028 (July 13, 2026) fixed a registry memory leak and one agent memory-corruption source; 2026.5.939708 (August 11) added a Windows troubleshooting-page reinstall option. 2026.6.974819 (September 21, 2026) fixes G29/G920 input not registering inside G HUB, tray-process crashes when Windows switches light/dark mode, and updater memory leaks causing excess memory/disk use during downloads. G HUB 2026.7.1011216 addresses a blocked app-to-service connection, process update issues, and cases where quitting from the tray left the agent running. Compare the installed version before repeating recovery for those symptoms. Match the exact symptom and retest after a supported manual update; missing input inside G HUB does not prove a simulator binding fault. These do not explain every fault. A Windows-recognized device missing from G HUB needs the separate vendor discovery checks, not repeated restarts or deletion of profiles. Vendor update or reinstall is a manual escalation; PitMedic preserves settings.",
       "safety": "Ask first / requires elevation",
       "signatures": [],
       "steps": [
@@ -2668,6 +2733,13 @@
         "Verify that G HUB remains running"
       ],
       "references": [
+        {
+          "title": "Device does not appear in G HUB",
+          "source": "Logitech Support",
+          "url": "https://support.logi.com/hc/en-gb/articles/360036180213-Device-does-not-appear-in-G-HUB",
+          "note": "Separate missing-device discovery from loading or settings persistence; a database rebuild resets custom settings and remains manual.",
+          "official": true
+        },
         {
           "title": "Check the symptom before a restart",
           "source": "Logitech Support",

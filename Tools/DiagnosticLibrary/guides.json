@@ -52,12 +52,13 @@
     "repair": "With approval, PitMedic uses ipconfig to refresh the DNS resolver cache and records the result. Try the same hostname or service again. DNS servers, adapters, and security settings stay unchanged."
   },
   "windows-audio-service-recovery": {
-    "modified": "2026-11-30",
+    "modified": "2026-12-26",
     "available_from": "1.0.0.14",
     "user_requested": true,
     "intro": "A stopped Windows audio service can leave games, wheel software, and Windows itself without sound.",
     "meaning": "PitMedic automatically checks Windows Audio Endpoint Builder and Windows Audio. If an enabled service is stopped, it can start it with your approval. Home recommends this when a service set to start automatically is repeatedly found stopped.",
     "checks": [
+      "For Windows 11 24H2, 25H2 or 26H2 hands-free calling failure after KB5135566, check Update History for KB5143899 or a later applicable cumulative update. Use Windows Update manually. This specific calling regression is not evidence of a stopped audio service, generic gaming sound failure or a Windows 10 issue.",
       "Check whether system sounds and the affected application have audio and confirm the intended output device.",
       "Close simulators and choose Start stopped Windows audio services. Running services are left running; disabled or transitioning services need review."
     ],
@@ -100,11 +101,12 @@
     "repair": "Read the finding in Home or Last Session. Check the adapter, router or DHCP settings, DNS, or VPN named in that finding. PitMedic does not reset the connection or send test probes."
   },
   "windows-background-health": {
-    "modified": "2026-12-22",
+    "modified": "2026-12-26",
     "available_from": "1.0.0.14",
     "intro": "Windows can record system problems even when your sim keeps running. PitMedic checks for some of these automatically.",
     "meaning": "While no sim is running, PitMedic checks recent System log metadata and audio services set to start automatically. It can suggest checks for problems recorded during the race as well.",
     "checks": [
+      "For Windows 11 24H2, 25H2 or 26H2 hands-free calling failure after KB5135566, check Update History for KB5143899 or a later applicable cumulative update. Use Windows Update manually. This specific calling regression is not evidence of a stopped audio service, generic gaming sound failure or a Windows 10 issue.",
       "On Windows 11 24H2, 25H2 or 26H2, check Update History for KB5127936 followed by KB5135566 or later failing with 0x800f081f. Event 20 alone is insufficient. Check for a later success and allow Windows Update to retry. If it still fails, review Microsoft’s current-version repair and restart requirements.",
       "Review Home, under Windows & Network Health. Match the timestamp to the symptom before following a recommendation.",
       "For a stopped automatic audio service and missing sound, use the existing approval-gated audio recovery. For disk, hardware, display, DNS or update evidence, use the corresponding next step in the finding."
@@ -380,12 +382,13 @@
   },
   "companion-moza-clean-recovery": {
     "heading": "MOZA Pit House not opening or crashing",
-    "modified": "2026-11-30",
+    "modified": "2026-12-26",
     "title": "MOZA Pit House Not Opening or Crashing: Recovery Guide | PitMedic",
     "description": "Restart MOZA Pit House after a confirmed crash or a process left running. See how PitMedic handles the restart while preserving profiles and firmware.",
     "intro": "If MOZA Pit House crashes or will not reopen, an old process may still be running. PitMedic can close the remaining Pit House processes, reopen the installed app, and check that it stays open.",
     "meaning": "This restart is for a confirmed app crash or a process left running after it closes. It leaves firmware, wheel profiles, drivers, and sim settings alone. Firmware, device-detection, and network problems need separate checks.",
     "checks": [
+      "If Pit House opens and FFB works but AMS2 telemetry is missing, check MOZA’s documented AMS2 setup and SimHub forwarding. UDP 5606 may already be used intentionally; a process restart is not a port fix.",
       "Close every supported racing simulator before restarting wheelbase software.",
       "Confirm Pit House has crashed, stopped responding, or will not reopen because a process remains active.",
       "Do not interrupt a firmware update or use this recovery while MOZA's offline firmware tool is running.",
@@ -396,7 +399,8 @@
       "companion-logitech-ghub-service-recovery",
       "companion-simucube-clean-recovery",
       "companion-fanatec-process-recovery",
-      "companion-simagic-clean-recovery"
+      "companion-simagic-clean-recovery",
+      "ams2-moza-simhub-udp-conflict"
     ],
     "limits": "Restarting Pit House does not diagnose USB faults or guarantee a fix for firmware or device problems. Never run it during a firmware flash. A brief successful restart does not prove the app will remain stable."
   },
@@ -453,10 +457,11 @@
     }
   },
   "lmu-plugin-conflict": {
-    "modified": "2026-12-04",
+    "modified": "2026-12-26",
     "intro": "Check plugins if LMU started crashing after you enabled one, or if the current trace reports a plugin failure. Back up the settings so you can undo the test.",
     "meaning": "Check plugins if LMU started crashing after you enabled one, or if the current trace reports a plugin failure. Back up the settings so you can undo the test.",
     "checks": [
+      "Simucube documents that current Tuner receives LMU shared memory without sc-le-mans-ultimate-plugin-x64.dll. Removing that old DLL is optional, not a proven crash fix. Verify the installed versions and other integrations before any manual change; PitMedic does not remove the DLL.",
       "Use PitMedic 1.0.0.15 or later for the scoped isolation and Restore behavior described here.",
       "Record the plugin-specific failure and which overlay or telemetry functions you will temporarily lose.",
       "Close LMU and allow updates to finish, then approve the plugin-isolation test in Repair Tools.",
@@ -887,10 +892,11 @@
     ]
   },
   "acc-game-user-settings": {
-    "modified": "2026-12-04",
+    "modified": "2026-12-26",
     "intro": "Saved display settings can stop ACC from starting properly or showing its window.",
     "meaning": "Saved display settings can stop ACC from starting properly or showing its window.",
     "checks": [
+      "Starting with PitMedic 1.1.0.3, when available, Repair Tools offers the exact desktop display file GameUserSettings.ini when it exists in the current user’s expected location. Close the simulator, confirm the intended path and approve the single-file move. Restore the original if the display test does not help; current replacement settings are preserved separately. Controls and other files stay unchanged.",
       "Check the current ACC log for GameUserSettings.ini, resolution, or fullscreen failure evidence.",
       "Close Assetto Corsa Competizione and preserve GameUserSettings.ini before removing its active copy.",
       "Write down the settings you will need to enter again. Change only the files named in this check."
@@ -1219,10 +1225,11 @@
     "description": "If choosing a saved control preset crashes ACC's Controls menu, that preset may be damaged. Compare it with the active controls configuration before trying a wider reset."
   },
   "ams2-graphics-config": {
-    "modified": "2026-12-04",
+    "modified": "2026-12-26",
     "intro": "A display failure in AMS2 can involve graphicsconfigdx11.xml. A brief hitch during a weather change is a different symptom and does not prove that file is damaged.",
     "meaning": "A display failure in AMS2 can involve graphicsconfigdx11.xml. A brief hitch during a weather change is a different symptom and does not prove that file is damaged.",
     "checks": [
+      "Starting with PitMedic 1.1.0.3, when available, Repair Tools offers the exact desktop display file graphicsconfigdx11.xml when it exists in the current user’s expected location. Close the simulator, confirm the intended path and approve the single-file move. Restore the original if the display test does not help; current replacement settings are preserved separately. Controls and other files stay unchanged.",
       "Record the installed AMS2 version and whether the problem is startup/display failure or a hitch during weather changes.",
       "Check the linked Reiza notes for the version-specific weather improvements before choosing a configuration reset.",
       "For a matching file failure, close AMS2, preserve graphicsconfigdx11.xml, and note resolution and display choices."
@@ -1280,10 +1287,11 @@
     "description": "PitMedic can restart True Drive after a confirmed app crash or when a process remains open."
   },
   "companion-fanatec-process-recovery": {
-    "modified": "2026-12-04",
+    "modified": "2026-12-26",
     "intro": "PitMedic can restart Fanatec software after a confirmed app crash or when a process remains open. A device, driver, or firmware fault needs separate checks.",
     "meaning": "PitMedic can restart Fanatec software after a confirmed app crash or when a process remains open. A device, driver, or firmware fault needs separate checks.",
     "checks": [
+      "Fanatec App 1.7.3.3 was announced as a preview December 21. It describes wheel recognition improvements on Podium DD/ClubSport DD/DD+ and a specific CSL DD/GT DD Pro with ClubSport F1 Esports V2 boot-loop correction. Check your exact hardware and current stable release/known issues rather than installing a preview automatically.",
       "Fanatec App 1.7.2.3, released November 18, documents GT DD Extreme QR connection loss while navigating the Tuning Menu and specific other base/wheel fixes. Confirm compatibility and review vendor firmware instructions; PitMedic process recovery does not apply this update.",
       "Fanatec App 1.7.1.4 addresses force feedback loss in some games, missing game profiles, and certain controls resetting after an update. Compare the installed app version and retest the matching symptom after a supported manual app update. This release contains no firmware changes.",
       "Consult the official 1.5.4.2 release notes for the included 1.5.4.1 CSL DD / GT DD Pro menu-return oscillation fix. Driver and firmware updates remain manual.",
@@ -1297,10 +1305,11 @@
     "description": "PitMedic can restart Fanatec software after a confirmed app crash or when a process remains open. A device, driver, or firmware fault needs separate checks."
   },
   "companion-logitech-ghub-service-recovery": {
-    "modified": "2026-12-22",
+    "modified": "2026-12-26",
     "intro": "If G HUB has crashed or left a process running, PitMedic can restart the app and its supported service. Check whether the failure is in G HUB before investigating the device, driver, or firmware.",
     "meaning": "If G HUB has crashed or left a process running, PitMedic can restart the app and its supported service. Check whether the failure is in G HUB before investigating the device, driver, or firmware.",
     "checks": [
+      "If Windows recognizes the device but it is absent in G HUB, check vendor device discovery guidance instead of repeating startup recovery. A settings database reset is a separate manual, backup-dependent procedure.",
       "If G HUB opens but forgets changes after sleep, inspect the read-only flags on settings.db and settings.backup before restarting services.",
       "G HUB 2026.7.1011216 addresses a blocked app-to-service connection, process update issues, and cases where quitting from the tray left the agent running. Compare the installed version before repeating recovery for those symptoms.",
       "2026.6.974819 (September 21, 2026) fixes G29/G920 input not registering inside G HUB, tray-process crashes when Windows switches light/dark mode, and updater memory leaks causing excess memory/disk use during downloads. Match the exact symptom and retest after a supported manual update; missing input inside G HUB does not prove a simulator binding fault.",
@@ -1322,7 +1331,10 @@
         "verified": "2026-09-28"
       }
     ],
-    "description": "If G HUB has crashed or left a process running, PitMedic can restart the app and its supported service."
+    "description": "If G HUB has crashed or left a process running, PitMedic can restart the app and its supported service.",
+    "related": [
+      "companion-logitech-ghub-device-detection"
+    ]
   },
   "companion-simagic-clean-recovery": {
     "modified": "2026-12-22",
@@ -1448,12 +1460,13 @@
   },
   "simucube-tuner-update-guidance": {
     "heading": "Tuner crashes, pedal mapping, force feedback and dash output",
-    "modified": "2026-11-30",
+    "modified": "2026-12-26",
     "title": "Tuner crashes, pedal mapping, force feedback and dash output | PitMedic",
     "description": "Check Tuner's installed version yourself. PitMedic monitors True Drive separately and does not detect or restart Tuner.",
     "intro": "Tuner 3.2.0, released October 7, 2026, adds profile export and notices when another app controls the LEDs or dash. It also fixes certain Simucube 3 oscillations, weakened direction-change effects, and excessive force from some DirectInput effects. Check whether SimHub or PitStopApp controls missing LED or dash output before resetting profiles. Use file export to back up profiles on 3.2.0, or the documented backup method on older versions. Earlier fixes include high GPU use at Windows startup and saving after a wireless-wheel disconnect in 3.1.4 (August 20), plus lost swapped-pedal roles after restart and some input-curve mapping errors in 3.1.5 (September 9). Match your hardware and symptom with the release notes before a manual update and retest. Hardware and firmware changes remain manual; never interrupt them. True Drive recovery does not apply to Tuner.",
     "meaning": "Check Tuner's installed version yourself. PitMedic monitors True Drive separately and does not detect or restart Tuner.",
     "checks": [
+      "Simucube documents that current Tuner receives LMU shared memory without sc-le-mans-ultimate-plugin-x64.dll. Removing that old DLL is optional, not a proven crash fix. Verify the installed versions and other integrations before any manual change; PitMedic does not remove the DLL.",
       "Confirm the application is Tuner and record its version and the affected wheelbase, wireless wheel or pedals.",
       "Match the affected hardware and exact symptom with the version-specific notes for 3.1.4, 3.1.5 or 3.2.0. Preserve profiles using the backup/export method supported by your installed version before any manual vendor update.",
       "For LED or dash problems on 3.2.0, read the notification identifying the app controlling the output. Check that app configuration before changing profiles; use PitStopApp 3.3.0+ or SimHub 9.13.0+ for the integrations described by Simucube.",
@@ -1704,17 +1717,21 @@
     ]
   },
   "companion-logitech-ghub-settings-save": {
-    "modified": "2026-12-22",
+    "modified": "2026-12-26",
     "available_from": "1.1.0.2",
     "user_requested": true,
     "intro": "G HUB opens and accepts changes, but the next session starts with your old settings.",
     "meaning": "G HUB opens and accepts changes, but the next session starts with your old settings.",
     "checks": [
+      "If your device is missing rather than settings being forgotten, see the separate device-discovery guidance. Clearing Read-only does not repair device recognition.",
       "Look for a read-only settings.db or settings.backup in %LOCALAPPDATA%/LGHUB.",
       "If you locked a profile on purpose, leave it alone. Otherwise finish updates and exit G HUB and its agent."
     ],
     "result": "Save a small preference change. Check it after restarting G HUB and after waking Windows from sleep.",
-    "limits": "This can make future changes stick. It cannot recover lost bindings. Use the separate startup guide if G HUB never opens."
+    "limits": "This can make future changes stick. It cannot recover lost bindings. Use the separate startup guide if G HUB never opens.",
+    "related": [
+      "companion-logitech-ghub-device-detection"
+    ]
   },
   "iracing-ipv6-farm-routing": {
     "modified": "2026-12-22",
@@ -1754,5 +1771,41 @@
     ],
     "result": "Restart the same session. Check overlay visibility, focus and frame pacing. Use Restore if the desktop or game behaves worse.",
     "limits": "This check is for one monitor. Use separate diagnostics for VR, triples or blank standings."
+  },
+  "ams2-moza-simhub-udp-conflict": {
+    "available_from": "1.1.0.3",
+    "modified": "2026-12-26",
+    "heading": "MOZA / SimHub telemetry missing in AMS2",
+    "intro": "Force feedback works, but your dash, rev LEDs or live data do not update.",
+    "meaning": "MOZA documents separate game telemetry configuration and UDP forwarding. A port listener may be expected; its presence alone is not a fault.",
+    "checks": [
+      "Open AMS2’s Repair Tools and choose MOZA / SimHub telemetry is missing while the game and your telemetry apps are running. Check now reads local UDP port 5606 on IPv4 and IPv6 and shows process IDs and best-effort names.",
+      "Compare the expected listener with the snapshot. A missing or unavailable listener is not a confirmed cause. Recheck while telemetry should be active; an existing listener may be correct.",
+      "In AMS2 Options → System, compare the shared memory and UDP protocol with Project CARS 2 and frequency 1. Use MOZA’s configuration documentation for the installed version.",
+      "If another tool receives the data already, use MOZA’s documented SimHub forwarding flow with a distinct local port, chosen for your configuration. Record prior settings and retest; do not copy the example game’s port numbers."
+    ],
+    "result": "The dash or LEDs should update during a practice session if the cause is resolved. An endpoint snapshot only describes current listeners; compare with the actual telemetry result.",
+    "limits": "PitMedic does not change files, open ports, terminate apps, reset devices or send network probes. The snapshot is local and not uploaded. Shared ports and wildcard bindings can be intentional. It does not prove a conflict or diagnose force feedback.",
+    "related": [
+      "companion-moza-clean-recovery",
+      "ams2-controller-config"
+    ]
+  },
+  "companion-logitech-ghub-device-detection": {
+    "modified": "2026-12-26",
+    "heading": "Device missing from Logitech G HUB",
+    "intro": "Windows recognizes a connected, supported device, but the device is absent in G HUB.",
+    "meaning": "This differs from a startup loop and from losing saved settings after sleep.",
+    "checks": [
+      "Confirm Windows sees the intended device, check the physical connection, and compare app and device compatibility with the vendor documentation.",
+      "Allow updates to finish and check whether the G HUB version includes a relevant device recognition fix before resetting anything.",
+      "If it remains missing, follow Logitech’s linked default-settings procedure only after verifying a backup and confirming you can restore it. The rebuild resets custom profiles, bindings and preferences. If uncertain, ask Logitech support rather than attempting a reset."
+    ],
+    "result": "Confirm that the intended device is visible and controls respond. If you performed a support-guided default-settings test, verify your profiles and restore the preserved database if needed.",
+    "limits": "PitMedic does not reset or restore the G HUB database, install drivers, update firmware or alter profiles for this symptom.",
+    "related": [
+      "companion-logitech-ghub-service-recovery",
+      "companion-logitech-ghub-settings-save"
+    ]
   }
 }

@@ -637,6 +637,20 @@
       "status": "active",
       "lastVerified": "2026-12-22",
       "reviewCadenceDays": 180
+    },
+    {
+      "id": "ams2-moza-simhub-udp-conflict",
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-12-26",
+      "reviewCadenceDays": 180
+    },
+    {
+      "id": "companion-logitech-ghub-device-detection",
+      "kind": "companion-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-12-26",
+      "reviewCadenceDays": 180
     }
   ]
 }

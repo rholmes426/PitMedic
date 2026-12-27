@@ -62,6 +62,27 @@ internal static class UpdateTests
         var update = (await service.CheckAsync(true, default)).Update!;
         Check(offers == 1 && update.Sha256 == hash && store.Current.ShareAnonymousUsage is null,
             "Manual checks must work without enrolling the user.");
+        // A background notification can be enabled independently of the download/usage opt-in.
+        var notifyStore = new SettingsService();
+        notifyStore.Current.CheckForUpdates = true;
+        notifyStore.Current.ShareAnonymousUsage = false;
+        var notifyServer = new TestHandler { Body = server.Body };
+        using (var notifyHttp = new HttpClient(notifyServer))
+        using (var notifications = new UpdateService(notifyStore, notifyHttp,
+                   checkInterval: TimeSpan.FromMilliseconds(50)))
+        {
+            var periodicOffers = 0;
+            var repeated = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            notifications.UpdateAvailable += _ =>
+            {
+                if (Interlocked.Increment(ref periodicOffers) >= 2) repeated.TrySetResult(true);
+            };
+            notifications.Start();
+            await repeated.Task.WaitAsync(TimeSpan.FromSeconds(5));
+            Check(!notifyStore.Current.AutoDownloadEnabled && notifyStore.Current.ShareAnonymousUsage == false,
+                "Notification-only background checks do not opt in to downloads or usage.");
+        }
+
         service.Dismiss(version);
         store.Current.SetAutomaticUpdates(true);
         await service.CheckAsync(false, default);
@@ -89,8 +110,21 @@ internal static class UpdateTests
         await package.PrepareAsync(http, update, progress, default);
         Check(verified == 2 && requests == server.Requests, "Reverify cached bytes without downloading twice.");
         var path = package.VerifiedFile(update);
+        using (var held = package.OpenVerifiedInstaller(update))
+        {
+            Check(held.Name == path && held.Length == bytes.Length,
+                "The installer is verified and held open through the launch handoff.");
+            if (OperatingSystem.IsWindows())
+            {
+                var blocked = false;
+                try { File.WriteAllText(path, "changed"); }
+                catch (IOException) { blocked = true; }
+                Check(blocked, "The checked installer cannot be replaced while the launch handle is held.");
+            }
+        }
         File.WriteAllText(path, "changed");
         await Reject(() => Task.FromResult(package.VerifiedFile(update)));
+        await Reject(() => Task.FromResult(package.OpenVerifiedInstaller(update)));
         await package.PrepareAsync(http, update, progress, default);
         Check(File.ReadAllBytes(path).SequenceEqual(bytes), "Replace corrupted cache only after verification.");
         using var cancel = new CancellationTokenSource();

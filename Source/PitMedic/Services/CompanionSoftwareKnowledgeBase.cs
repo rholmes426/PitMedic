@@ -8,6 +8,7 @@ public static class CompanionSoftwareKnowledgeBase
     {
         CompanionSoftwareKind.MozaPitHouse => new[]
         {
+            Official("Telemetry port conflicts", "MOZA Support", "https://support.mozaracing.com/en/support/solutions/articles/70000628623-the-game-plug-in-s-port-conflicts-with-the-telemetry-data-s-port", "AMS2 uses UDP 5606; compare actual listener and forwarding configuration rather than treating a bound port as a proven fault."),
             Official("MOZA Pit House user manual", "MOZA Support", "https://support.mozaracing.com/en/support/solutions/articles/70000625635-moza-pit-house-user-manual",
                 "MOZA documents the required Visual C++ runtime, updater components, and supported software installation flow."),
             Official("MOZA Pit House FAQs", "MOZA Support", "https://support.mozaracing.com/en/support/solutions/articles/70000627928-moza-pit-house-faqs",
@@ -22,6 +23,7 @@ public static class CompanionSoftwareKnowledgeBase
         },
         CompanionSoftwareKind.FanatecSoftware => new[]
         {
+            Official("Fanatec App 1.7.3.3 preview notes", "Fanatec Support", "https://help.fanatec.com/hc/en-us/articles/54313467337105-Fanatec-App-v1-7-3-3-Release-Notes", "December 21 preview describes wheel recognition and specific base/wheel startup fixes. Review hardware and stable-release compatibility; no firmware update is applied by PitMedic."),
             Official("Fanatec app telemetry no longer working", "Fanatec Support", "https://help.fanatec.com/hc/en-us/articles/47862678424593-The-game-telemetry-function-of-the-Fanatec-app-is-no-longer-working",
                 "Fanatec documents restarting the app as the first recovery when its telemetry feed stops or the app crashes."),
             Official("Fanatec App and legacy downloads", "Fanatec Support", "https://www.fanatec.com/ca/en/s/download-apps-driver", "Official compatibility guidance distinguishes the Fanatec App from legacy Driver/Control Panel and FanaLab."),
@@ -32,6 +34,7 @@ public static class CompanionSoftwareKnowledgeBase
         },
         CompanionSoftwareKind.LogitechGHub => new[]
         {
+            Official("Device does not appear in G HUB", "Logitech Support", "https://support.logi.com/hc/en-gb/articles/360036180213-Device-does-not-appear-in-G-HUB", "Separate missing-device discovery from loading or settings persistence; a database rebuild resets custom settings and remains manual."),
             Official("Check the symptom before a restart", "Logitech Support", "https://support.logi.com/hc/en-gb/articles/1500005396981-How-can-I-make-sure-my-G-HUB-Settings-are-saved", "If G HUB opens but forgets changes after sleep, inspect the read-only flags on settings.db and settings.backup before restarting services."),
             Official("G HUB release notes", "Logitech Support", "https://support.logi.com/hc/en-gb/articles/360048967733-G-HUB-Update-Release-Notes",
                 "2026.7 documents app-to-service connectivity, updater, and tray-exit fixes. 2026.6 documents G29/G920 input, Windows-theme tray crashes and updater memory fixes; 2026.4 documents memory fixes; 2026.5 adds a manual Windows reinstall option. Match the installed version and symptom before escalating."),

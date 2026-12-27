@@ -245,7 +245,7 @@
                                 <TextBlock x:Name="UpdateBannerMessage" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Foreground="{DynamicResource MutedBrush}" FontSize="12.5" Margin="0,3,0,0"/>
                             </StackPanel>
                             <Button Grid.Column="1" Content="Release notes" Margin="14,0,8,0" Click="UpdateDetails_Click"/>
-                            <Button x:Name="UpdateAction" Grid.Column="2" Content="Download update" Style="{StaticResource PrimaryButtonStyle}" Click="DownloadUpdate_Click"/>
+                            <Button x:Name="UpdateAction" Grid.Column="2" Content="Download &amp; install" Style="{StaticResource PrimaryButtonStyle}" Click="DownloadUpdate_Click"/>
                             <Button Grid.Column="3" Content="×" Width="32" Height="32" Padding="0" BorderThickness="0" Background="Transparent" Margin="8,0,0,0" Click="UpdateBannerDismiss_Click" ToolTip="Dismiss this version"/>
                         </Grid>
                     </Border>
@@ -295,9 +295,16 @@
                             </DockPanel>
                         </Border>
 
-                        <Grid Margin="0,0,0,20">
-                            <Grid.ColumnDefinitions><ColumnDefinition Width="0.9*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="1.1*"/></Grid.ColumnDefinitions>
-                            <Border Style="{StaticResource CardStyle}">
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,16">
+                            <StackPanel>
+                                <DockPanel LastChildFill="True" Margin="0,0,0,12">
+                                    <Button DockPanel.Dock="Right" Content="View system" Click="OpenSystem_Click" VerticalAlignment="Center"/>
+                                    <TextBlock Text="Gaming hardware" Style="{StaticResource SectionTitleStyle}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <local:HardwareOverview x:Name="HomeHardware" Columns="4"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,20">
                                 <StackPanel>
                                     <TextBlock Text="Last session" Style="{StaticResource SectionTitleStyle}"/>
                                     <TextBlock x:Name="HomeLastSessionTitle" Text="No completed session yet" FontSize="19" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,15,0,0"/>
@@ -308,33 +315,6 @@
                                     <Button x:Name="HomeLastSessionButton" Content="View simulator" Click="OpenLastSession_Click" Visibility="Collapsed" HorizontalAlignment="Left" Margin="0,14,0,0"/>
                                 </StackPanel>
                             </Border>
-                            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
-                                <StackPanel>
-                                    <TextBlock Text="Hardware now" Style="{StaticResource SectionTitleStyle}"/>
-                                    <UniformGrid Columns="4" Margin="0,15,0,0">
-                                        <StackPanel Margin="0,0,5,0">
-                                            <TextBlock Text="CPU" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="13"/>
-                                            <TextBlock x:Name="HomeCpuTemp" Text="—" Style="{StaticResource MetricValueStyle}"/>
-                                            <TextBlock x:Name="HomeCpuDetail" Foreground="{DynamicResource MutedBrush}" FontSize="12"/>
-                                        </StackPanel>
-                                        <StackPanel Margin="0,0,5,0">
-                                            <TextBlock Text="GPU" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="13"/>
-                                            <TextBlock x:Name="HomeGpuTemp" Text="—" Style="{StaticResource MetricValueStyle}"/>
-                                            <TextBlock x:Name="HomeGpuDetail" Foreground="{DynamicResource MutedBrush}" FontSize="12"/>
-                                        </StackPanel>
-                                        <StackPanel Margin="0,0,5,0">
-                                            <TextBlock Text="Memory" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="13"/>
-                                            <TextBlock x:Name="HomeMemoryValue" Text="—" Style="{StaticResource MetricValueStyle}"/>
-                                        </StackPanel>
-                                        <StackPanel Margin="0,0,5,0">
-                                            <TextBlock Text="GPU power" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="13"/>
-                                            <TextBlock x:Name="HomeGpuPower" Text="—" Style="{StaticResource MetricValueStyle}"/>
-                                        </StackPanel>
-                                    </UniformGrid>
-                                    <Button Content="View system health" Click="OpenSystem_Click" HorizontalAlignment="Left" Margin="0,14,0,0"/>
-                                </StackPanel>
-                            </Border>
-                        </Grid>
 
                         <StackPanel x:Name="HomeRecentActivity" Visibility="Collapsed">
                             <DockPanel LastChildFill="True" Margin="0,0,0,10">
@@ -372,22 +352,53 @@
                         <Border Style="{StaticResource CardStyle}" Margin="0,0,0,18">
                             <StackPanel>
                                 <TextBlock Text="Live hardware" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,12"/>
-                                <Grid>
-                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                                    <StackPanel Margin="0,0,16,0">
-                                        <TextBlock Text="CPU" FontWeight="SemiBold"/>
-                                        <TextBlock x:Name="SystemCpuReadings" Text="Temperature unavailable" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                        <TextBlock x:Name="SystemCpuActivity" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                        <TextBlock Text="Memory" FontWeight="SemiBold" Margin="0,12,0,0"/>
-                                        <TextBlock x:Name="SystemMemoryReadings" Text="Usage unavailable" Foreground="{DynamicResource MutedBrush}" Margin="0,4,0,0"/>
-                                    </StackPanel>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="GPU" FontWeight="SemiBold"/>
-                                        <TextBlock x:Name="SystemGpuReadings" Text="Temperature unavailable" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                        <TextBlock x:Name="SystemGpuActivity" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                        <TextBlock x:Name="SystemVramReadings" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                    </StackPanel>
-                                </Grid>
+                                <local:HardwareOverview x:Name="SystemHardware" Columns="4"/>
+                                <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,16,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="24"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="CPU sensors" FontWeight="SemiBold" FontSize="14"/>
+                                            <Grid Margin="0,6,0,0">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="Clock" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" x:Name="SystemCpuClock" Text="—" FontWeight="SemiBold"/>
+                                            </Grid>
+                                            <Grid Margin="0,6,0,0">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="Power" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" x:Name="SystemCpuPower" Text="—" FontWeight="SemiBold"/>
+                                            </Grid>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="GPU sensors" FontWeight="SemiBold" FontSize="14"/>
+                                            <Grid Margin="0,6,0,0">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="Clock" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" x:Name="SystemGpuClock" Text="—" FontWeight="SemiBold"/>
+                                            </Grid>
+                                            <Grid Margin="0,6,0,0">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="Power" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" x:Name="SystemGpuPower" Text="—" FontWeight="SemiBold"/>
+                                            </Grid>
+                                            <Grid Margin="0,6,0,0">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="Hotspot temperature" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" x:Name="SystemGpuHotspot" Text="—" FontWeight="SemiBold"/>
+                                            </Grid>
+                                            <Grid Margin="0,6,0,0">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="VRAM temperature" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" x:Name="SystemGpuMemoryTemp" Text="—" FontWeight="SemiBold"/>
+                                            </Grid>
+                                            <Grid Margin="0,6,0,0">
+                                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                                <TextBlock Text="Fan speed" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                                                <TextBlock Grid.Column="1" x:Name="SystemGpuFan" Text="—" FontWeight="SemiBold"/>
+                                            </Grid>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
                             </StackPanel>
                         </Border>
                         <Border Style="{StaticResource CardStyle}" Margin="0,0,0,22">
@@ -495,12 +506,12 @@
                                 </Border>
 
                                 <Grid Grid.Row="1">
-                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="220"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="220"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                     <DockPanel LastChildFill="True">
                                         <TextBlock DockPanel.Dock="Right" x:Name="ThermalWindowLabel" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center"/>
                                         <TextBlock Text="Live telemetry" Style="{StaticResource SectionTitleStyle}"/>
                                     </DockPanel>
-                                    <Grid Grid.Row="1" Margin="0,15,0,14"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Border Grid.Column="0" Background="{DynamicResource Panel2Brush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="12,10"><StackPanel><TextBlock Text="CPU" Foreground="{DynamicResource MutedBrush}" FontSize="11.5" FontWeight="Bold"/><TextBlock x:Name="CpuTemp" Text="--°" FontFamily="{DynamicResource HeadingFont}" FontSize="23" FontWeight="SemiBold" Margin="0,3,0,0"/><TextBlock x:Name="CpuSub" Text="—" Foreground="{DynamicResource MutedBrush}" FontSize="12"/></StackPanel></Border><Border Grid.Column="2" Background="{DynamicResource Panel2Brush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="12,10"><StackPanel><TextBlock Text="GPU" Foreground="{DynamicResource MutedBrush}" FontSize="11.5" FontWeight="Bold"/><TextBlock x:Name="GpuTemp" Text="--°" FontFamily="{DynamicResource HeadingFont}" FontSize="23" FontWeight="SemiBold" Margin="0,3,0,0"/><TextBlock x:Name="GpuSub" Text="—" Foreground="{DynamicResource MutedBrush}" FontSize="12"/></StackPanel></Border><Border Grid.Column="4" Background="{DynamicResource Panel2Brush}" CornerRadius="{StaticResource CardCornerRadius}" Padding="12,10"><StackPanel><TextBlock Text="GPU power" Foreground="{DynamicResource TextBrush}" FontSize="11.5" FontWeight="Bold"/><TextBlock x:Name="GpuPowerValue" Text="-- W" FontFamily="{DynamicResource HeadingFont}" FontSize="23" FontWeight="SemiBold" Margin="0,3,0,0"/><TextBlock x:Name="GpuPowerSub" Text="—" Foreground="{DynamicResource MutedBrush}" FontSize="12"/></StackPanel></Border></Grid>
+                                    <local:HardwareOverview x:Name="SimulatorHardware" Grid.Row="1" Columns="2" Margin="0,15,0,14"/>
 
 
                                     <Grid Grid.Row="2">
@@ -560,7 +571,6 @@
                                             <Run Text="┄┄ GPU" Foreground="{DynamicResource TelemetryBrush}" FontWeight="SemiBold"/><Run x:Name="GraphGpuStatisticsValues"/>
                                         </TextBlock>
                                     </WrapPanel>
-                                    <Grid Grid.Row="4" Margin="0,14,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><StackPanel Grid.Column="0"><Grid><TextBlock Text="CPU load" FontSize="11" Foreground="{DynamicResource MutedBrush}"/><TextBlock x:Name="CpuLoadLabel" Text="--%" HorizontalAlignment="Right" FontSize="11.5"/></Grid><ProgressBar x:Name="CpuLoadBar" Height="5" Margin="0,6,0,0" Minimum="0" Maximum="100" Value="0" Foreground="{DynamicResource CpuBrush}" BorderThickness="0"/></StackPanel><StackPanel Grid.Column="2"><Grid><TextBlock Text="GPU load" FontSize="11" Foreground="{DynamicResource MutedBrush}"/><TextBlock x:Name="GpuLoadLabel" Text="--%" HorizontalAlignment="Right" FontSize="11.5"/></Grid><ProgressBar x:Name="GpuLoadBar" Height="5" Margin="0,6,0,0" Minimum="0" Maximum="100" Value="0" Foreground="{DynamicResource TelemetryBrush}" BorderThickness="0"/></StackPanel><StackPanel Grid.Column="4"><Grid><TextBlock Text="Memory" FontSize="11" Foreground="{DynamicResource MutedBrush}"/><TextBlock x:Name="RamLoadLabel" Text="--%" HorizontalAlignment="Right" FontSize="11.5"/></Grid><ProgressBar x:Name="RamLoadBar" Height="5" Margin="0,6,0,0" Minimum="0" Maximum="100" Value="0" Foreground="{DynamicResource AccentBrush}" BorderThickness="0"/></StackPanel><StackPanel Grid.Column="6"><Grid><TextBlock Text="VRAM" FontSize="11" Foreground="{DynamicResource MutedBrush}"/><TextBlock x:Name="VramLoadLabel" Text="--%" HorizontalAlignment="Right" FontSize="11.5"/></Grid><ProgressBar x:Name="VramLoadBar" Height="5" Margin="0,6,0,0" Minimum="0" Maximum="100" Value="0" Foreground="{DynamicResource HotspotBrush}" BorderThickness="0" ToolTip="VRAM usage unavailable"/></StackPanel></Grid>
                                 </Grid>
 
                                 <Border Grid.Row="2" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="0,28,0,0" Padding="0,18,0,0"><Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Ellipse x:Name="SelectedFooterDot" Width="9" Height="9" Fill="{DynamicResource TelemetryBrush}" VerticalAlignment="Center" Margin="0,0,12,0"/><StackPanel Grid.Column="1"><TextBlock x:Name="SelectedFooterLabel" Text="READY" Foreground="{DynamicResource MutedBrush}" FontSize="11" FontWeight="Bold"/><TextBlock x:Name="SelectedFooterTitle" Text="Le Mans Ultimate monitoring is ready" FontWeight="SemiBold" Margin="0,4,0,0"/><TextBlock x:Name="SelectedFooterDetail" Text="PitMedic saves details when it finds an issue." Foreground="{DynamicResource MutedBrush}" FontSize="12.5" Margin="0,3,0,0"/></StackPanel></Grid></Border>

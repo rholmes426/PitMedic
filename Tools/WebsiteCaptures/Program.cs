@@ -87,7 +87,56 @@ internal static class Program
         Items(complete, "EvidenceList", new[] { @"Affected content: Installed\Locations\Silverstone_2025", "Example content-read failure used to demonstrate the repair review." });
         complete.FindName("ReferencesCard").As<FrameworkElement>().Visibility = Visibility.Collapsed;
         Save(complete, "lmu-repair-complete-carbon-lime.png");
+        CaptureHardwareOverview(4, 670, "hardware-overview-wide.png");
+        CaptureHardwareOverview(2, 385, "hardware-overview-compact.png");
         app.Shutdown();
+    }
+
+    // Test the checked-in shared cards without constructing PitMedic's monitoring services.
+    static void CaptureHardwareOverview(int columns, int width, string filename)
+    {
+        var document = XDocument.Load(Path.Combine(source, "HardwareOverview.xaml"));
+        document.Root!.Attribute(X + "Class")?.Remove();
+        document.Root.Attribute(XNamespace.Xmlns + "local")?.Remove();
+        document.Descendants(Wpf + "UniformGrid").Single().SetAttributeValue("Columns", columns);
+        var control = (UserControl)XamlReader.Parse(document.ToString());
+        foreach (var (id, percent, detail) in new[]
+        {
+            ("Cpu", 73, "Temp 72°C"), ("Gpu", 97, "Temp 78°C"),
+            ("Ram", 54, "17.3 / 32.0 GB used"), ("Vram", 88, "14.0 / 16.0 GB used")
+        })
+        {
+            ((TextBlock)control.FindName(id + "Value")).Text = $"{percent}%";
+            ((TextBlock)control.FindName(id + "Detail")).Text = detail;
+            var bar = (ProgressBar)control.FindName(id + "Bar");
+            bar.Opacity = 1;
+            bar.Value = percent;
+        }
+        var window = new Window
+        {
+            Width = width, SizeToContent = SizeToContent.Height, WindowStyle = WindowStyle.None,
+            ShowInTaskbar = false, UseLayoutRounding = true,
+            HorizontalContentAlignment = HorizontalAlignment.Stretch,
+            VerticalContentAlignment = VerticalAlignment.Stretch,
+            Background = (Brush)Application.Current.FindResource("PanelBrush"),
+            Foreground = (Brush)Application.Current.FindResource("TextBrush"),
+            FontFamily = (FontFamily)Application.Current.FindResource("BodyFont"),
+            Content = control
+        };
+        window.Show();
+        window.UpdateLayout();
+        window.Dispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        window.UpdateLayout();
+        foreach (var id in new[] { "Cpu", "Gpu", "Ram", "Vram" })
+        {
+            var value = (TextBlock)control.FindName(id + "Value");
+            var detail = (TextBlock)control.FindName(id + "Detail");
+            // DesiredSize includes the top/bottom margin; ActualHeight does not.
+            var requiredTextHeight = Math.Max(0, detail.DesiredSize.Height - detail.Margin.Top - detail.Margin.Bottom);
+            if (value.ActualWidth < 95 || detail.ActualHeight < 12 || detail.ActualHeight + 0.5 < requiredTextHeight)
+                throw new InvalidOperationException($"Hardware card {id} is too narrow or clipped in {columns}-column layout (width {value.ActualWidth:F1}; text height {detail.ActualHeight:F1}/{requiredTextHeight:F1}).");
+        }
+        Save(window, filename);
     }
 
     static T As<T>(this object value) => (T)value;

@@ -1,14 +1,17 @@
 # PitMedic pending updates
 
-## Next desktop release · Setup, updates and repairs
+## 1.1.0.3 · Approved release candidate, December 26, 2026
 
-- Shorter prompts show the proposed repair and time estimate even without a file list. Expand sources, activity or installer checks for details. Verification failures stay visible. Check long paths, scaling and keyboard navigation on Windows before release.
+Combined Windows [Build Validation](https://github.com/rholmes426/PitMedic/actions/runs/52028483104) passed. Version bump and signed publication remain subject to the protected workflow. The signed installation on a user's existing PC and physical wheel/headset checks remain unverified.
+
+- Shorter prompts show the proposed repair and time estimate even without a file list. Expand sources, activity or installer checks for details. Verification failures stay visible. Windows WPF render and installer checks passed; field checks remain outstanding.
 - Refresh website repair examples from the signed build when this version ships.
+- Gaming hardware: consistent CPU/GPU utilization and temperatures, physical RAM and VRAM usage/capacity cards on Home, System and simulator pages; secondary clocks, power, fan and GPU temperature sensors are clearly labelled on System. No new polling or FPS claims. Correct the LHM 0.9.6 VRAM unit conversion and keep unavailable readings distinct from zero; Wide/compact Windows WPF captures and presentation tests passed; physical sensor variation remains a field check.
 
 - First run and Settings use one checkbox for automatic downloads and a short note about anonymous usage counts. Select the linked counts to preview the data. The box starts unchecked. Continuing without checking it, pressing Escape or closing setup keeps both features off.
 - Keep existing startup-check and usage preferences on upgrade. Require a new opt-in for automatic downloads. Manual checks remain available to everyone.
-- Download at startup, check the exact release URL, SHA-256 and trusted publisher, then offer Show installer. Users run the installer themselves. No unattended installation.
-- Test scope includes first-run decisions, old settings, manual checks, dismissals, failed verification, cancellation and cache changes. Check a real signed upgrade on Windows before release.
+- Check at startup and every six hours when notifications are enabled; show an in-app banner or clickable notification-area alert. Add notification-only choice in Settings without changing anonymous usage consent or existing opt-outs. Download & install (or Install update for an already downloaded package) verifies the exact release URL, SHA-256 and trusted publisher, then launches the installer after the user's explicit action and Windows administrator approval. No installation during an active simulator session or repair; never install automatically.
+- Test scope includes first-run decisions, old settings, manual checks, dismissals, failed verification, cancellation and cache changes. Real signed upgrade on an existing user's PC remains a field check.
 
 ## 1.1.0.2 · December 22, 2026
 
@@ -751,3 +754,22 @@ and inaccessible forum findings remain pending. No app build, merge or release r
   follows protected PR checks and live Pages verification.
 - Search Console indexing diagnosis remains incomplete; these changes do not
   establish the cause of the impressions drop or guarantee ranking recovery.
+
+## Manual Scout review, December 26, 2026
+
+[Original evidence and proposed scope](Research/KnowledgeScoutReview-2026-12-26.md). **Reviewed for risk:** [decision and verification record](Research/PendingRiskReview-2026-12-26.md). Low-risk subset implemented and approved for inclusion in 1.1.0.3, subject to protected validation and signing.
+
+| Priority | Item | Scope | Diagnostic Library |
+| --- | --- | --- | --- |
+| First · New repair | KS-MAN-GHUB-DEVICE-DB | Explicit device-visible-in-Windows but missing-in-G-HUB symptom. Back up and isolate only the exact current-user database after app/device/firmware checks; defaults warning, verified Restore and live device retest. Not an automatic crash-triggered reset. | New `companion-logitech-ghub-device-detection`; update `companion-logitech-ghub-service-recovery`, `companion-logitech-ghub-settings-save` |
+| Second · Diagnosis | KS-MAN-AMS2-MOZA-UDP | Read-only UDP 5606 ownership and symptom routing for AMS2/MOZA/SimHub; explain forwarding, no listener termination or undocumented edits. | New `ams2-moza-simhub-udp-conflict`; update `companion-moza-clean-recovery` |
+| Validate | KS-MAN-LMU-TUNER-LEGACY-DLL | Reproduce a real conflict, verify compatible Tuner/LMU builds and exact obsolete DLL before any single-file quarantine/Restore. Vendor cleanup is optional, not a demonstrated crash fix. | Update `lmu-plugin-conflict`, `simucube-tuner-update-guidance` |
+| Guidance | KS-MAN-FANATEC-1733-PREVIEW | Version/hardware-specific preview guidance, no firmware or driver automation. | Update `companion-fanatec-process-recovery` |
+| Guidance | KS-MAN-WIN-DEC26-HFP | Windows 11 KB5135566 HFP-HF calling regression, resolved by KB5143899 or applicable superseding update; no general sound-driver or Windows 10 inference. | Update `windows-audio-service-recovery`, `windows-background-health` |
+
+### Risk-reviewed implementation
+- Implemented the local AMS2 UDP 5606 listener snapshot in existing Repair Tools, plus app and version-gated library guidance. No process or settings changes.
+- Implemented G HUB device-discovery and Simucube legacy DLL guidance only. Database reset and DLL removal remain blocked pending current-device validation.
+- Implemented Fanatec preview and Windows 11 HFP version-specific guidance; no driver, firmware or Windows update automation.
+- Added explicit, approval-gated single desktop display-file isolation/Restore for AMS2 and ACC using the existing ProfileRecovery transaction. No new automatic selector. Existing RaceRoom/AMS2 profile and VR tools unchanged.
+- Other hardware-dependent proposals remain held, with specific blockers in the risk review. Combined Windows build and generated-library checks passed; publication pending protected signing and website promotion.

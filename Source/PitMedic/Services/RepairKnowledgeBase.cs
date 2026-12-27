@@ -88,6 +88,38 @@ public static class RepairKnowledgeBase
         },
         new KnowledgeEntry
         {
+            Id = "ams2-moza-simhub-udp-conflict",
+            Game = "Automobilista 2",
+            IsGuidanceOnly = true,
+            Issue = "MOZA or SimHub telemetry missing while force feedback works",
+            Detection = "Choose the AMS2 telemetry check in Repair Tools while the game and telemetry apps are running. PitMedic reads the local IPv4 and IPv6 UDP 5606 listener tables and best-effort process labels; occupancy alone does not prove a conflict.",
+            RepairStrategy = "Compare the game telemetry configuration and intended listener with the snapshot. MOZA documents Project CARS 2 shared memory and UDP protocol, with UDP frequency 1. If SimHub already receives data, use the documented forwarding procedure to a distinct local port; do not copy example ports blindly. Retest the dash or LEDs. PitMedic does not edit telemetry settings, send packets, stop apps or change the firewall.",
+            Safety = "Local read-only, user-requested snapshot / no automatic repair",
+            Signatures = Array.Empty<string>(),
+            References = new[]
+            {
+                Ref("AMS2 telemetry setup", "MOZA Support", "https://support.mozaracing.com/en/support/solutions/articles/70000628772-automobilista-2-ams2-", "Force feedback and game telemetry have separate configuration requirements."),
+                Ref("Telemetry port conflicts", "MOZA Support", "https://support.mozaracing.com/en/support/solutions/articles/70000628623-the-game-plug-in-s-port-conflicts-with-the-telemetry-data-s-port", "Documents forwarding telemetry through SimHub and lists port 5606 for AMS2."),
+                Ref("AMS2 UDP port", "Reiza Studios Forum", "https://forum.reizastudios.com/threads/what-is-or-where-can-i-find-the-udp-port-number-for-the-game.35001/", "A Reiza staff answer confirms port 5606; no successful user outcome is reported.")
+            }
+        },
+        new KnowledgeEntry
+        {
+            Id = "companion-logitech-ghub-device-detection",
+            Game = "Logitech G HUB",
+            IsGuidanceOnly = true,
+            Issue = "A supported device is detected by Windows but missing in G HUB",
+            Detection = "Check that Windows recognizes the intended supported device, verify the connection and compatibility, and distinguish missing device recognition from a G HUB loading loop or settings persistence issue.",
+            RepairStrategy = "Follow Logitech's device-discovery checks first. If the device remains missing, Logitech documents a backed-up default-settings database rebuild with a separate restoration procedure. This resets custom profiles and preferences; seek Logitech support if the backup cannot be verified, a firmware operation is active or the installed version is uncertain. PitMedic leaves the database untouched.",
+            Safety = "Guidance only / no database reset, profile modification or firmware action",
+            Signatures = Array.Empty<string>(),
+            References = new[]
+            {
+                Ref("Device does not appear in G HUB", "Logitech Support", "https://support.logi.com/hc/en-gb/articles/360036180213-Device-does-not-appear-in-G-HUB", "Documents connection and compatibility checks, a backed-up database rebuild at defaults, and restoration.")
+            }
+        },
+        new KnowledgeEntry
+        {
             Id = "windows-integrity-check",
             Game = "Windows",
             IsGuidanceOnly = true,
@@ -142,6 +174,7 @@ public static class RepairKnowledgeBase
             Signatures = Array.Empty<string>(),
             References = new[]
             {
+                Ref("Resolved Bluetooth hands-free calling issue", "Microsoft Learn", "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2", "The December 11 update or later resolves the documented HFP calling symptom; check exact build and update history."),
                 Ref("Fix audio after a Windows update", "Microsoft Support", "https://support.microsoft.com/en-us/windows/hardware/audio/fix-audio-stops-working-after-a-windows-update-in-windows", "Documents the role of Windows audio services and other causes of missing sound."),
                 Ref("Fix app audio", "Microsoft Support", "https://support.microsoft.com/en-us/windows/hardware/audio/fix-app-audio-not-working-while-system-sounds-work-in-windows", "Explains app mixer, output selection and service checks.")
             }
@@ -184,11 +217,12 @@ public static class RepairKnowledgeBase
             IsGuidanceOnly = true,
             Issue = "Recent Windows system events or stopped audio services",
             Detection = "Review selected provider and event IDs for filesystem corruption, storage retries, Windows hardware errors, display resets, Windows Update failure and repeated DNS timeouts. Confirm stopped automatic audio services across idle observations.",
-            RepairStrategy = "On Windows 11 24H2, 25H2 or 26H2, check Update History for KB5127936 followed by KB5135566 or later failing with 0x800f081f. Event 20 alone is insufficient. Check for a later success and allow Windows Update to retry. If it still fails, review Microsoft’s current-version repair and restart requirements. Compare detected evidence with the current symptom and use the specific next step. The existing stopped-audio recovery can be approved when applicable; background monitoring does not launch repairs.",
+            RepairStrategy = "On Windows 11 24H2, 25H2 or 26H2, check Update History for KB5127936 followed by KB5135566 or later failing with 0x800f081f. Event 20 alone is insufficient. Check for a later success and allow Windows Update to retry. If it still fails, review Microsoft’s current-version repair and restart requirements. Compare detected evidence with the current symptom and use the specific next step. The existing stopped-audio recovery can be approved when applicable; background monitoring does not launch repairs. For the specific Windows 11 24H2, 25H2 or 26H2 Bluetooth hands-free calling failure following KB5135566, check Update History for the December 11 KB5143899 fix or a later applicable cumulative update. Do not treat unrelated missing game sound or Windows 10 as this regression. Use supported Windows Update manually; PitMedic does not install or remove Windows updates.",
             Safety = "Guidance only / Windows service state and event metadata read locally",
             Signatures = Array.Empty<string>(),
             References = new[]
             {
+                Ref("Resolved Bluetooth hands-free calling issue", "Microsoft Learn", "https://learn.microsoft.com/en-us/windows/release-health/resolved-issues-windows-11-24h2", "The December 11 update or later resolves the documented HFP calling symptom; check exact build and update history."),
                 Ref("Version and symptom checks", "Microsoft", "https://learn.microsoft.com/en-gb/windows/release-health/status-windows-11-25h2", "On Windows 11 24H2, 25H2 or 26H2, check Update History for KB5127936 followed by KB5135566 or later failing with 0x800f081f. Event 20 alone is insufficient. Check for a later success and allow Windows Update to retry. If it still fails, review Microsoft’s current-version repair and restart requirements."),
                 Ref("Troubleshoot storage errors", "Microsoft Learn", "https://learn.microsoft.com/en-us/troubleshoot/windows-server/backup-and-storage/troubleshoot-data-corruption-and-disk-errors", "Describes NTFS and storage I/O event evidence."),
                 Ref("Query WHEA hardware error events", "Microsoft Learn", "https://learn.microsoft.com/en-us/windows-hardware/drivers/whea/querying-the-system-event-log-for-hardware-error-events", "Identifies the Windows hardware error provider.")
@@ -410,11 +444,12 @@ public static class RepairKnowledgeBase
             Game = "Le Mans Ultimate",
             Issue = "Third-party plugin conflict",
             Detection = "Current plugin-specific failure evidence, or an explicit plugin-isolation request. An ordinary plugin name alone is insufficient.",
-            RepairStrategy = "In PitMedic 1.0.0.15, approval-gated isolation backs up CustomPluginVariables.JSON, changes only immediate numeric enabled switches on top-level DLL entries from 1 to 0, and verifies the result. The intentional leading space is preserved; nested options and already-disabled entries stay unchanged. Restore preserves newer settings before recovering the original.",
+            RepairStrategy = "In PitMedic 1.0.0.15, approval-gated isolation backs up CustomPluginVariables.JSON, changes only immediate numeric enabled switches on top-level DLL entries from 1 to 0, and verifies the result. The intentional leading space is preserved; nested options and already-disabled entries stay unchanged. Restore preserves newer settings before recovering the original. Current Simucube Tuner uses LMU shared memory without the old sc-le-mans-ultimate-plugin-x64.dll. Simucube describes removing that exact legacy DLL as optional; this does not establish a crash cause. Verify installed versions and other integrations before considering manual removal; PitMedic does not remove this DLL.",
             Safety = "Ask first / overlays and telemetry temporarily stop / verified backup and Restore",
             Signatures = new[] { "CustomPluginVariables", "plugin" },
             References = new[]
             {
+                Ref("LMU support in Simucube Tuner", "Simucube Online Guide", "https://docs.simucube.com/TunerSoftware/games/LMU.html", "Current Tuner does not need the obsolete LMU DLL; removal is optional, not a demonstrated crash repair."),
                 Ref("Common Fixes", "Le Mans Ultimate Support", "https://guide.lemansultimate.com/hc/en-gb/articles/13260585473551-Common-Fixes", "Official guidance says some plugins cause crashes and describes disabling them."),
             }
         },
@@ -897,7 +932,7 @@ public static class RepairKnowledgeBase
             Game = "Assetto Corsa Competizione",
             Issue = "Broken display or startup settings",
             Detection = "Current graphics/display-specific failure evidence is required. PitMedic 1.0.0.15 preserves generic application-crash findings without guessing a display-settings reset, including when old recommendations are reopened.",
-            RepairStrategy = "Back up and remove only GameUserSettings.ini so ACC can regenerate clean display and startup settings.",
+            RepairStrategy = "Back up and remove only GameUserSettings.ini so ACC can regenerate clean display and startup settings. In the next 1.1.0.3 or later build, a separate symptom-selected Repair Tools action can move only the current-user AC2 Saved Config WindowsNoEditor GameUserSettings.ini to a fixed sibling backup and restore it while preserving a newly generated copy. No automatic selector was broadened.",
             Safety = "Automatic / reversible / one-click",
             Signatures = new[] { "GameUserSettings.ini", "resolution", "fullscreen" },
             References = new[]
@@ -1010,7 +1045,7 @@ public static class RepairKnowledgeBase
             Game = "Automobilista 2",
             Issue = "Broken graphics or display configuration",
             Detection = "Current graphics/display-specific failure evidence is required. PitMedic 1.0.0.15 preserves generic application-crash findings without guessing a display-settings reset, including when old recommendations are reopened.",
-            RepairStrategy = "For weather-transition hitches, check the installed version first: Reiza shipped weather-slot CPU improvements in 1.6.9.95 on September 12, 2026. If running an older build, review the supported update before resetting settings. A hitch alone does not prove configuration damage. For an evidenced configuration failure, preserve graphicsconfigdx11.xml and remove the active copy so AMS2 can regenerate clean display settings.",
+            RepairStrategy = "For weather-transition hitches, check the installed version first: Reiza shipped weather-slot CPU improvements in 1.6.9.95 on September 12, 2026. If running an older build, review the supported update before resetting settings. A hitch alone does not prove configuration damage. For an evidenced configuration failure, preserve graphicsconfigdx11.xml and remove the active copy so AMS2 can regenerate clean display settings. In the next 1.1.0.3 or later build, a separate symptom-selected Repair Tools action can move only the current-user desktop graphicsconfigdx11.xml to a fixed sibling backup and restore it while preserving a newly generated copy. No automatic selector was broadened.",
             Safety = "Automatic / reversible / one-click",
             Signatures = new[] { "graphicsconfigdx11.xml", "graphics configuration", "display settings" },
             References = new[]
@@ -1196,11 +1231,12 @@ public static class RepairKnowledgeBase
             IsGuidanceOnly = true,
             Issue = "Tuner crashes, pedal mapping, force feedback and dash output",
             Detection = "Identify Simucube Tuner and its installed version manually. PitMedic's monitored True Drive process set is separate and does not detect or restart Tuner.",
-            RepairStrategy = "Tuner 3.2.0 (October 7, 2026) adds notifications when another app controls wheel LEDs or the dash, profile file export, and Simucube 3 fixes for certain oscillations, weakened direction-change effects and excess force on some DirectInput effects. For missing LEDs or dash data, check whether SimHub or PitStopApp owns the device output before resetting profiles. Use file export to preserve profiles on 3.2.0; older versions need their documented backup method. Hardware/firmware changes remain manual and must not be interrupted. Tuner 3.1.4 (August 20, 2026) fixes high GPU use at Windows autostart and a saving crash after a wireless wheel disconnects. 3.1.5 (September 9) fixes swapped-pedal roles lost across restarts and some input-curve mapping failures. Compare the exact symptom and supported hardware, follow Simucube's manual update instructions, and retest. Do not use True Drive recovery for Tuner.",
+            RepairStrategy = "Tuner 3.2.0 (October 7, 2026) adds notifications when another app controls wheel LEDs or the dash, profile file export, and Simucube 3 fixes for certain oscillations, weakened direction-change effects and excess force on some DirectInput effects. For missing LEDs or dash data, check whether SimHub or PitStopApp owns the device output before resetting profiles. Use file export to preserve profiles on 3.2.0; older versions need their documented backup method. Hardware/firmware changes remain manual and must not be interrupted. Tuner 3.1.4 (August 20, 2026) fixes high GPU use at Windows autostart and a saving crash after a wireless wheel disconnects. 3.1.5 (September 9) fixes swapped-pedal roles lost across restarts and some input-curve mapping failures. Compare the exact symptom and supported hardware, follow Simucube's manual update instructions, and retest. Do not use True Drive recovery for Tuner. Current Simucube Tuner uses LMU shared memory without the old sc-le-mans-ultimate-plugin-x64.dll. Simucube describes removing that exact legacy DLL as optional; this does not establish a crash cause. Verify installed versions and other integrations before considering manual removal; PitMedic does not remove this DLL.",
             Safety = "Guidance only / manual vendor update or reversible check",
             Signatures = Array.Empty<string>(),
             References = new[]
             {
+                Ref("LMU support in Simucube Tuner", "Simucube Online Guide", "https://docs.simucube.com/TunerSoftware/games/LMU.html", "Current Tuner does not need the obsolete LMU DLL; removal is optional, not a demonstrated crash repair."),
                 Ref("Simucube Tuner changelog", "Simucube", "https://docs.simucube.com/TunerSoftware/changelog.html", "Version-specific fixes; Tuner guidance does not extend True Drive recovery."),
             }
         },
