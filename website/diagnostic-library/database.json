@@ -129,6 +129,43 @@
       "reviewCadenceDays": 180
     },
     {
+      "id": "ams2-moza-simhub-udp-conflict",
+      "displayKind": "Diagnostic guidance",
+      "product": "Automobilista 2",
+      "issue": "MOZA or SimHub telemetry missing while force feedback works",
+      "detection": "Choose the AMS2 telemetry check in Repair Tools while the game and telemetry apps are running. PitMedic reads the local IPv4 and IPv6 UDP 5606 listener tables and best-effort process labels; occupancy alone does not prove a conflict.",
+      "repair": "Compare the game telemetry configuration and intended listener with the snapshot. MOZA documents Project CARS 2 shared memory and UDP protocol, with UDP frequency 1. If SimHub already receives data, use the documented forwarding procedure to a distinct local port; do not copy example ports blindly. Retest the dash or LEDs. PitMedic does not edit telemetry settings, send packets, stop apps or change the firewall.",
+      "safety": "Local read-only, user-requested snapshot / no automatic repair",
+      "signatures": [],
+      "references": [
+        {
+          "title": "AMS2 telemetry setup",
+          "source": "MOZA Support",
+          "url": "https://support.mozaracing.com/en/support/solutions/articles/70000628772-automobilista-2-ams2-",
+          "note": "Force feedback and game telemetry have separate configuration requirements.",
+          "official": true
+        },
+        {
+          "title": "Telemetry port conflicts",
+          "source": "MOZA Support",
+          "url": "https://support.mozaracing.com/en/support/solutions/articles/70000628623-the-game-plug-in-s-port-conflicts-with-the-telemetry-data-s-port",
+          "note": "Documents forwarding telemetry through SimHub and lists port 5606 for AMS2.",
+          "official": true
+        },
+        {
+          "title": "AMS2 UDP port",
+          "source": "Reiza Studios Forum",
+          "url": "https://forum.reizastudios.com/threads/what-is-or-where-can-i-find-the-udp-port-number-for-the-game.35001/",
+          "note": "A Reiza staff answer confirms port 5606; no successful user outcome is reported.",
+          "official": true
+        }
+      ],
+      "kind": "simulator-guidance",
+      "status": "guidance",
+      "lastVerified": "2026-12-26",
+      "reviewCadenceDays": 180
+    },
+    {
       "id": "companion-logitech-ghub-device-detection",
       "displayKind": "Diagnostic guidance",
       "product": "Logitech G HUB",
