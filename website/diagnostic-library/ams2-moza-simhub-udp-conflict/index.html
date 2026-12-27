@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MOZA or SimHub telemetry missing while force feedback works — Automobilista 2 | PitMedic</title>
+  <meta name="description" content="Help with moza or simhub telemetry missing while force feedback works in Automobilista 2. See what PitMedic checks and how it can respond." />
+  <meta name="robots" content="index,follow" />
+  <link rel="canonical" href="https://pitmedic.com/diagnostic-library/ams2-moza-simhub-udp-conflict/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="PitMedic" />
+  <meta property="og:title" content="MOZA or SimHub telemetry missing while force feedback works — Automobilista 2 | PitMedic" />
+  <meta property="og:description" content="Help with moza or simhub telemetry missing while force feedback works in Automobilista 2. See what PitMedic checks and how it can respond." />
+  <meta property="og:url" content="https://pitmedic.com/diagnostic-library/ams2-moza-simhub-udp-conflict/" />
+  <meta property="og:image" content="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" />
+  <link rel="icon" href="/assets/brand/pitmedic-carbon-lime.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/assets/brand/apple-touch-icon-carbon-lime.png" />
+  <link rel="stylesheet" href="/styles.css?v=20261223-compact" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://pitmedic.com/"},{"@type":"ListItem","position":2,"name":"Diagnostic Library","item":"https://pitmedic.com/diagnostic-library/"},{"@type":"ListItem","position":3,"name":"Automobilista 2"}]},{"@type":"TechArticle","headline":"Automobilista 2: MOZA / SimHub telemetry missing in AMS2","description":"Help with moza or simhub telemetry missing while force feedback works in Automobilista 2. See what PitMedic checks and how it can respond.","url":"https://pitmedic.com/diagnostic-library/ams2-moza-simhub-udp-conflict/","dateModified":"2026-12-26","author":{"@type":"Organization","name":"PitMedic Project"},"about":"Automobilista 2"}]}</script>
+</head>
+<body>
+<a class="skip-link" href="#pitmedic-content">Skip to content</a>
+<main>
+  <header class="site-header">
+    <a class="brand" href="/" aria-label="PitMedic home"><img src="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" alt="" /><span>Pit<em>Medic</em></span></a>
+    <nav aria-label="Primary navigation"><a href="/#how-it-works">How it works</a><a href="/#simulators">Simulators</a><a class="active" href="/diagnostic-library/">Diagnostic Library</a><a href="/#about">About</a></nav>
+    <div class="header-actions"><a class="header-support" href="https://paypal.me/PitMedicApp" target="_blank" rel="noreferrer">Support PitMedic</a><a class="header-download" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.3/PitMedic-Setup-x64.exe" aria-label="Download PitMedic version 1.1.0.3">Download v1.1.0.3<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" /></svg></a></div>
+  </header>
+  <article class="library-page issue-page" id="pitmedic-content" tabindex="-1">
+    <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="/">Home</a><span>›</span><a href="/diagnostic-library/">Diagnostic Library</a><span>›</span><span>Automobilista 2</span></nav>
+    <header class="library-hero">
+      <h1>MOZA / SimHub telemetry missing in AMS2</h1>
+      <p>Force feedback works, but your dash, rev LEDs or live data do not update.</p>
+      <div class="issue-status"><span>Manual checks only</span><span>Updated 2026-12-26</span></div>
+    </header>
+    <div class="diagnostic-layout">
+      <div class="diagnostic-main">
+        <section class="diagnostic-card diagnostic-guide"><h2>What to check</h2><p>MOZA documents separate game telemetry configuration and UDP forwarding. A port listener may be expected; its presence alone is not a fault.</p>
+          <ul class="guide-checks"><li>Open AMS2’s Repair Tools and choose MOZA / SimHub telemetry is missing while the game and your telemetry apps are running. Check now reads local UDP port 5606 on IPv4 and IPv6 and shows process IDs and best-effort names.</li><li>Compare the expected listener with the snapshot. A missing or unavailable listener is not a confirmed cause. Recheck while telemetry should be active; an existing listener may be correct.</li><li>In AMS2 Options → System, compare the shared memory and UDP protocol with Project CARS 2 and frequency 1. Use MOZA’s configuration documentation for the installed version.</li><li>If another tool receives the data already, use MOZA’s documented SimHub forwarding flow with a distinct local port, chosen for your configuration. Record prior settings and retest; do not copy the example game’s port numbers.</li></ul>
+          <h3>Check the result</h3><p>The dash or LEDs should update during a practice session if the cause is resolved. An endpoint snapshot only describes current listeners; compare with the actual telemetry result.</p>
+          <h3>Limits and when to stop</h3><p>PitMedic does not change files, open ports, terminate apps, reset devices or send network probes. The snapshot is local and not uploaded. Shared ports and wildcard bindings can be intentional. It does not prove a conflict or diagnose force feedback.</p>
+        </section>
+        <section class="diagnostic-card"><h2>When to consider this guidance</h2><p>Choose the AMS2 telemetry check in Repair Tools while the game and telemetry apps are running. PitMedic reads the local IPv4 and IPv6 UDP 5606 listener tables and best-effort process labels; occupancy alone does not prove a conflict.</p></section>
+        <section class="diagnostic-card"><h2>Suggested manual checks</h2><p>Compare the game telemetry configuration and intended listener with the snapshot. MOZA documents Project CARS 2 shared memory and UDP protocol, with UDP frequency 1. If SimHub already receives data, use the documented forwarding procedure to a distinct local port; do not copy example ports blindly. Retest the dash or LEDs. PitMedic does not edit telemetry settings, send packets, stop apps or change the firewall.</p><div class="safety-note"><strong>Repair safety</strong><span>Local read-only, user-requested snapshot / no automatic repair</span></div></section>
+        <details class="diagnostic-card guide-details"><summary>Sources</summary>
+          <p>Evidence reviewed 2026-12-26</p><ul class="source-list"><li><div><strong>AMS2 telemetry setup</strong><span>MOZA Support · Official source</span><p>Force feedback and game telemetry have separate configuration requirements.</p></div><a href="https://support.mozaracing.com/en/support/solutions/articles/70000628772-automobilista-2-ams2-" target="_blank" rel="noreferrer">Open source</a></li><li><div><strong>Telemetry port conflicts</strong><span>MOZA Support · Official source</span><p>Documents forwarding telemetry through SimHub and lists port 5606 for AMS2.</p></div><a href="https://support.mozaracing.com/en/support/solutions/articles/70000628623-the-game-plug-in-s-port-conflicts-with-the-telemetry-data-s-port" target="_blank" rel="noreferrer">Open source</a></li><li><div><strong>AMS2 UDP port</strong><span>Reiza Studios Forum · Official source</span><p>A Reiza staff answer confirms port 5606; no successful user outcome is reported.</p></div><a href="https://forum.reizastudios.com/threads/what-is-or-where-can-i-find-the-udp-port-number-for-the-game.35001/" target="_blank" rel="noreferrer">Open source</a></li></ul>
+        </details>
+      </div>
+      <aside class="library-aside"><h2>Check local UDP listeners</h2><p>Open AMS2’s Repair Tools, select the MOZA / SimHub telemetry symptom and choose Check now. This reads port ownership without changing anything.</p><a class="button button-primary" href="https://github.com/rholmes426/PitMedic/releases/download/v1.1.0.3/PitMedic-Setup-x64.exe">Download v1.1.0.3</a><a class="button button-secondary" href="/simulators/automobilista-2/">Support for Automobilista 2</a><small>Free and open source · Windows 10/11</small></aside>
+    </div>
+    <nav class="related-diagnostics" aria-label="Related diagnostics"><h2>More for Automobilista 2</h2><div><a href="/diagnostic-library/companion-moza-clean-recovery/"><strong>Recover MOZA Pit House</strong><span>Approval required</span></a><a href="/diagnostic-library/ams2-controller-config/"><strong>Controller input or calibration is lost</strong><span>Approval required</span></a></div></nav>
+  </article>
+  <footer>
+    <a class="brand" href="/"><img src="https://pitmedic.com/assets/brand/pitmedic-icon-carbon-lime.png" alt="" /><span>Pit<em>Medic</em></span></a>
+    <p>A free open-source project for the sim-racing community.</p>
+    <div><a href="/diagnostic-library/">Diagnostic Library</a><a href="/#simulators">Simulators</a><a href="https://github.com/rholmes426/PitMedic/blob/main/Source/PRIVACY.md">Privacy</a><a href="https://github.com/rholmes426/PitMedic">GitHub</a><a href="https://paypal.me/PitMedicApp">Support</a></div>
+  </footer>
+</main>
+<script defer src="/analytics.js"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"5a4e361a3e0d4f838478d54e24d8f925"}'></script>
+</body>
+</html>
