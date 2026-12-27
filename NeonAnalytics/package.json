@@ -8,7 +8,7 @@
     "check": "tsc -p tsconfig.json --noEmit && npm run build"
   },
   "dependencies": {
-    "@neon/functions": "^0.11.0",
+    "@neon/functions": "^0.12.0",
     "pg": "^8.23.1"
   },
   "devDependencies": {
