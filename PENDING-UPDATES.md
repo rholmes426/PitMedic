@@ -1,15 +1,17 @@
 # PitMedic pending updates
 
-## Next desktop release · Setup, updates and repairs
+## 1.1.0.3 · Approved release candidate, December 26, 2026
 
-- Shorter prompts show the proposed repair and time estimate even without a file list. Expand sources, activity or installer checks for details. Verification failures stay visible. Check long paths, scaling and keyboard navigation on Windows before release.
+Combined Windows [Build Validation](https://github.com/rholmes426/PitMedic/actions/runs/52028483104) passed. Version bump and signed publication remain subject to the protected workflow. The signed installation on a user's existing PC and physical wheel/headset checks remain unverified.
+
+- Shorter prompts show the proposed repair and time estimate even without a file list. Expand sources, activity or installer checks for details. Verification failures stay visible. Windows WPF render and installer checks passed; field checks remain outstanding.
 - Refresh website repair examples from the signed build when this version ships.
-- Gaming hardware: consistent CPU/GPU utilization and temperatures, physical RAM and VRAM usage/capacity cards on Home, System and simulator pages; secondary clocks, power, fan and GPU temperature sensors are clearly labelled on System. No new polling or FPS claims. Correct the LHM 0.9.6 VRAM unit conversion and keep unavailable readings distinct from zero; validate dashboard scaling and sensors on Windows.
+- Gaming hardware: consistent CPU/GPU utilization and temperatures, physical RAM and VRAM usage/capacity cards on Home, System and simulator pages; secondary clocks, power, fan and GPU temperature sensors are clearly labelled on System. No new polling or FPS claims. Correct the LHM 0.9.6 VRAM unit conversion and keep unavailable readings distinct from zero; Wide/compact Windows WPF captures and presentation tests passed; physical sensor variation remains a field check.
 
 - First run and Settings use one checkbox for automatic downloads and a short note about anonymous usage counts. Select the linked counts to preview the data. The box starts unchecked. Continuing without checking it, pressing Escape or closing setup keeps both features off.
 - Keep existing startup-check and usage preferences on upgrade. Require a new opt-in for automatic downloads. Manual checks remain available to everyone.
 - Check at startup and every six hours when notifications are enabled; show an in-app banner or clickable notification-area alert. Add notification-only choice in Settings without changing anonymous usage consent or existing opt-outs. Download & install (or Install update for an already downloaded package) verifies the exact release URL, SHA-256 and trusted publisher, then launches the installer after the user's explicit action and Windows administrator approval. No installation during an active simulator session or repair; never install automatically.
-- Test scope includes first-run decisions, old settings, manual checks, dismissals, failed verification, cancellation and cache changes. Check a real signed upgrade on Windows before release.
+- Test scope includes first-run decisions, old settings, manual checks, dismissals, failed verification, cancellation and cache changes. Real signed upgrade on an existing user's PC remains a field check.
 
 ## 1.1.0.2 · December 22, 2026
 
@@ -755,7 +757,7 @@ and inaccessible forum findings remain pending. No app build, merge or release r
 
 ## Manual Scout review, December 26, 2026
 
-[Original evidence and proposed scope](Research/KnowledgeScoutReview-2026-12-26.md). **Reviewed for risk:** [decision and verification record](Research/PendingRiskReview-2026-12-26.md). Low-risk subset implemented in the development branch; no signed release approved.
+[Original evidence and proposed scope](Research/KnowledgeScoutReview-2026-12-26.md). **Reviewed for risk:** [decision and verification record](Research/PendingRiskReview-2026-12-26.md). Low-risk subset implemented and approved for inclusion in 1.1.0.3, subject to protected validation and signing.
 
 | Priority | Item | Scope | Diagnostic Library |
 | --- | --- | --- | --- |
@@ -770,4 +772,4 @@ and inaccessible forum findings remain pending. No app build, merge or release r
 - Implemented G HUB device-discovery and Simucube legacy DLL guidance only. Database reset and DLL removal remain blocked pending current-device validation.
 - Implemented Fanatec preview and Windows 11 HFP version-specific guidance; no driver, firmware or Windows update automation.
 - Added explicit, approval-gated single desktop display-file isolation/Restore for AMS2 and ACC using the existing ProfileRecovery transaction. No new automatic selector. Existing RaceRoom/AMS2 profile and VR tools unchanged.
-- Other hardware-dependent proposals remain held, with specific blockers in the risk review. Build and generated-library checks required; no signed release or website deployment yet.
+- Other hardware-dependent proposals remain held, with specific blockers in the risk review. Combined Windows build and generated-library checks passed; publication pending protected signing and website promotion.
