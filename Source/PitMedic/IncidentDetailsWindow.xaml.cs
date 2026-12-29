@@ -40,9 +40,17 @@ public partial class IncidentDetailsWindow : Window
             WindowsOutputText.Text = report.Output;
             WindowsOutput.Visibility = Visibility.Visible;
         }
-        EvidenceList.ItemsSource = WindowsRepairPolicy.FromRequest(incident) is { } action
-            ? new[] { action.Title }
-            : incident.Classification.Evidence.Count > 0
+        if (WindowsRepairPolicy.FromRequest(incident) != null)
+        {
+            EvidenceCard.Visibility = Visibility.Collapsed;
+            if (details.WindowsResult != null)
+            {
+                ExplanationCard.Visibility = Visibility.Collapsed;
+                EvidenceFolderButton.Visibility = Visibility.Collapsed;
+                CopyResultsButton.Visibility = Visibility.Visible;
+            }
+        }
+        EvidenceList.ItemsSource = incident.Classification.Evidence.Count > 0
             ? incident.Classification.Evidence
             : new[] { "PitMedic preserved the simulator session record for comparison with any repeat occurrence." };
 
@@ -133,7 +141,7 @@ public partial class IncidentDetailsWindow : Window
     {
         if (IsScan)
         {
-            RepairActivityExpander.Header = "Scan activity";
+            ReferencesCard.Header = "Windows check references";
             FooterRepairButton.Content = "Review check";
             ProposedHeading.Text = "Proposed check";
         }
@@ -144,7 +152,7 @@ public partial class IncidentDetailsWindow : Window
             RepairActivityList.ItemsSource = _details.RepairActivity;
             NoChangesPanel.Visibility = _details.RepairActivity.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
-            RepairWorkStatus.Text = _details.WindowsResult?.Label ?? (_details.IsResolved
+            RepairWorkStatus.Text = _details.WindowsResult != null ? "" : (_details.IsResolved
                 ? "Completed"
                 : _details.RepairInProgress ? "In progress"
                 : _details.RepairCancelled ? "Cancelled"
@@ -238,6 +246,20 @@ public partial class IncidentDetailsWindow : Window
     {
         if (string.IsNullOrWhiteSpace(_details.BackupFolder) || !Directory.Exists(_details.BackupFolder)) return;
         try { Process.Start(new ProcessStartInfo("explorer.exe", _details.BackupFolder) { UseShellExecute = true }); } catch { }
+    }
+
+    private void CopyResults_Click(object sender, RoutedEventArgs e)
+    {
+        if (_details.WindowsResult is not { } result) return;
+        try
+        {
+            Clipboard.SetText($"{result.Headline}\n{result.Summary}\n{result.NextStep}".ReplaceLineEndings());
+            CopyResultsButton.Content = "Results copied";
+        }
+        catch (System.Runtime.InteropServices.ExternalException)
+        {
+            CopyResultsButton.Content = "Retry copy";
+        }
     }
 
     private void EvidenceFolder_Click(object sender, RoutedEventArgs e)
