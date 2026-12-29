@@ -31,6 +31,9 @@ public sealed record RepairPlan
     public IReadOnlyList<RepairReference> References { get; init; } = Array.Empty<RepairReference>();
 }
 
+public sealed record WindowsToolResult(
+    bool Success, string Label, string Headline, string Summary, string NextStep, string Output);
+
 public sealed record RepairStatus
 {
     public Guid RepairId { get; init; } = Guid.NewGuid();
@@ -47,5 +50,7 @@ public sealed record RepairStatus
     public bool IsActive { get; init; }
     public bool IsComplete { get; init; }
     public bool Success { get; init; }
+    public WindowsToolResult? WindowsResult { get; init; }
+    public bool VerificationRequested { get; init; }
     public string? BackupFolder { get; init; }
 }

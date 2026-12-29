@@ -335,8 +335,10 @@ public partial class MainWindow : Window
         }
 
         RepairBannerTitle.Text = status.IsComplete
-            ? (status.Success ? "Repair completed" : "Repair needs attention")
+            ? status.WindowsResult?.Headline ?? (status.VerificationRequested ? status.Stage
+                : status.Success ? "Repair completed" : "Repair needs attention")
             : status.Title;
+        RepairBannerMessage.TextWrapping = TextWrapping.Wrap;
         RepairBannerMessage.Text = status.Message;
         RepairProgressBar.Value = status.Percent;
         RepairProgressText.Text = $"{status.Percent}%";
@@ -361,7 +363,7 @@ public partial class MainWindow : Window
         }
 
         RecorderStatus.Text = status.IsComplete
-            ? (status.Success ? "Repair complete" : "Repair needs attention")
+            ? status.WindowsResult?.Label ?? (status.VerificationRequested ? "Verification requested" : status.Success ? "Repair complete" : "Repair needs attention")
             : $"Repair · {status.Percent}%";
 
         if (status.IsComplete)
@@ -463,7 +465,8 @@ public partial class MainWindow : Window
         if (_homeAttentionIncident is { } finding)
         {
             HomeAttentionTitle.Text = $"{finding.Game} · {finding.Category}";
-            HomeAttentionSummary.Text = finding is { RepairAvailable: true, EstimatedMinutes: > 0 }
+            HomeAttentionSummary.Text = !string.IsNullOrWhiteSpace(finding.ResolutionText) ? finding.ResolutionText
+                : finding is { RepairAvailable: true, EstimatedMinutes: > 0 }
                 ? $"Repair available · Estimated time {finding.EstimatedMinutes} min"
                 : finding.RepairAvailable ? "Repair available" : finding.Summary;
             HomeReviewFindingButton.Content = finding.RepairAvailable ? "Review repair" : "Review finding";
@@ -765,12 +768,12 @@ public partial class MainWindow : Window
         }
 
         SessionStoryTime.Text = incident.Timestamp.ToString("MMM d, yyyy · h:mm tt");
-        SessionStoryEvent.Text = incident.IsResolved ? "Last finding resolved" : "Session ended unexpectedly";
+        SessionStoryEvent.Text = incident.IsResolved ? incident.HistoryStatus : "Session ended unexpectedly";
         SessionStoryEvidence.Text = "Evidence captured";
         SessionStorySeparatorTwo.Visibility = Visibility.Visible;
         SessionStoryRepair.Visibility = Visibility.Visible;
         SessionStoryRepair.Text = incident.IsResolved
-            ? "Resolution saved"
+            ? "View results"
             : incident.RepairAvailable ? "Safe repair found" : "Finding ready for review";
         SessionStoryAction.Content = incident.IsResolved ? "View details  →" : "Review finding  →";
         SessionStoryAction.Visibility = Visibility.Visible;
@@ -803,7 +806,7 @@ public partial class MainWindow : Window
         EvidenceTitleOne.Text = evidence.Category;
         EvidenceDetailOne.Text = string.IsNullOrWhiteSpace(evidence.Summary) ? "Evidence saved with the finding" : evidence.Summary;
         EvidenceTimeOne.Text = evidence.Timestamp.ToString("h:mm tt");
-        EvidenceTitleTwo.Text = evidence.IsResolved ? "Finding resolved" : "Session ended unexpectedly";
+        EvidenceTitleTwo.Text = evidence.IsResolved ? "Latest result" : "Session ended unexpectedly";
         EvidenceDetailTwo.Text = evidence.IsResolved
             ? (string.IsNullOrWhiteSpace(evidence.ResolutionText) ? "Resolution retained in history" : evidence.ResolutionText)
             : "Process ended outside a normal exit";
@@ -825,10 +828,10 @@ public partial class MainWindow : Window
             return;
         }
 
-        SelectedFooterLabel.Text = incident.IsResolved ? "FINDING RESOLVED" : "FINDING CAPTURED";
+        SelectedFooterLabel.Text = incident.IsResolved ? incident.HistoryStatus.ToUpperInvariant() : "FINDING CAPTURED";
         SelectedFooterTitle.Text = incident.Category;
         SelectedFooterDetail.Text = incident.IsResolved
-            ? "See history for details and the fix."
+            ? "Open Findings for details and next steps."
             : incident.RepairAvailable ? "Evidence saved · safe repair ready for review" : "Evidence saved · review available";
         SelectedFooterDot.SetResourceReference(System.Windows.Shapes.Shape.FillProperty, incident.IsResolved ? "GoodBrush" : "AccentBrush");
     }

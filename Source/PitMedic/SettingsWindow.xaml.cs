@@ -154,11 +154,15 @@ public partial class SettingsWindow : Window
         try
         {
             var path = _monitoring.WriteSensorReport();
-            SensorReportStatus.Text = $"Saved to {path}";
-            Process.Start(new ProcessStartInfo("notepad.exe", path) { UseShellExecute = true });
+            SensorReportText.Text = System.IO.File.ReadAllText(path);
+            SensorReportStatus.Text = "Sensor report · Select text to copy individual readings.";
+            SensorReportText.Visibility = Visibility.Visible;
+            SensorReportText.ScrollToHome();
+            SensorReportText.BringIntoView();
         }
         catch (Exception ex)
         {
+            SensorReportText.Visibility = Visibility.Collapsed;
             SensorReportStatus.Text = $"Could not create sensor report: {ex.Message}";
         }
     }

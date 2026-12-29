@@ -111,8 +111,6 @@ public partial class FindingsView : UserControl
         public string Category => Incident.Category;
         public string Game => Incident.Game;
         public string LocalTime => Incident.Timestamp.ToLocalTime().ToString("MMM d, yyyy · h:mm tt");
-        public string HistoryStatus => Incident.IsDismissed ? "Acknowledged"
-            : !string.IsNullOrWhiteSpace(Incident.ResolutionText) && Incident.IsResolved ? Incident.ResolutionText
-            : Incident.HistoryStatus;
+        public string HistoryStatus => Incident.HistoryStatus;
     }
 }

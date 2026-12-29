@@ -8,6 +8,7 @@ public static class IncidentDetailsService
     public static IncidentDetailsData Build(IncidentRecord incident)
     {
         var plan = RepairPlanner.TryCreateFromIncident(incident);
+        WindowsToolResult? windowsResult = null;
         var repairAttempted = false;
         var repairInProgress = false;
         var repairCancelled = false;
@@ -46,6 +47,16 @@ public static class IncidentDetailsService
                         && (repairStage.Contains("cancel", StringComparison.OrdinalIgnoreCase)
                             || resolutionSummary.Contains("cancel", StringComparison.OrdinalIgnoreCase));
                     repairFailed = complete && !success && !repairCancelled;
+                    var planId = root.TryGetProperty("plan", out var savedPlan) ? GetString(savedPlan, "Id") : plan?.Id;
+                    windowsResult = WindowsToolResults.Read(planId, state);
+                    if (windowsResult is { } report)
+                    {
+                        resolved = report.Success;
+                        repairFailed = !report.Success;
+                        repairCancelled = false;
+                        repairStage = report.Headline;
+                        resolutionSummary = report.Summary;
+                    }
                 }
 
                 if (root.TryGetProperty("updated", out var updatedEl) && updatedEl.TryGetDateTimeOffset(out var updated))
@@ -80,9 +91,16 @@ public static class IncidentDetailsService
                     if (string.IsNullOrWhiteSpace(line)) continue;
                     using var historyDoc = JsonDocument.Parse(line);
                     var root = historyDoc.RootElement;
+                    // Replace the old file-only completion message with the interpreted result below.
+                    if (windowsResult != null && GetBoolean(root, "IsComplete")) continue;
                     var stage = GetString(root, "Stage");
                     var message = GetString(root, "Message");
                     if (string.IsNullOrWhiteSpace(stage)) continue;
+                    if (plan?.Id == WindowsRepairPolicy.IntegrityCheckId && stage == "Preparing repair")
+                    {
+                        stage = "Preparing check";
+                        message = "Preparing to check Windows system files.";
+                    }
 
                     DateTimeOffset? timestamp = null;
                     if (root.TryGetProperty("time", out var timeEl) && timeEl.TryGetDateTimeOffset(out var parsedTime))
@@ -109,7 +127,7 @@ public static class IncidentDetailsService
             }
         }
 
-        if (activity.Count == 0 && repairAttempted && !string.IsNullOrWhiteSpace(repairStage))
+        if ((activity.Count == 0 || windowsResult != null) && repairAttempted && !string.IsNullOrWhiteSpace(repairStage))
         {
             activity.Add(new IncidentRepairAction
             {
@@ -133,7 +151,9 @@ public static class IncidentDetailsService
         var vendorGuidance = RepairKnowledgeBase.GuidanceForProduct(incident.Game);
         references.AddRange(vendorGuidance.SelectMany(entry => entry.References));
 
-        var outcome = BuildOutcome(incident, plan, repairAttempted, repairInProgress, repairCancelled, repairFailed, resolved, resolutionSummary);
+        var outcome = windowsResult is { } result
+            ? (Headline: result.Headline, Summary: result.Summary, NextStep: result.NextStep)
+            : BuildOutcome(incident, plan, repairAttempted, repairInProgress, repairCancelled, repairFailed, resolved, resolutionSummary);
         var resolutionActions = activity.Count > 0
             ? activity.Select(x => string.IsNullOrWhiteSpace(x.Detail) ? x.Title : $"{x.Title} — {x.Detail}").ToArray()
             : plannedActions.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
@@ -142,11 +162,13 @@ public static class IncidentDetailsService
         {
             Incident = incident,
             RepairPlan = plan,
+            WindowsResult = windowsResult,
             IsResolved = resolved,
             NeedsRetest = resolved && plan is not null && (ScopedConfigurationRepair.IsSupported(plan.Id)
                 || plan.Id.StartsWith("iracing-error77-", StringComparison.Ordinal) || plan.Id is IRacingSingleContentPolicy.CarId or IRacingSingleContentPolicy.TrackId or IRacingSingleContentPolicy.RestoreId
                 || (WindowsRepairPolicy.IsSupported(plan.Id) && plan.Id != WindowsRepairPolicy.IntegrityCheckId)
-                || plan.Id is "ac-steam-verify" or UserRequestedRepairPolicy.RFactor2VerificationId),
+                || plan.Id == WindowsToolResults.IRacingIntegrity
+                || UserRequestedRepairPolicy.IsSteamRequest(plan.Id, resolutionSummary)),
             RepairAttempted = repairAttempted,
             RepairInProgress = repairInProgress,
             RepairCancelled = repairCancelled,
@@ -177,21 +199,25 @@ public static class IncidentDetailsService
     {
         var isCompanionSoftware = CompanionSoftwareDefinition.Supported.Any(software =>
             software.DisplayName.Equals(incident.Game, StringComparison.OrdinalIgnoreCase));
-        if (resolved && plan?.Id == UserRequestedRepairPolicy.RFactor2VerificationId)
+        if (resolved && plan is not null && UserRequestedRepairPolicy.IsSteamRequest(plan.Id, statusMessage))
             return ("Steam verification requested", statusMessage,
-                "Check Steam Downloads and wait for any verification and downloads to finish. Relaunch rFactor 2 and retry the same activity.");
+                plan.Id == "ac-steam-verify"
+                    ? "Wait for Steam to finish, then test a stock car and track. Third-party mods may need separate troubleshooting."
+                    : $"Check Steam Downloads. Once verification and downloads finish, relaunch {incident.Game} and retry the same activity.");
         if (resolved && plan is not null && WindowsRepairPolicy.IsSupported(plan.Id))
-            return plan.Id == WindowsRepairPolicy.IntegrityCheckId
-                ? ("Windows checks completed", statusMessage, "Review the saved command output before choosing a repair. Completed verification does not establish that Windows was corrupt.")
-                : ("Windows action completed; retest needed", statusMessage, "Review the recorded results and repeat the original Windows or application symptom.");
-        if (resolved && plan is not null && (ScopedConfigurationRepair.IsSupported(plan.Id) || plan.Id.StartsWith("iracing-error77-", StringComparison.Ordinal) || plan.Id is IRacingSingleContentPolicy.CarId or IRacingSingleContentPolicy.TrackId or IRacingSingleContentPolicy.RestoreId || plan.Id == "ac-steam-verify"))
-            return (plan.Id == "ac-steam-verify" ? "Verification started; retest needed" : "Repair applied; retest needed", statusMessage,
+            return ("Windows action completed", statusMessage, "Repeat the original activity to check whether the issue is fixed.");
+        if (plan?.Id == WindowsRepairPolicy.IntegrityCheckId)
+            return repairInProgress
+                ? ("Checking Windows system files", statusMessage, "Keep PitMedic open until both results are available.")
+                : (repairCancelled ? "Check cancelled" : repairFailed ? "Check incomplete" : "Check Windows system files",
+                    string.IsNullOrWhiteSpace(statusMessage) ? plan.Summary : statusMessage,
+                    "Start the check from Home → Windows repair tools when ready.");
+        if (resolved && plan is not null && (ScopedConfigurationRepair.IsSupported(plan.Id) || plan.Id.StartsWith("iracing-error77-", StringComparison.Ordinal) || plan.Id is IRacingSingleContentPolicy.CarId or IRacingSingleContentPolicy.TrackId or IRacingSingleContentPolicy.RestoreId))
+            return ("Repair applied; retest needed", statusMessage,
                 ScopedConfigurationRepair.IsSupported(plan.Id)
                     ? $"Start {incident.Game} and retry the same symptom. If ineffective, close the simulator and use Restore last backup in Repair Tools."
                     : plan.Id == IRacingSingleContentPolicy.RestoreId
                         ? "Start iRacing and retry the same car or track using the restored content."
-                        : plan.Id == "ac-steam-verify"
-                        ? "Wait for Steam to finish, then test a stock car and track. Third-party mods may need separate troubleshooting."
                         : "Let downloads finish, then retry the same car/track. Original content remains in the repair backup.");
         if (resolved)
         {
@@ -247,7 +273,10 @@ public static class IncidentDetailsService
 
     private static string ExplainInPlainLanguage(IncidentRecord incident)
     {
-        if (WindowsRepairPolicy.FromRequest(incident) is not null) return incident.Classification.Summary;
+        if (WindowsRepairPolicy.FromRequest(incident) is { } request)
+            return request.Id == WindowsRepairPolicy.IntegrityCheckId
+                ? "You requested a read-only check of the Windows component store and protected system files."
+                : request.Summary;
         var category = incident.Classification.Category.ToLowerInvariant();
         var isCompanionSoftware = CompanionSoftwareDefinition.Supported.Any(software =>
             software.DisplayName.Equals(incident.Game, StringComparison.OrdinalIgnoreCase));

@@ -100,7 +100,8 @@ internal static class AssettoCorsaTests
             Check(RepairPlanner.TryCreateFromIncident(requested)?.Id == "ac-steam-verify", "Manual verification history reconstructs from an allowlisted request.");
             File.WriteAllText(Path.Combine(root, "repair.json"), JsonSerializer.Serialize(new { state = new { IsComplete = true, Success = true, Message = "Steam verification started" } }));
             var details = IncidentDetailsService.Build(requested);
-            Check(details.NeedsRetest && details.NextStep.Contains("Steam") && details.OutcomeHeadline == "Verification started; retest needed", "Starting Steam verification is labeled for retest, not gameplay success.");
+            Check(details.NeedsRetest && details.NextStep.Contains("Steam") && details.NextStep.Contains("stock car and track")
+                && details.OutcomeHeadline == "Steam verification requested", "A Steam request must require a gameplay retest after verification.");
             Check(RepairKnowledgeBase.PublicIdForPlan("ac-video-config-restore") == "ac-video-config" && RepairKnowledgeBase.PublicIdForPlan("ac-steam-verify") == "ac-steam-content", "Repair and Restore deep links resolve to their paired guides.");
         }
         finally { Directory.Delete(root, recursive: true); }

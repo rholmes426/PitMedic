@@ -44,7 +44,15 @@ public partial class RepairPromptWindow : Window
         EstimateText.Text = _plan.EstimatedMinutes <= 2 ? "Up to 2 min" : $"About {_plan.EstimatedMinutes} min";
         AffectedList.ItemsSource = _plan.AffectedContentRelativePaths.Select(p => $"Installed\\{p}").ToArray();
         AffectedContentPanel.Visibility = _plan.AffectedContentRelativePaths.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        if (CompanionRecoveryPolicy.IsSupportedRepairId(_plan.Id))
+        if (_plan.Id == WindowsRepairPolicy.IntegrityCheckId)
+        {
+            Title = "PitMedic Windows check";
+            RepairBehaviorText.Visibility = Visibility.Collapsed;
+            RepairNowButton.Content = "Start check";
+            ApprovalNote.Text = "This read-only check needs administrator approval.";
+            ReferencePanel.Header = "Check details and sources";
+        }
+        else if (CompanionRecoveryPolicy.IsSupportedRepairId(_plan.Id))
         {
             RepairBehaviorText.Visibility = Visibility.Collapsed;
             ApprovalNote.Text = "Restarting this app needs your approval.";

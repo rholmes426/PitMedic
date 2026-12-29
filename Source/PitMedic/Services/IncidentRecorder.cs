@@ -48,7 +48,8 @@ public sealed class IncidentRecorder
             Game = product, Executable = executable,
             IncidentTime = now, SessionStarted = now, IncidentFolder = folder,
             Classification = new CrashClassification(ScopedConfigurationRepair.RequestCategory, 100,
-                "You requested a repair for a specific symptom. This record is not evidence of a crash. " + plan.Summary,
+                WindowsRepairPolicy.IsSupported(plan.Id) ? plan.Summary
+                    : "You requested a repair for a specific symptom. This record is not evidence of a crash. " + plan.Summary,
                 new[] { ScopedConfigurationRepair.RequestPrefix + plan.Id }),
             RecommendedRepair = plan
         };
@@ -433,9 +434,12 @@ public sealed class IncidentRecorder
     private static IncidentSummary ToSummary(IncidentRecord record, RepairPlan? plan)
     {
         var (resolved, resolutionText) = ReadResolution(record.IncidentFolder);
+        var request = WindowsRepairPolicy.FromRequest(record);
+        // Fresh requests need RepairAvailable to open the approval prompt. A completed scan is never a repair.
+        var canRun = plan != null && !resolved && !(plan.Id == WindowsRepairPolicy.IntegrityCheckId && resolutionText.Length > 0);
         return new IncidentSummary(record.IncidentTime, record.Game, record.Classification.Category, record.Classification.Confidence,
-            record.IncidentFolder, plan is not null && !resolved, plan?.Title ?? string.Empty, plan?.EstimatedMinutes ?? 0, resolved, resolutionText,
-            record.Classification.Summary, IsAcknowledged(record.IncidentFolder), plan?.RequiresApproval ?? false);
+            record.IncidentFolder, canRun, plan?.Title ?? string.Empty, plan?.EstimatedMinutes ?? 0, resolved, resolutionText,
+            request?.Summary ?? record.Classification.Summary, IsAcknowledged(record.IncidentFolder), plan?.RequiresApproval ?? false);
     }
 
     private static (bool Resolved, string Text) ReadResolution(string folder)
@@ -451,14 +455,15 @@ public sealed class IncidentRecorder
             var planId = doc.RootElement.TryGetProperty("plan", out var plan) && plan.TryGetProperty("Id", out var id)
                 ? id.GetString() ?? ""
                 : "";
-            var retest = ScopedConfigurationRepair.IsSupported(planId)
-                || planId.StartsWith("iracing-error77-", StringComparison.Ordinal) || planId == "ac-steam-verify";
-            if (complete && success && planId == WindowsRepairPolicy.IntegrityCheckId)
-                return (true, "Checks completed - review results");
+            if (WindowsToolResults.Read(planId, state) is { } result)
+                return (result.Success, result.Label);
             if (complete && success && WindowsRepairPolicy.IsSupported(planId))
                 return (true, "Action completed - retest");
-            if (complete && success && planId == UserRequestedRepairPolicy.RFactor2VerificationId)
-                return (true, "Verification requested · retest");
+            var message = state.TryGetProperty("Message", out var text) ? text.GetString() ?? "" : "";
+            if (complete && success && UserRequestedRepairPolicy.IsSteamRequest(planId, message))
+                return (true, "Verification requested");
+            var retest = ScopedConfigurationRepair.IsSupported(planId)
+                || planId.StartsWith("iracing-error77-", StringComparison.Ordinal);
             return complete && success ? (true, retest ? "Applied · retest" : "Resolved") : (false, string.Empty);
         }
         catch { return (false, string.Empty); }

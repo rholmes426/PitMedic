@@ -46,5 +46,7 @@ public sealed record IncidentSummary(
 
     public string ActionLabel => IsResolved ? "Details" : RepairAvailable ? "Repair" : "Open";
     public string StatusLabel => IsResolved ? (string.IsNullOrWhiteSpace(ResolutionText) ? "RESOLVED" : ResolutionText.ToUpperInvariant()) : string.Empty;
-    public string HistoryStatus => IsResolved ? "Resolved" : IsDismissed ? "Acknowledged" : RepairAvailable ? "Repair available" : "Captured";
+    public string HistoryStatus => IsDismissed ? "Acknowledged"
+        : !string.IsNullOrWhiteSpace(ResolutionText) ? ResolutionText
+        : IsResolved ? "Resolved" : RepairAvailable ? "Repair available" : "Captured";
 }

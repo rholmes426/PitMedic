@@ -194,7 +194,7 @@
       "product": "Windows",
       "issue": "Check Windows system file integrity",
       "detection": "Use Home, Windows repair tools to request system integrity verification when Windows components or multiple apps exhibit repeatable failures.",
-      "repair": "With approval, run DISM ScanHealth and SFC verifyonly. Review the saved output before selecting a repair. A completed command alone does not diagnose corruption.",
+      "repair": "With approval, run DISM ScanHealth to check the Windows component store and SFC verifyonly to check protected system files. Check both results before choosing a repair.",
       "safety": "Guidance only / administrator approval / verification",
       "signatures": [],
       "references": [

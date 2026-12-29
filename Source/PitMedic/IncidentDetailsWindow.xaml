@@ -55,12 +55,18 @@
                                     <TextBlock x:Name="NextStepText" FontSize="14" TextWrapping="Wrap" Margin="0,3,0,0"/>
                                 </StackPanel>
                             </Border>
+                            <Expander x:Name="WindowsOutput" Foreground="{DynamicResource TextBrush}" Header="Windows output" Visibility="Collapsed" Margin="0,10,0,0">
+                                <TextBox x:Name="WindowsOutputText" IsReadOnly="True" TextWrapping="Wrap"
+                                         VerticalScrollBarVisibility="Auto" MaxHeight="210" Margin="0,6,0,0"
+                                         FontFamily="Consolas" FontSize="12.5" Padding="10"
+                                         Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}"/>
+                            </Expander>
                             <TextBlock x:Name="RepairTimingText" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,10,0,0"/>
                         </StackPanel>
                     </Grid>
                 </Border>
 
-                <Border Style="{StaticResource CardStyle}" Margin="0,0,0,14">
+                <Border x:Name="ExplanationCard" Style="{StaticResource CardStyle}" Margin="0,0,0,14">
                     <StackPanel>
                         <TextBlock Text="What happened" Foreground="{DynamicResource MutedBrush}" FontSize="11.5" FontWeight="Bold"/>
                         <TextBlock x:Name="CategoryText" TextWrapping="Wrap" FontFamily="{DynamicResource HeadingFont}" FontSize="20" FontWeight="SemiBold" Margin="0,8,0,0"/>
@@ -83,7 +89,7 @@
                             </StackPanel>
                         </Border>
 
-                        <Expander x:Name="RepairActivityExpander" Header="Repair activity" Visibility="Collapsed" Margin="0,10,0,0">
+                        <Expander x:Name="RepairActivityExpander" Foreground="{DynamicResource TextBrush}" Header="Show timeline" Visibility="Collapsed" Margin="0,10,0,0">
                             <ItemsControl x:Name="RepairActivityList" Margin="0,8,0,0">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -93,8 +99,8 @@
                                             <ColumnDefinition Width="*"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <Border Width="20" Height="20" CornerRadius="{StaticResource CardCornerRadius}" Background="{DynamicResource GoodSoftBrush}" VerticalAlignment="Top" Margin="0,1,0,0">
-                                            <TextBlock Text="✓" Foreground="{DynamicResource GoodTextBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        <Border Width="20" Height="20" CornerRadius="{StaticResource CardCornerRadius}" Background="{DynamicResource InfoSoftBrush}" VerticalAlignment="Top" Margin="0,1,0,0">
+                                            <TextBlock Text="•" Foreground="{DynamicResource InfoTextBrush}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                         </Border>
                                         <StackPanel Grid.Column="1" Margin="0,0,12,0">
                                             <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13.5"/>
@@ -108,7 +114,7 @@
                         </Expander>
 
                         <StackPanel x:Name="ProposedRepairPanel" Visibility="Collapsed" Margin="0,14,0,0">
-                            <TextBlock Text="Proposed repair" Foreground="{DynamicResource WarnTextBrush}" FontSize="11.5" FontWeight="Bold"/>
+                            <TextBlock x:Name="ProposedHeading" Text="Proposed repair" Foreground="{DynamicResource WarnTextBrush}" FontSize="11.5" FontWeight="Bold"/>
                             <TextBlock x:Name="ProposedRepairSummary" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="13" LineHeight="18" Margin="0,6,0,4"/>
                             <ItemsControl x:Name="ProposedActionsList">
                                 <ItemsControl.ItemTemplate>
@@ -138,7 +144,7 @@
                     </Grid>
                 </Border>
 
-                <Expander Header="Diagnostic evidence" Margin="0,0,0,14">
+                <Expander x:Name="EvidenceCard" Foreground="{DynamicResource TextBrush}" Header="Diagnostic evidence" Margin="0,0,0,14">
                     <StackPanel Margin="0,8,0,0">
                         <TextBlock Text="These clues alone can’t confirm the cause." Foreground="{DynamicResource MutedBrush}" FontSize="12.5" LineHeight="18" Margin="0,6,0,5"/>
                         <ItemsControl x:Name="EvidenceList">
@@ -155,7 +161,7 @@
                     </StackPanel>
                 </Expander>
 
-                <Expander x:Name="VendorGuidanceCard" Header="Vendor guidance" Visibility="Collapsed" Margin="0,0,0,14">
+                <Expander x:Name="VendorGuidanceCard" Foreground="{DynamicResource TextBrush}" Header="Vendor guidance" Visibility="Collapsed" Margin="0,0,0,14">
                     <StackPanel>
 
                         <TextBlock Text="Check that your version and symptoms match." TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,8,0,4"/>
@@ -172,7 +178,7 @@
                     </StackPanel>
                 </Expander>
 
-                <Expander x:Name="ReferencesCard" Header="Repair references" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="15" Margin="0,0,0,14">
+                <Expander x:Name="ReferencesCard" Foreground="{DynamicResource TextBrush}" Header="Repair references" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="15" Margin="0,0,0,14">
                     <StackPanel Margin="0,10,0,0">
                         <Button x:Name="DiagnosticLibraryButton" Content="View in Diagnostic Library" HorizontalAlignment="Left" Padding="12,7" Margin="0,0,0,10" Click="DiagnosticLibrary_Click"/>
                         <TextBlock Text="Official guidance comes first. Community reports add context." Foreground="{DynamicResource MutedBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,5"/>
@@ -200,7 +206,8 @@
         <Border Grid.Row="3" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="28,14">
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                <Button Content="Open evidence folder" HorizontalAlignment="Left" Click="EvidenceFolder_Click"/>
+                <Button x:Name="EvidenceFolderButton" Content="Open evidence folder" HorizontalAlignment="Left" Click="EvidenceFolder_Click"/>
+                <Button x:Name="CopyResultsButton" Content="Copy results" HorizontalAlignment="Left" Visibility="Collapsed" Click="CopyResults_Click"/>
                 <StackPanel Grid.Column="1" Orientation="Horizontal">
                     <Button x:Name="FooterRepairButton" Content="Review repair" Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,8,0" Click="RunAutomaticRepair_Click" Visibility="Collapsed"/>
                     <Button x:Name="AcknowledgeFindingButton" Content="Acknowledge" Margin="0,0,8,0" Click="AcknowledgeFinding_Click" Visibility="Collapsed"/>
