@@ -61,7 +61,7 @@ public sealed class ConfigurationRepairWindow : Window
         actions.Children.Add(_apply); actions.Children.Add(_restore); panel.Children.Add(actions);
         panel.Children.Add(new TextBlock
         {
-            Text = "After the repair, check whether the issue happens again.",
+            Text = game.HasValue ? "After the repair, check whether the issue happens again." : "Review Windows results at any time in Findings.",
             TextWrapping = TextWrapping.Wrap, FontSize = 12
         });
         Content = new ScrollViewer { Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
@@ -73,7 +73,8 @@ public sealed class ConfigurationRepairWindow : Window
         var option = (_choices.SelectedItem as ComboBoxItem)?.Tag as RepairChoice;
         _description.Text = option?.Description ?? "";
         if (_restore is not null) _restore.IsEnabled = option?.HasRestore == true;
-        if (_apply is not null) _apply.Content = option?.ReadOnly == true ? "Check now" : "Review repair";
+        if (_apply is not null) _apply.Content = option?.ReadOnly == true ? "Check now"
+            : option?.Id == WindowsRepairPolicy.IntegrityCheckId ? "Review check" : "Review repair";
     }
 
     private async Task OpenAsync(bool restore)

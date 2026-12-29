@@ -125,7 +125,7 @@ public static class RepairKnowledgeBase
             IsGuidanceOnly = true,
             Issue = "Check Windows system file integrity",
             Detection = "Use Home, Windows repair tools to request system integrity verification when Windows components or multiple apps exhibit repeatable failures.",
-            RepairStrategy = "With approval, run DISM ScanHealth and SFC verifyonly. Review the saved output before selecting a repair. A completed command alone does not diagnose corruption.",
+            RepairStrategy = "With approval, run DISM ScanHealth to check the Windows component store and SFC verifyonly to check protected system files. Check both results before choosing a repair.",
             Safety = "Guidance only / administrator approval / verification",
             Signatures = Array.Empty<string>(),
             References = new[]

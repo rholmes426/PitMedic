@@ -9,11 +9,11 @@
       "Close running simulators and let active updates finish.",
       "Choose Check Windows system files under Home → Windows repair tools, review the estimate and approve the diagnostic."
     ],
-    "result": "Review the saved windows-integrity-results.txt output after both commands finish. Choose the repair only if the findings support it.",
+    "result": "Check both results. If DISM reports no corruption and SFC finds no integrity violations, skip the repair. If either check could not finish, repeat the check before deciding.",
     "limits": "An app crash or access violation alone does not prove Windows is damaged. Read the scan results before deciding whether a repair is needed.",
     "description": "If Windows or several apps keep failing, a system file check can help you decide whether Windows itself needs a repair.",
     "detection": "In Home, open Windows repair tools to request an integrity check if Windows or several apps keep failing.",
-    "repair": "With your approval, PitMedic runs DISM ScanHealth and SFC verifyonly. Read the saved output before choosing a repair. A command finishing alone does not prove that Windows is damaged."
+    "repair": "With your approval, DISM checks the Windows component store and SFC verifies protected files. Neither check changes your files."
   },
   "windows-system-file-integrity": {
     "modified": "2026-11-30",

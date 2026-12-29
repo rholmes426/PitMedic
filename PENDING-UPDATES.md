@@ -1,5 +1,11 @@
 # PitMedic pending updates
 
+## Next app release · Queued
+
+- Show separate DISM and SFC results in Findings, including earlier scans with available output. Distinguish reported damage, restart requests, incomplete results and clean scans. Keep the Windows response expandable and keep repairs subject to approval.
+- Show audio service states, DNS and clock results in the app. Display sensor reports in Settings and label Steam verification requests as pending work in Steam.
+- Before release, check a clean scan and a previous finding on Windows. Review the progress banner and the expanded Windows output at compact window sizes.
+
 ## 1.1.0.3 · Approved release candidate, December 26, 2026
 
 Combined Windows [Build Validation](https://github.com/rholmes426/PitMedic/actions/runs/52028483104) passed. Version bump and signed publication remain subject to the protected workflow. The signed installation on a user's existing PC and physical wheel/headset checks remain unverified.

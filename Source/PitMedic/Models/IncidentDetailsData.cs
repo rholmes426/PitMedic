@@ -11,6 +11,7 @@ public sealed record IncidentDetailsData
 {
     public IncidentRecord Incident { get; init; } = new();
     public RepairPlan? RepairPlan { get; init; }
+    public WindowsToolResult? WindowsResult { get; init; }
     public bool IsResolved { get; init; }
     public bool NeedsRetest { get; init; }
     public bool RepairAttempted { get; init; }

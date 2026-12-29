@@ -31,7 +31,7 @@
                     <ComboBoxItem Content="All statuses" Tag=""/>
                     <ComboBoxItem Content="Repair available" Tag="RepairAvailable"/>
                     <ComboBoxItem Content="Captured" Tag="Captured"/>
-                    <ComboBoxItem Content="Resolved or applied" Tag="IsResolved"/>
+                    <ComboBoxItem Content="Completed or applied" Tag="IsResolved"/>
                     <ComboBoxItem Content="Acknowledged" Tag="IsDismissed"/>
                 </ComboBox>
             </StackPanel>

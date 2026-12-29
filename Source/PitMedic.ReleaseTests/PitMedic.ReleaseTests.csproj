@@ -38,6 +38,7 @@
     <Compile Include="../PitMedic/Services/ThermalTraceStatistics.cs" Link="ThermalTraceStatistics.cs" />
     <Compile Include="../PitMedic/Services/HardwarePresentation.cs" Link="HardwarePresentation.cs" />
     <Compile Include="../PitMedic/Services/WindowsHealthPolicy.cs" Link="WindowsHealthPolicy.cs" />
+    <Compile Include="../PitMedic/Services/WindowsToolResults.cs" Link="WindowsToolResults.cs" />
     <Compile Include="../PitMedic/Services/WindowsRepairPolicy.cs" Link="WindowsRepairPolicy.cs" />
     <Compile Include="../PitMedic/Services/AnonymousUsageThrottlePolicy.cs" Link="AnonymousUsageThrottlePolicy.cs" />
     <Compile Include="../PitMedic/Services/CrashClassifier.cs" Link="CrashClassifier.cs" />

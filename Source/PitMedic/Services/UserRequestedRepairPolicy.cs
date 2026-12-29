@@ -10,6 +10,13 @@ public static class UserRequestedRepairPolicy
         "Ask Steam to check the original game's files. Close the game, launcher and Content Manager first. Steam may replace modified stock files; back those up before continuing. This does not install or repair third-party mods.",
         Array.Empty<string>());
 
+    // These actions hand work off. Only the separate LMU content recovery checks for replacement files.
+    public static bool IsSteamRequest(string? id, string message) =>
+        id is RFactor2VerificationId or "iracing-release-content-lock" or "iracing-error49-verify"
+            or "ac-steam-verify" or "lmu-steam-verify" or "iracing-steam-verify" or "ace-steam-verify"
+            or "acc-steam-verify" or "ams2-steam-verify" or "raceroom-steam-verify"
+        || (id == "iracing-error77-verify" && message.StartsWith("Steam", StringComparison.OrdinalIgnoreCase));
+
     public const string RFactor2VerificationId = "rfactor2-steam-content";
     public const string RFactor2SteamAppId = "365960";
 

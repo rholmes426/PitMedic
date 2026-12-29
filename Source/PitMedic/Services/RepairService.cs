@@ -70,16 +70,17 @@ public sealed class RepairService : IDisposable
             _activeCts = new CancellationTokenSource();
             _startedAt = DateTimeOffset.Now;
             _estimatedSeconds = Math.Max(60, plan.EstimatedMinutes * 60);
+            var scan = plan.Id == WindowsRepairPolicy.IntegrityCheckId;
             _current = new RepairStatus
             {
                 RepairId = _repairStatusId ?? Guid.NewGuid(),
                 IncidentFolder = incident.IncidentFolder,
                 Title = plan.Title,
-                Stage = "Preparing repair",
-                Message = "Preparing the repair workspace and validating prerequisites...",
-                Detail = "No game files have been changed yet.",
+                Stage = scan ? "Preparing check" : "Preparing repair",
+                Message = scan ? "Preparing to check Windows system files." : "Preparing the repair workspace and validating prerequisites...",
+                Detail = scan ? "This check makes no changes." : "No game files have been changed yet.",
                 StepNumber = 1,
-                TotalSteps = 5,
+                TotalSteps = scan ? plan.Steps.Count : 5,
                 Percent = 2,
                 EstimatedSecondsRemaining = _estimatedSeconds,
                 StartedAt = _startedAt,
@@ -204,7 +205,9 @@ public sealed class RepairService : IDisposable
                 3,
                 "Administrator approval required",
                 "Windows will ask for permission to run PitMedic's narrowly scoped repair helper.",
-                $"Only the allowlisted repair '{plan.Id}' will run with administrator rights. Monitoring remains unelevated.",
+                plan.Id == WindowsRepairPolicy.IntegrityCheckId
+                    ? "Windows needs administrator approval to check the component store and protected files."
+                    : $"Only the allowlisted repair '{plan.Id}' will run with administrator rights. Monitoring remains unelevated.",
                 1,
                 Math.Max(1, plan.Steps.Count),
                 true,
@@ -224,7 +227,7 @@ public sealed class RepairService : IDisposable
                     AcceptExternalStatus(status);
                 },
                 token);
-            if (final.Success && plan.Id != WindowsRepairPolicy.IntegrityCheckId)
+            if (final.Success && !final.VerificationRequested && plan.Id != WindowsRepairPolicy.IntegrityCheckId)
                 _usage?.RecordRepairCompleted(plan, automatic);
         }
         catch (OperationCanceledException ex)
@@ -289,6 +292,16 @@ public sealed class RepairService : IDisposable
                 var standardRepairStorage = _executeElevatedRepairsLocally ? AppPaths.ElevatedRepairs : AppPaths.Repairs;
                 backupRoot = Path.Combine(standardRepairStorage, "Backups", standardRepairId + "_" + SanitizeName(plan.Id));
                 Directory.CreateDirectory(backupRoot);
+                if (WindowsToolResults.Supports(plan.Id))
+                {
+                    var result = await RunWindowsToolAsync(incident, plan, backupRoot, token);
+                    if (result.Success && plan.Id != WindowsRepairPolicy.IntegrityCheckId)
+                        _usage?.RecordRepairCompleted(plan, automatic);
+                    var steps = Math.Max(1, plan.Steps.Count);
+                    Update(incident, plan, 100, result.Headline, result.Summary, result.NextStep, steps, steps,
+                        false, true, result.Success, backupRoot, result);
+                    return;
+                }
                 var completion = await RunStandardRepairAsync(incident, plan, backupRoot, token);
                 if (!settings.KeepRepairBackups && !ScopedConfigurationRepair.IsSupported(plan.Id)
                     && !WindowsRepairPolicy.IsSupported(plan.Id)
@@ -296,15 +309,13 @@ public sealed class RepairService : IDisposable
                 {
                     try { Directory.Delete(backupRoot, true); backupRoot = null; } catch { }
                 }
-                if (plan.Id != WindowsRepairPolicy.IntegrityCheckId)
-                    _usage?.RecordRepairCompleted(plan, automatic);
-                var steamHandOff = plan.Id is UserRequestedRepairPolicy.RFactor2VerificationId or "iracing-release-content-lock" or "iracing-error49-verify";
-                var integrityCheck = plan.Id == WindowsRepairPolicy.IntegrityCheckId;
-                Update(incident, plan, 100, integrityCheck ? "Windows checks completed" : steamHandOff ? "Verification requested" : "Repair complete", completion,
-                    integrityCheck ? "Review the saved DISM and SFC output before choosing a repair."
-                        : steamHandOff ? "Check Steam Downloads for progress before retesting."
+                var steamHandOff = UserRequestedRepairPolicy.IsSteamRequest(plan.Id, completion);
+                if (!steamHandOff) _usage?.RecordRepairCompleted(plan, automatic);
+                Update(incident, plan, 100, steamHandOff ? "Steam verification requested" : "Repair complete", completion,
+                    steamHandOff ? "Check Steam Downloads for progress. Wait for verification to finish before retesting."
                         : "The repair actions completed successfully. PitMedic retained the issue evidence and repair history for review.",
-                    Math.Max(1, plan.Steps.Count), Math.Max(1, plan.Steps.Count), false, true, true, backupRoot);
+                    Math.Max(1, plan.Steps.Count), Math.Max(1, plan.Steps.Count), false, true, true, backupRoot,
+                    verificationRequested: steamHandOff);
                 return;
             }
 
@@ -407,19 +418,31 @@ public sealed class RepairService : IDisposable
         catch (OperationCanceledException)
         {
             await TryRollbackAsync(backedUp, CancellationToken.None);
+            if (plan.Id == WindowsRepairPolicy.IntegrityCheckId)
+            {
+                Update(incident, plan, 100, "Check cancelled", "The Windows check stopped before both results were available.",
+                    "Start a new check when ready.", 3, 3, false, true, false, backupRoot);
+                return;
+            }
             Update(incident, plan, 100, "Repair cancelled", "Repair cancelled. PitMedic restored the backed-up content where possible.", "Review the repair record before retrying the simulator.", 5, 5, false, true, false, backupRoot);
         }
         catch (Exception ex)
         {
             AppLog.Write($"Repair failed: {ex}");
             await TryRollbackAsync(backedUp, CancellationToken.None);
+            if (plan.Id == WindowsRepairPolicy.IntegrityCheckId)
+            {
+                Update(incident, plan, 100, "Check incomplete", ex.Message,
+                    "Review the error in Findings before trying again.", 3, 3, false, true, false, backupRoot);
+                return;
+            }
             var hint = ex is UnauthorizedAccessException
                 ? " Windows denied an operation even though PitMedic is elevated."
                 : string.Empty;
             var recoverySummary = backedUp.Count > 0
                 ? " Changed LMU content was restored from the recovery copy where possible."
-                : " PitMedic stopped the repair and preserved the detailed repair log and any recovery data.";
-            Update(incident, plan, 100, "Repair needs attention", $"Repair could not complete: {ex.Message}{hint}{recoverySummary}", "Review the preserved repair log for the exact Windows/tool output before retrying.", 5, 5, false, true, false, backupRoot);
+                : string.Empty;
+            Update(incident, plan, 100, "Repair needs attention", $"Repair could not complete: {ex.Message}{hint}{recoverySummary}", "Open this item in Findings to see the steps that ran and the error above.", 5, 5, false, true, false, backupRoot);
         }
         finally
         {
@@ -465,13 +488,6 @@ public sealed class RepairService : IDisposable
             "iracing-logitech-shutdown-workaround" => await RepairIRacingLogitechShutdownAsync(incident, plan, backupRoot, token),
             "iracing-clear-compatibility" => await RepairIRacingCompatibilityAsync(incident, plan, backupRoot, token),
             "iracing-run-updater" => await RepairIRacingUpdaterAsync(incident, plan, backupRoot, token, string.Empty),
-            "iracing-windows-integrity" => await RepairWindowsIntegrityAsync(incident, plan, backupRoot, token),
-            WindowsRepairPolicy.IntegrityCheckId => await CheckWindowsIntegrityAsync(incident, plan, backupRoot, token),
-            WindowsRepairPolicy.IntegrityRepairId => await RepairWindowsIntegrityAsync(incident, plan, backupRoot, token),
-            WindowsRepairPolicy.DnsCacheId => await RepairWindowsDnsCacheAsync(incident, plan, backupRoot, token),
-            WindowsRepairPolicy.AudioServiceId => await StartWindowsAudioServicesAsync(incident, plan, backupRoot, token),
-            WindowsRepairPolicy.ClockSyncId => await SynchronizeWindowsClockAsync(incident, plan, backupRoot, token),
-
             "ace-video-settings-reset" => await RepairAceVideoSettingsAsync(incident, plan, backupRoot, token),
             "ace-profile-reset" => await RepairAceProfileAsync(incident, plan, backupRoot, token),
             "ace-steam-verify" => await RepairAceSteamVerifyAsync(incident, plan, backupRoot, token),
@@ -678,7 +694,7 @@ public sealed class RepairService : IDisposable
         using var steamWindowSession = await SteamClientService.StartValidationAsync("2399420", token);
         UpdateSimple(incident, plan, 62, "Steam validation started", "Steam accepted the LMU validation request. You can open Steam while validation continues...", 2, 3, backupRoot);
         await Task.Delay(TimeSpan.FromSeconds(20), token);
-        return "Steam validation for Le Mans Ultimate was started successfully. Steam will reacquire any files it determines are missing or damaged.";
+        return "Steam was asked to verify Le Mans Ultimate. PitMedic cannot confirm the final result.";
     }
 
     private async Task<string> RepairLmuShaderCacheAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
@@ -930,7 +946,19 @@ public sealed class RepairService : IDisposable
         return changed.Count == 0 ? "No Run-as-administrator or Windows compatibility overrides were found on iRacing executables." : $"Removed incompatible Windows compatibility overrides from {changed.Count} iRacing executable(s).";
     }
 
-    private async Task<string> RepairWindowsIntegrityAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
+    private async Task<WindowsToolResult> RunWindowsToolAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token) =>
+        plan.Id switch
+        {
+            "iracing-windows-integrity" => await RepairWindowsIntegrityAsync(incident, plan, backupRoot, token),
+            WindowsRepairPolicy.IntegrityCheckId => await CheckWindowsIntegrityAsync(incident, plan, backupRoot, token),
+            WindowsRepairPolicy.IntegrityRepairId => await RepairWindowsIntegrityAsync(incident, plan, backupRoot, token),
+            WindowsRepairPolicy.DnsCacheId => await RepairWindowsDnsCacheAsync(incident, plan, backupRoot, token),
+            WindowsRepairPolicy.AudioServiceId => await StartWindowsAudioServicesAsync(incident, plan, backupRoot, token),
+            WindowsRepairPolicy.ClockSyncId => await SynchronizeWindowsClockAsync(incident, plan, backupRoot, token),
+            _ => throw new InvalidOperationException("Unsupported Windows tool.")
+        };
+
+    private async Task<WindowsToolResult> RepairWindowsIntegrityAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
     {
         if (plan.Id == WindowsRepairPolicy.IntegrityRepairId) EnsureWindowsToolsIdle();
         else EnsureGameNotRunning(GameKind.IRacing, "iRacing Simulator");
@@ -953,26 +981,7 @@ public sealed class RepairService : IDisposable
         var sfcResult = await RunProcessCaptureAsync(sfc, "/scannow", Environment.SystemDirectory, token, 1800);
         await File.AppendAllTextAsync(resultsPath, Environment.NewLine + BuildProcessLog("SFC /scannow", sfcResult), token);
 
-        UpdateSimple(incident, plan, 92, "Reviewing Windows integrity results", "DISM and System File Checker have finished. PitMedic is evaluating the results...", 3, 4, backupRoot);
-
-        if (dismSourceMissing)
-        {
-            var sfcSummary = sfcResult.ExitCode == 0
-                ? "System File Checker completed successfully."
-                : $"System File Checker also returned {FormatExitCode(sfcResult.ExitCode)}.";
-            throw new InvalidOperationException($"Windows component repair could not find the required source files (0x800F081F). {sfcSummary} Windows needs a valid repair source from Windows Update or matching Windows installation media before DISM can finish.");
-        }
-
-        if (dismResult.ExitCode != 0)
-            throw new InvalidOperationException($"DISM RestoreHealth returned {FormatExitCode(dismResult.ExitCode)}. System File Checker was still run and its output was saved to the repair log.");
-
-        if (sfcResult.ExitCode != 0)
-            throw new InvalidOperationException($"System File Checker returned {FormatExitCode(sfcResult.ExitCode)}. DISM completed successfully, and the full SFC output was saved to the repair log.");
-
-        UpdateSimple(incident, plan, 98, "Windows integrity checks complete", "DISM and System File Checker completed successfully.", 4, 4, backupRoot);
-        return plan.Id == WindowsRepairPolicy.IntegrityRepairId
-            ? "Windows component-store and system-file repair commands completed. Review the recorded output, restart if required and retest the original symptom."
-            : "Windows component-store and system-file repair checks completed successfully. If Windows repaired files, reboot before retesting iRacing.";
+        return WindowsToolResults.Describe(plan.Id, dismResult, sfcResult);
     }
 
     private static void EnsureWindowsToolsIdle()
@@ -982,7 +991,7 @@ public sealed class RepairService : IDisposable
         IRacingUpdateGuard.EnsureIdle();
     }
 
-    private async Task<string> CheckWindowsIntegrityAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
+    private async Task<WindowsToolResult> CheckWindowsIntegrityAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
     {
         EnsureWindowsToolsIdle();
         var results = Path.Combine(backupRoot, "windows-integrity-results.txt");
@@ -994,23 +1003,20 @@ public sealed class RepairService : IDisposable
         var sfc = await RunProcessCaptureAsync(Path.Combine(Environment.SystemDirectory, "sfc.exe"),
             "/verifyonly", Environment.SystemDirectory, token, 1800);
         await File.AppendAllTextAsync(results, Environment.NewLine + BuildProcessLog("SFC /verifyonly", sfc), token);
-        if (dism.ExitCode != 0 || sfc.ExitCode != 0)
-            throw new InvalidOperationException($"Windows checks returned DISM {FormatExitCode(dism.ExitCode)}, SFC {FormatExitCode(sfc.ExitCode)}. Review the saved check output.");
-        return "Both verification commands completed. Review windows-integrity-results.txt for the actual findings before choosing a repair.";
+        return WindowsToolResults.Describe(plan.Id, dism, sfc);
     }
 
-    private async Task<string> RepairWindowsDnsCacheAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
+    private async Task<WindowsToolResult> RepairWindowsDnsCacheAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
     {
         EnsureWindowsToolsIdle();
         UpdateSimple(incident, plan, 40, "Refreshing the DNS cache", "Asking Windows to clear its local resolver cache.", 1, 3, backupRoot);
         var result = await RunProcessCaptureAsync(Path.Combine(Environment.SystemDirectory, "ipconfig.exe"),
             "/flushdns", Environment.SystemDirectory, token, 30);
         await File.WriteAllTextAsync(Path.Combine(backupRoot, "windows-dns-results.txt"), BuildProcessLog("ipconfig /flushdns", result), token);
-        if (result.ExitCode != 0) throw new InvalidOperationException($"Windows could not refresh the DNS cache: {FormatExitCode(result.ExitCode)}.");
-        return "Windows reported that the DNS cache refresh completed. Retry the original connection to determine whether it helped.";
+        return WindowsToolResults.Describe(plan.Id, result);
     }
 
-    private async Task<string> StartWindowsAudioServicesAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
+    private async Task<WindowsToolResult> StartWindowsAudioServicesAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
     {
         EnsureWindowsToolsIdle();
         UpdateSimple(incident, plan, 30, "Checking audio services", "Checking both services before starting any stopped service.", 1, 3, backupRoot);
@@ -1022,11 +1028,10 @@ public sealed class RepairService : IDisposable
         var powerShell = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
         var result = await RunProcessCaptureAsync(powerShell, "-NoProfile -NonInteractive -Command \"" + script + "\"", Environment.SystemDirectory, token, 60);
         await File.WriteAllTextAsync(Path.Combine(backupRoot, "windows-audio-results.txt"), BuildProcessLog("Windows audio services", result), token);
-        if (result.ExitCode != 0) throw new InvalidOperationException("Windows audio service recovery could not finish. Review the recorded service state and error.");
-        return "Both Windows audio services are running. If sound remains unavailable, check the output device and volume mixer.";
+        return WindowsToolResults.Describe(plan.Id, result);
     }
 
-    private async Task<string> SynchronizeWindowsClockAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
+    private async Task<WindowsToolResult> SynchronizeWindowsClockAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
     {
         EnsureWindowsToolsIdle();
         var executable = Path.Combine(Environment.SystemDirectory, "w32tm.exe");
@@ -1035,9 +1040,7 @@ public sealed class RepairService : IDisposable
         var status = await RunProcessCaptureAsync(executable, "/query /status", Environment.SystemDirectory, token, 30);
         await File.WriteAllTextAsync(Path.Combine(backupRoot, "windows-time-results.txt"), BuildProcessLog("w32tm /resync", result)
             + Environment.NewLine + BuildProcessLog("w32tm /query /status", status), token);
-        if (result.ExitCode != 0 || status.ExitCode != 0)
-            throw new InvalidOperationException("Windows time synchronization or its status query failed. Review the recorded output.");
-        return "Windows accepted the synchronization and status requests. Check the reported clock and retry the original symptom.";
+        return WindowsToolResults.Describe(plan.Id, result, status);
     }
 
     private async Task<string> RepairAceVideoSettingsAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
@@ -1076,7 +1079,7 @@ public sealed class RepairService : IDisposable
         using var steamWindowSession = await SteamClientService.StartValidationAsync("3058630", token);
         UpdateSimple(incident, plan, 62, "Steam validation started", "Steam accepted the Assetto Corsa EVO validation request. You can open Steam while validation continues...", 2, 3, backupRoot);
         await Task.Delay(TimeSpan.FromSeconds(20), token);
-        return "Steam validation for Assetto Corsa EVO was started successfully. Steam will reacquire files it determines are missing or damaged.";
+        return "Steam was asked to verify Assetto Corsa EVO. PitMedic cannot confirm the final result.";
     }
 
     private async Task<string> RepairRaceRoomSteamVerifyAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token)
@@ -1086,7 +1089,7 @@ public sealed class RepairService : IDisposable
         using var steamWindowSession = await SteamClientService.StartValidationAsync("211500", token);
         UpdateSimple(incident, plan, 62, "Steam validation started", "Steam accepted the RaceRoom validation request. You can open Steam while validation continues...", 2, 3, backupRoot);
         await Task.Delay(TimeSpan.FromSeconds(20), token);
-        return "Steam validation for RaceRoom Racing Experience was started successfully. Steam will reacquire files it determines are missing or damaged.";
+        return "Steam was asked to verify RaceRoom Racing Experience. PitMedic cannot confirm the final result.";
     }
 
     private async Task<string> RepairAccFileAsync(IncidentRecord incident, RepairPlan plan, string backupRoot, CancellationToken token,
@@ -1176,7 +1179,7 @@ public sealed class RepairService : IDisposable
         using var steamWindowSession = await SteamClientService.StartValidationAsync(appId, token);
         UpdateSimple(incident, plan, 62, "Steam validation started", $"Steam accepted the {displayName} validation request...", 2, 3, backupRoot);
         await Task.Delay(TimeSpan.FromSeconds(20), token);
-        return $"Steam validation for {displayName} was started successfully.";
+        return $"Steam was asked to verify {displayName}. PitMedic cannot confirm the final result.";
     }
 
     private void UpdateSimple(IncidentRecord incident, RepairPlan plan, int percent, string stage, string message, int step, int total, string backupRoot)
@@ -1374,8 +1377,6 @@ public sealed class RepairService : IDisposable
         catch { return null; }
     }
 
-    private sealed record ProcessCaptureResult(int ExitCode, string StandardOutput, string StandardError);
-
     private static string FormatExitCode(int exitCode)
         => $"{exitCode} (0x{unchecked((uint)exitCode):X8})";
 
@@ -1403,6 +1404,8 @@ public sealed class RepairService : IDisposable
                 CreateNoWindow = true,
                 WindowStyle = ProcessWindowStyle.Hidden,
                 RedirectStandardOutput = true,
+                StandardOutputEncoding = Path.GetFileName(fileName).Equals("sfc.exe", StringComparison.OrdinalIgnoreCase)
+                    ? Encoding.Unicode : null,
                 RedirectStandardError = true
             }
         };
@@ -1552,7 +1555,8 @@ public sealed class RepairService : IDisposable
         return value;
     }
 
-    private void Update(IncidentRecord incident, RepairPlan plan, int percent, string stage, string message, string detail, int stepNumber, int totalSteps, bool active, bool complete, bool success, string? backupFolder)
+    private void Update(IncidentRecord incident, RepairPlan plan, int percent, string stage, string message, string detail, int stepNumber, int totalSteps, bool active, bool complete, bool success, string? backupFolder,
+        WindowsToolResult? windowsResult = null, bool verificationRequested = false)
     {
         var elapsedSeconds = Math.Max(0, (int)(DateTimeOffset.Now - _startedAt).TotalSeconds);
         var remaining = complete ? 0 : Math.Max(0, _estimatedSeconds - elapsedSeconds);
@@ -1572,6 +1576,8 @@ public sealed class RepairService : IDisposable
             IsActive = active,
             IsComplete = complete,
             Success = success,
+            WindowsResult = windowsResult,
+            VerificationRequested = verificationRequested,
             BackupFolder = backupFolder
         };
         lock (_gate) _current = state;

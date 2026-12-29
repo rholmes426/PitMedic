@@ -10,6 +10,7 @@ namespace PitMedic;
 public partial class IncidentDetailsWindow : Window
 {
     private readonly IncidentDetailsData _details;
+    private bool IsScan => _details.RepairPlan?.Id == WindowsRepairPolicy.IntegrityCheckId;
     private readonly Action? _runAutomaticRepair;
     private readonly Func<bool>? _acknowledgeFinding;
     private readonly string? _diagnosticLibraryUrl;
@@ -27,13 +28,21 @@ public partial class IncidentDetailsWindow : Window
         var incident = details.Incident;
 
         TitleText.Text = incident.Game;
-        TimeText.Text = $"{incident.IncidentTime:MMM d, yyyy  ·  h:mm:ss tt}  ·  {incident.Executable}";
+        TimeText.Text = $"{incident.IncidentTime:MMM d, yyyy  ·  h:mm:ss tt}"
+            + (string.IsNullOrWhiteSpace(incident.Executable) ? "" : $"  ·  {incident.Executable}");
         CategoryText.Text = incident.Classification.Category;
         PlainLanguageText.Text = details.PlainLanguageExplanation;
         OutcomeHeadlineText.Text = details.OutcomeHeadline;
         OutcomeSummaryText.Text = details.ResolutionSummary;
         NextStepText.Text = details.NextStep;
-        EvidenceList.ItemsSource = incident.Classification.Evidence.Count > 0
+        if (details.WindowsResult is { Output.Length: > 0 } report)
+        {
+            WindowsOutputText.Text = report.Output;
+            WindowsOutput.Visibility = Visibility.Visible;
+        }
+        EvidenceList.ItemsSource = WindowsRepairPolicy.FromRequest(incident) is { } action
+            ? new[] { action.Title }
+            : incident.Classification.Evidence.Count > 0
             ? incident.Classification.Evidence
             : new[] { "PitMedic preserved the simulator session record for comparison with any repeat occurrence." };
 
@@ -48,7 +57,8 @@ public partial class IncidentDetailsWindow : Window
         DiagnosticLibraryButton.Visibility = _diagnosticLibraryUrl is null ? Visibility.Collapsed : Visibility.Visible;
         AcknowledgeFindingButton.Visibility = acknowledgeFinding is null ? Visibility.Collapsed : Visibility.Visible;
 
-        if (!string.IsNullOrWhiteSpace(details.BackupFolder) && Directory.Exists(details.BackupFolder))
+        if (details.WindowsResult == null && !WindowsToolResults.Supports(details.RepairPlan?.Id)
+            && !string.IsNullOrWhiteSpace(details.BackupFolder) && Directory.Exists(details.BackupFolder))
         {
             RecoveryCard.Visibility = Visibility.Visible;
             var folderName = Path.GetFileName(details.BackupFolder.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar));
@@ -60,6 +70,14 @@ public partial class IncidentDetailsWindow : Window
 
     private void ConfigureState()
     {
+        if (_details.WindowsResult is { } result)
+        {
+            if (!result.Success || _details.NeedsRetest)
+                SetState(result.Label, result.Success ? "↻" : "!", "WarnSoftBrush", "WarnBorderBrush", "WarnBrush", "WarnTextBrush");
+            else
+                SetState(result.Label, "✓", "GoodSoftBrush", "GoodBorderBrush", "GoodBrush", "GoodTextBrush");
+            return;
+        }
         if (_details.NeedsRetest)
         {
             SetState("Retest needed", "↻", "WarnSoftBrush", "WarnBorderBrush", "WarnBrush", "WarnTextBrush");
@@ -73,7 +91,7 @@ public partial class IncidentDetailsWindow : Window
 
         if (_details.RepairInProgress)
         {
-            SetState("Repair in progress", "↻", "InfoSoftBrush", "InfoBorderBrush", "TelemetryBrush", "InfoTextBrush");
+            SetState(IsScan ? "Checking" : "Repair in progress", "↻", "InfoSoftBrush", "InfoBorderBrush", "TelemetryBrush", "InfoTextBrush");
             return;
         }
 
@@ -85,13 +103,13 @@ public partial class IncidentDetailsWindow : Window
 
         if (_details.RepairCancelled)
         {
-            SetState("Repair cancelled", "!", "WarnSoftBrush", "WarnBorderBrush", "WarnBrush", "WarnTextBrush");
+            SetState(IsScan ? "Check cancelled" : "Repair cancelled", "!", "WarnSoftBrush", "WarnBorderBrush", "WarnBrush", "WarnTextBrush");
             return;
         }
 
         if (_details.RepairPlan is not null)
         {
-            SetState("Repair available", "!", "WarnSoftBrush", "WarnBorderBrush", "AccentBrush", "WarnTextBrush");
+            SetState(IsScan ? "Ready to check" : "Repair available", "!", "WarnSoftBrush", "WarnBorderBrush", "AccentBrush", "WarnTextBrush");
             return;
         }
 
@@ -113,28 +131,35 @@ public partial class IncidentDetailsWindow : Window
 
     private void ConfigureRepairWork()
     {
+        if (IsScan)
+        {
+            RepairActivityExpander.Header = "Scan activity";
+            FooterRepairButton.Content = "Review check";
+            ProposedHeading.Text = "Proposed check";
+        }
         if (_details.RepairAttempted)
         {
-            RepairWorkHeading.Text = "Repair activity";
+            RepairWorkHeading.Text = IsScan ? "Scan activity" : "Repair activity";
             RepairActivityExpander.Visibility = _details.RepairActivity.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             RepairActivityList.ItemsSource = _details.RepairActivity;
             NoChangesPanel.Visibility = _details.RepairActivity.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
 
-            RepairWorkStatus.Text = _details.IsResolved
+            RepairWorkStatus.Text = _details.WindowsResult?.Label ?? (_details.IsResolved
                 ? "Completed"
                 : _details.RepairInProgress ? "In progress"
                 : _details.RepairCancelled ? "Cancelled"
                 : _details.RepairFailed ? "Incomplete"
-                : "Recorded";
+                : "Recorded");
             RepairWorkStatus.SetResourceReference(TextBlock.ForegroundProperty,
-                _details.IsResolved ? "GoodTextBrush"
+                _details.NeedsRetest ? "WarnTextBrush"
+                : _details.IsResolved ? "GoodTextBrush"
                 : _details.RepairFailed ? "DangerTextBrush"
                 : _details.RepairInProgress ? "InfoTextBrush"
                 : "WarnTextBrush");
         }
         else
         {
-            RepairWorkHeading.Text = _details.RepairPlan is null ? "Repair activity" : "Repair plan";
+            RepairWorkHeading.Text = _details.RepairPlan is null ? "Repair activity" : IsScan ? "Scan plan" : "Repair plan";
             RepairWorkStatus.Text = _details.RepairPlan is null ? "No changes" : "Pending approval";
             RepairWorkStatus.SetResourceReference(TextBlock.ForegroundProperty,
                 _details.RepairPlan is null ? "MutedBrush" : "WarnTextBrush");
@@ -159,23 +184,24 @@ public partial class IncidentDetailsWindow : Window
 
     private void ConfigureTiming()
     {
+        var action = IsScan ? "Scan" : "Repair";
         if (_details.RepairStarted.HasValue && _details.RepairUpdated.HasValue)
         {
             var elapsed = _details.RepairUpdated.Value - _details.RepairStarted.Value;
-            RepairTimingText.Text = $"Repair started {_details.RepairStarted.Value:h:mm:ss tt}  ·  last updated {_details.RepairUpdated.Value:h:mm:ss tt}  ·  {FormatDuration(elapsed)}";
+            RepairTimingText.Text = $"{action} started {_details.RepairStarted.Value:h:mm:ss tt}  ·  last updated {_details.RepairUpdated.Value:h:mm:ss tt}  ·  {FormatDuration(elapsed)}";
             return;
         }
 
         if (_details.RepairStarted.HasValue)
         {
-            RepairTimingText.Text = $"Repair started {_details.RepairStarted.Value:h:mm:ss tt}";
+            RepairTimingText.Text = $"{action} started {_details.RepairStarted.Value:h:mm:ss tt}";
             return;
         }
 
         if (_details.RepairPlan is not null)
         {
             var minutes = Math.Max(1, _details.RepairPlan.EstimatedMinutes);
-            RepairTimingText.Text = $"Estimated repair time: about {minutes} minute{(minutes == 1 ? string.Empty : "s")}";
+            RepairTimingText.Text = $"Estimated time: about {minutes} minute{(minutes == 1 ? string.Empty : "s")}";
             return;
         }
 

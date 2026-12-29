@@ -68,16 +68,18 @@ public partial class RepairProgressWindow : Window
 
         if (status.IsComplete)
         {
-            StateText.Text = status.Success ? "RESOLVED" : "ATTENTION";
+            StateText.Text = status.WindowsResult?.Label ?? (status.VerificationRequested ? "REQUESTED" : status.Success ? "RESOLVED" : "ATTENTION");
             StateText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, status.Success ? "GoodTextBrush" : "WarnTextBrush");
             StatePill.SetResourceReference(System.Windows.Controls.Border.BackgroundProperty, status.Success ? "GoodSoftBrush" : "WarnSoftBrush");
             RepairProgress.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, status.Success ? "GoodBrush" : "WarnBrush");
             BackgroundButton.Visibility = Visibility.Collapsed;
             CancelButton.Visibility = Visibility.Collapsed;
             CloseButton.Visibility = Visibility.Visible;
-            FooterText.Text = status.Success
-                ? "Try the same session again to check the fix."
-                : "Repair log and recovery data saved.";
+            FooterText.Text = status.WindowsResult != null
+                ? "Open Findings to review the Windows output."
+                : status.VerificationRequested ? "Steam reports verification progress in Downloads."
+                : status.Success ? "Try the same session again to check the fix."
+                : "Open Findings to review what happened and what to try next.";
         }
         else
         {

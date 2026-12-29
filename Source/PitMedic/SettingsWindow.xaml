@@ -159,6 +159,9 @@
                         <Button Content="Open Windows Update" HorizontalAlignment="Left" Click="WindowsUpdate_Click" Margin="0,0,0,12"/>
                         <Button Content="Generate sensor report" HorizontalAlignment="Left" Click="SensorReport_Click"/>
                         <TextBlock x:Name="SensorReportStatus" Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,10,0,0"/>
+                        <TextBox x:Name="SensorReportText" IsReadOnly="True" Visibility="Collapsed"
+                                 FontFamily="Consolas" FontSize="12.5" Padding="10" Margin="0,8,0,0"
+                                 MaxHeight="260" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
                     </StackPanel>
                 </Border>
             </StackPanel>

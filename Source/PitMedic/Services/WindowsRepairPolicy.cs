@@ -13,8 +13,8 @@ public static class WindowsRepairPolicy
 
     public static IReadOnlyList<RepairPlan> Options { get; } = new[]
     {
-        Plan(IntegrityCheckId, "Check Windows system files", "Scan the Windows component store and verify protected system files. This can take a while. Review the saved diagnostic output before choosing any repair.", 20,
-            "Check the component store with DISM", "Verify protected files with SFC", "Save the command results for review"),
+        Plan(IntegrityCheckId, "Check Windows system files", "Check the Windows component store and protected system files without changing them. See both results in Findings.", 20,
+            "Check the component store with DISM", "Verify protected files with SFC", "Show both results and the next step"),
         Plan(IntegrityRepairId, "Repair Windows system files", "If Windows integrity checks reported corruption, repair the component store with DISM and system files with SFC. This affects Windows, may need downloads and a restart, and has no PitMedic file Restore.", 20,
             "Repair the Windows component store", "Run System File Checker", "Record results and restart requirements"),
         Plan(DnsCacheId, "Refresh Windows DNS cache", "Clear the local Windows DNS resolver cache if websites, launchers or game services fail to resolve a name. The cache rebuilds automatically. DNS server, network adapter and firewall settings are preserved.", 1,
